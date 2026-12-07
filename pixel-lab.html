@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>像素放大實驗室</title>
+<meta name="description" content="調整像素大小、RGB 亮度與次像素排列方式，觀察遠看時色光如何混合。">
+<meta name="category" content="光與色彩">
+<style>
+/* 版面：左側黑色展示畫布佔滿，右側控制面板；窄螢幕改為上下排列。固定深色，因為主題是光。 */
+:root{--bg:#000;--panel:#17191d;--line:#33373f;--ink:#eef0f3;--mute:#a0a6b1;--accent:#8fb8ff;--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);display:flex;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{background:#23262c;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;min-width:0;accent-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;flex:1;min-width:0;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+#show{position:absolute;right:10px;bottom:10px;display:none;opacity:.55}
+body.hide #show{display:block}
+body.hide #panel{display:none}
+</style>
+<main id="stage">
+  <canvas id="cv" aria-label="像素展示畫面"></canvas>
+  <button id="show">顯示面板（H）</button>
+</main>
+
+<style>
+#panel{width:320px;flex:none;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:19px;margin:0}
+h2{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.size{display:grid;grid-template-columns:36px 1fr 36px;gap:8px;align-items:center}
+#sizeText{font-size:17px;font-weight:700;margin-top:6px}
+#sizeSub,.small{color:var(--mute);font-size:13px;margin:0}
+.ch{display:grid;grid-template-columns:64px 1fr 34px;gap:8px;align-items:center;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.ch button{border-width:2px;font-weight:700;padding:3px 0}
+.ch button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on)}
+.ch button[aria-pressed=false]{background:#000;border-color:var(--c);color:var(--mute)}
+.ch input{accent-color:var(--c)}
+.ch output{text-align:right}
+label.check{display:flex;gap:8px;align-items:center;cursor:pointer}
+#width{width:80px;background:#000;border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+#msg:empty{display:none}
+#orig{width:100%;margin-top:8px}
+#orig[hidden]{display:none}
+#orig[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#000}
+#layout{width:100%;font:inherit;color:inherit;background:#23262c;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+@media (max-width:700px){body{flex-direction:column}#panel{width:100%;height:55%;border-left:0;border-top:1px solid var(--line)}}
+</style>
+<aside id="panel">
+  <h1>像素放大實驗室</h1>
+
+  <section>
+    <h2>像素大小（往右越細）</h2>
+    <div class="size">
+      <button id="minus" aria-label="像素變大">−</button>
+      <input type="range" id="size" min="0" value="0" step="1" aria-label="像素大小">
+      <button id="plus" aria-label="像素變小">＋</button>
+    </div>
+    <div id="sizeText"></div>
+    <p id="sizeSub"></p>
+    <button id="orig" aria-pressed="false" hidden>恢復原本亮度（O）</button>
+  </section>
+
+  <section>
+    <h2>次像素排列方式</h2>
+    <select id="layout" aria-label="次像素排列方式">
+      <option value="rgb">直條紋 RGB（多數液晶）</option>
+      <option value="bgr">直條紋 BGR（順序相反）</option>
+      <option value="rgbw">四色 RGBW（部分 OLED）</option>
+      <option value="delta">三角形（部分 QD-OLED、映像管）</option>
+      <option value="diamond">鑽石 PenTile（許多手機）</option>
+    </select>
+    <p class="small" id="layoutNote"></p>
+  </section>
+
+  <section>
+    <h2>三原色光（按字母可開關）</h2>
+    <div id="channels"></div>
+    <div class="row" id="presets"></div>
+  </section>
+
+  <section>
+    <h2>觀察工具</h2>
+    <label class="check"><input type="checkbox" id="even" checked>各種大小亮度一致</label>
+    <label class="check"><input type="checkbox" id="grid" checked>顯示像素邊界</label>
+    <label class="check"><input type="checkbox" id="compare">遠看比對（右半邊放混合色）</label>
+    <p class="small" id="mix"></p>
+  </section>
+
+  <section>
+    <h2>要退多遠才會混色？</h2>
+    <label class="row">整個螢幕寬 <input type="number" id="width" value="143" min="10" max="1000"> 公分</label>
+    <p class="small" id="dist"></p>
+  </section>
+
+  <section>
+    <div class="row">
+      <button id="full">全螢幕（F）</button>
+      <button id="hideBtn">隱藏面板（H）</button>
+    </div>
+    <p class="small" id="msg" role="status"></p>
+    <p class="small">← → 調整像素大小，C 切換遠看比對。瀏覽器縮放請設為 100%。</p>
+    <p class="small">小p老師</p>
+  </section>
+</aside>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d', {alpha:false});
+const CH = [
+  {k:'R', name:'紅', css:'#ff0000', on:'#fff'},
+  {k:'G', name:'綠', css:'#00ff00', on:'#000'},
+  {k:'B', name:'藍', css:'#0000ff', on:'#fff'}
+];
+const state = {val:[255,255,255], on:[true,true,true], level:0, orig:false};
+let levels = [];
+
+CH.forEach((c,i) => {
+  const d = document.createElement('div');
+  d.className = 'ch';
+  d.style.setProperty('--c', c.css);
+  d.style.setProperty('--on', c.on);
+  d.innerHTML = `<button id="t${i}" aria-pressed="true">${c.name} ${c.k}</button><input type="range" id="v${i}" min="0" max="255" value="255" aria-label="${c.name}光亮度"><output id="o${i}">255</output>`;
+  $('channels').appendChild(d);
+  $('t'+i).onclick = () => toggle(i);
+  $('v'+i).oninput = e => { state.val[i] = +e.target.value; state.on[i] = true; draw(); };
+});
+
+[['白',[1,1,1]],['紅',[1,0,0]],['綠',[0,1,0]],['藍',[0,0,1]],['黃',[1,1,0]],['青',[0,1,1]],['洋紅',[1,0,1]]].forEach(([n,m]) => {
+  const b = document.createElement('button');
+  b.textContent = n;
+  b.onclick = () => { state.val = [255,255,255]; state.on = m.map(Boolean); draw(); };
+  $('presets').appendChild(b);
+});
+
+function toggle(i){ state.on[i] = !state.on[i]; draw(); }
+
+/* 排列方式：classify 傳入像素內座標 u,v (0~1)，回傳 0 黑、1 紅、2 綠、3 藍、4 白 */
+const LAYOUTS = {
+  rgb:  {n:3, div:3, sizes:[48,36,24,18,12,9,6,3], sub:1/3, note:'一個像素是三條直的次像素。',
+         f:u => 1 + Math.floor(u*3)},
+  bgr:  {n:3, div:3, sizes:[48,36,24,18,12,9,6,3], sub:1/3, note:'和 RGB 相同，只是左右順序相反。',
+         f:u => 3 - Math.floor(u*3)},
+  rgbw: {n:4, div:4, sizes:[48,36,24,16,12,8,4], sub:1/4, note:'簡化模型：白色次像素依 R、G、B 三者的最小值發光。',
+         f:u => [1,2,4,3][Math.floor(u*4)]},
+  delta:{n:3, div:4, sizes:[48,36,24,16,12,8,4], sub:1/2, note:'綠在上、紅藍在下，排成品字形。',
+         f:(u,v) => v < 0.5 ? (u >= 0.25 && u < 0.75 ? 2 : 0) : (u < 0.5 ? 1 : 3)},
+  diamond:{n:3, div:0, sizes:[48,36,24,18,12,8], sub:1/2, note:'紅、藍菱形由相鄰像素共用，每個像素平均只有 2 個次像素。實機的大小比例略有不同。',
+         f:(u,v,i,j) => {
+           if (Math.hypot(u-0.5, v-0.5) <= 0.27) return 2;
+           if (Math.min(u,1-u) + Math.min(v,1-v) <= 0.48) return (i + (u > 0.5) + j + (v > 0.5)) % 2 ? 3 : 1;
+           return 0;
+         }}
+};
+const layout = () => LAYOUTS[$('layout').value];
+
+function buildLevels(){
+  const old = levels[state.level];
+  levels = [1,2,3,4,6,8,12,16,24,32].map(n => ({type:'split', n, w:cv.width/n}));
+  const smallest = levels[levels.length-1].w;
+  layout().sizes.filter(s => s < smallest).forEach(s => levels.push({type:'tile', s, w:s}));
+  levels.push({type:'native', w:1});
+  if (old && old.type === 'native') state.level = levels.length-1;
+  else if (old && old.type === 'tile') {
+    state.level = levels.slice(0,-1).reduce((best,l,i) => Math.abs(l.w-old.w) < Math.abs(levels[best].w-old.w) ? i : best, 0);
+  }
+  state.level = Math.min(state.level, levels.length-1);
+  $('size').max = levels.length-1;
+}
+
+/* 一個像素的大小、邊界寬度、橫直個數 */
+function geometry(L, RW, H){
+  const lay = layout(), grid = $('grid').checked && lay.div > 0;
+  if (L.type === 'split') {
+    const pw = RW/L.n, ph = H/L.n;
+    return {pw, ph, cols:L.n, rows:L.n, gap: grid && L.n > 1 ? Math.max(1, Math.round(Math.min(pw,ph)*0.03)) : 0};
+  }
+  return {pw:L.s, ph:L.s, cols:Math.floor(RW/L.s), rows:Math.floor(H/L.s), gap: grid && L.s >= 36 ? lay.div : 0};
+}
+function classAt(g, x, y, i, j){
+  const half = g.gap/2;
+  const u = (x-half)/(g.pw-g.gap), v = (y-half)/(g.ph-g.gap);
+  return (u < 0 || u >= 1 || v < 0 || v >= 1) ? 0 : layout().f(u, v, i, j);
+}
+
+/* 這種排列在所有大小中，最暗那一級的發光面積比例 */
+function commonFill(RW, H){
+  const n = layout().n;
+  let T = 1;
+  levels.filter(l => l.type !== 'native').forEach(L => {
+    const g = geometry(L, RW, H);
+    const nx = Math.min(120, Math.round(g.pw)), ny = Math.min(120, Math.round(g.ph));
+    const count = [0,0,0,0,0];
+    for (let b=0;b<ny;b++) for (let a=0;a<nx;a++) count[classAt(g, (a+0.5)*g.pw/nx, (b+0.5)*g.ph/ny, 0, 0)]++;
+    for (let c=1;c<=n;c++) T = Math.min(T, n*count[c]/(nx*ny));
+  });
+  return T;
+}
+
+/* 每個實體像素屬於哪一種次像素；只有幾何改變時才重算 */
+let cache = {};
+function classMap(L, RW, H){
+  const key = [$('layout').value, $('grid').checked, L.type, L.n || L.s, RW, H].join();
+  if (cache.key === key) return cache;
+  const g = geometry(L, RW, H);
+  const map = new Uint8Array(RW*H), count = [0,0,0,0,0];
+  const maxX = L.type === 'tile' ? g.cols*L.s : RW, maxY = L.type === 'tile' ? g.rows*L.s : H;
+  for (let y=0;y<maxY;y++){
+    const j = Math.floor((y+0.5)/g.ph), ly = y+0.5 - j*g.ph;
+    for (let x=0;x<maxX;x++){
+      const i = Math.floor((x+0.5)/g.pw);
+      const c = classAt(g, x+0.5 - i*g.pw, ly, i, j);
+      map[y*RW+x] = c; count[c]++;
+    }
+  }
+  return cache = {key, map, frac: count.map(k => k/(maxX*maxY)), cols:g.cols, rows:g.rows, pw:g.pw};
+}
+
+/* 空間混色要在線性光強度下平均，再換回螢幕的數值 */
+const toLin = v => { v /= 255; return v <= 0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
+const toSrgb = l => Math.round(255 * Math.min(1, l <= 0.0031308 ? l*12.92 : 1.055*Math.pow(l,1/2.4)-0.055));
+const pack = c => (255<<24 | c[2]<<16 | c[1]<<8 | c[0]) >>> 0;
+
+function draw(){
+  const W = cv.width, H = cv.height;
+  const rgb = state.val.map((v,i) => state.on[i] ? v : 0);
+  const compare = $('compare').checked, even = $('even').checked;
+  const RW = compare ? Math.floor(W/2) : W;
+  const L = levels[state.level], lay = layout();
+  const lin = rgb.map(toLin);
+  const white = lay.n === 4 ? Math.min(...lin) : 0;
+  const t = even ? commonFill(RW, H)/lay.n : 1/lay.n; /* 每種次像素的目標面積 */
+  const img = ctx.createImageData(W, H);
+  const buf = new Uint32Array(img.data.buffer);
+
+  let avg, cols, rows, pxW, left;
+  if (L.type === 'native') {
+    cols = RW; rows = H; pxW = 1;
+    avg = even && !state.orig ? lin.map(l => toSrgb(t*(l+white))) : rgb;
+    left = pack(avg);
+    for (let y=0;y<H;y++) buf.fill(left, y*W, y*W+RW);
+  } else {
+    const m = classMap(L, RW, H);
+    cols = m.cols; rows = m.rows; pxW = m.pw;
+    const k = c => even ? Math.min(1, t/m.frac[c]) : 1; /* 面積較大的就調暗 */
+    const kw = lay.n === 4 ? k(4) : 0;
+    const colors = [pack([0,0,0])];
+    for (let c=0;c<3;c++){ const px = [0,0,0]; px[c] = toSrgb(lin[c]*k(c+1)); colors.push(pack(px)); }
+    const w = toSrgb(white*kw);
+    colors.push(pack([w,w,w]));
+    for (let y=0;y<H;y++) for (let x=0;x<RW;x++) buf[y*W+x] = colors[m.map[y*RW+x]];
+    avg = lin.map((l,c) => toSrgb(l*k(c+1)*m.frac[c+1] + white*kw*m.frac[4]));
+  }
+
+  if (compare) {
+    const right = pack(avg), black = pack([0,0,0]);
+    for (let y=0;y<H;y++){ buf.fill(right, y*W+RW, y*W+W); buf.fill(black, y*W+RW, y*W+RW+2); }
+  }
+  ctx.putImageData(img, 0, 0);
+  text(L, cols, rows, pxW, rgb, avg);
+}
+
+function text(L, cols, rows, pxW, rgb, avg){
+  const num = n => n.toLocaleString('zh-TW');
+  $('size').value = state.level;
+  state.val.forEach((v,i) => {
+    $('v'+i).value = v;
+    $('o'+i).textContent = state.on[i] ? v : '關';
+    $('t'+i).setAttribute('aria-pressed', state.on[i]);
+  });
+  if (L.type === 'split') {
+    $('sizeText').textContent = L.n === 1 ? '整個畫面是 1 個像素' : `${cols} × ${rows} ＝ ${num(cols*rows)} 個像素`;
+    $('sizeSub').textContent = L.n === 1 ? '放大看一個像素' : `每個像素是畫面的 1/${num(cols*rows)}`;
+  } else if (L.type === 'tile') {
+    $('sizeText').textContent = `解析度 ${num(cols)} × ${num(rows)}`;
+    $('sizeSub').textContent = `每個像素寬 ${L.s} 個實體像素`;
+  } else {
+    $('sizeText').textContent = `原生解析度 ${num(cols)} × ${num(rows)}`;
+    $('sizeSub').textContent = !$('even').checked || state.orig ? '交給螢幕自己的次像素混色，現在是原本亮度，會比放大的各級亮。' : '交給螢幕自己的次像素混色。亮度已調低，和前面各級一致。';
+  }
+  $('orig').hidden = !(L.type === 'native' && $('even').checked);
+  $('orig').setAttribute('aria-pressed', state.orig);
+  $('orig').textContent = state.orig ? '改回一致亮度（O）' : '恢復原本亮度（O）';
+  $('mix').textContent = `送出 RGB(${rgb.join(', ')})，遠看的平均色約為 RGB(${avg.join(', ')})。`;
+
+  const cm = +$('width').value;
+  const dpr = window.devicePixelRatio || 1;
+  const mmPerPx = cm*10 / (screen.width*dpr);
+  const stripe = (L.type === 'native' ? 1/3 : pxW*layout().sub) * mmPerPx;
+  $('layoutNote').textContent = layout().note;
+  const m = stripe / 0.2909; /* 視角 1 角分：距離(m) = 寬度(mm) / 0.2909 */
+  $('dist').textContent = cm > 0
+    ? `每個次像素寬約 ${stripe < 10 ? stripe.toFixed(2)+' 公釐' : (stripe/10).toFixed(1)+' 公分'}。理論上退到約 ${m < 1 ? Math.round(m*100)+' 公分' : num(Math.round(m*10)/10)+' 公尺'}外就分不出顏色（以視力 1.0 估算）。`
+    : '請輸入螢幕寬度。';
+}
+
+function toggleOrig(){ state.orig = !state.orig; draw(); }
+function step(d){ state.level = Math.max(0, Math.min(levels.length-1, state.level+d)); draw(); }
+function setHidden(h){ document.body.classList.toggle('hide', h); }
+function fullscreen(){
+  const fail = () => { $('msg').textContent = '這裡無法進入全螢幕，請按瀏覽器的 F11，或用「隱藏面板」。'; };
+  if (document.fullscreenElement) { document.exitFullscreen(); return; }
+  const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  if (p) p.catch(fail); else fail();
+}
+
+$('orig').onclick = toggleOrig;
+$('size').oninput = e => { state.level = +e.target.value; draw(); };
+$('minus').onclick = () => step(-1);
+$('plus').onclick = () => step(1);
+$('grid').onchange = $('compare').onchange = $('even').onchange = draw;
+$('layout').onchange = e => { buildLevels(); draw(); e.target.blur(); };
+$('width').oninput = draw;
+$('full').onclick = fullscreen;
+$('hideBtn').onclick = () => setHidden(true);
+$('show').onclick = () => setHidden(false);
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.type === 'number' || e.target.tagName === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if ((k === 'arrowleft' || k === 'arrowright') && e.target.type !== 'range') { e.preventDefault(); step(k === 'arrowleft' ? -1 : 1); }
+  else if ('rgb'.includes(k) && k.length === 1) toggle('rgb'.indexOf(k));
+  else if (k === 'c') { $('compare').checked = !$('compare').checked; draw(); }
+  else if (k === 'o' && !$('orig').hidden) toggleOrig();
+  else if (k === 'h') setHidden(!document.body.classList.contains('hide'));
+  else if (k === 'f') fullscreen();
+});
+
+/* 讓畫布的 1 點對應螢幕的 1 個實體像素 */
+function resize(w, h){
+  if (!w || !h) return;
+  cv.width = w; cv.height = h;
+  buildLevels(); draw();
+}
+const fallback = () => { const r = $('stage').getBoundingClientRect(), d = window.devicePixelRatio || 1; resize(Math.round(r.width*d), Math.round(r.height*d)); };
+const ro = new ResizeObserver(([en]) => {
+  const b = en.devicePixelContentBoxSize && en.devicePixelContentBoxSize[0];
+  if (b) resize(b.inlineSize, b.blockSize); else fallback();
+});
+try { ro.observe(cv, {box:'device-pixel-content-box'}); } catch (e) { ro.observe(cv); }
+fallback();
+})();
+</script>
+</body>
+</html>
