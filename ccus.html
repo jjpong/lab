@@ -136,20 +136,8 @@ body {
         <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
           <span class="text-slate-500">授課講師要監看全班進度與展示學習單？</span>
           <button id="btnShowTeacherLogin" type="button" class="font-bold text-teal-700 hover:underline cursor-pointer">
-            切換授課教師登入 →
+            以授課教師身分進入 →
           </button>
-        </div>
-
-        <div id="teacherLoginBox" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
-          <div class="text-xs font-bold text-slate-700">授課教師通行碼（預設：<code class="px-1.5 py-0.5 rounded bg-slate-200">ccus2026</code>）</div>
-          <div class="flex items-center gap-2">
-            <input id="loginTeacherPin" type="password" placeholder="輸入教師通行碼"
-              class="flex-1 px-3 py-2 rounded-xl text-sm bg-white border border-slate-300 focus:outline-none focus:border-teal-600" />
-            <button id="btnJoinTeacher" type="button"
-              class="px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-700 hover:bg-teal-800 text-white border-2 border-teal-800 shadow-sm cursor-pointer">
-              教師控場進入
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -552,8 +540,10 @@ body {
                   <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold">2,000 kg</span>
                 </td>
                 <td class="py-3.5 px-3.5 text-slate-700 leading-relaxed space-y-1">
-                  <p>• 與二氧化碳反應後產生碳酸鈉；將碳酸鈉與石灰水反應，形成碳酸鈣沉澱與<strong>氫氧化鈉</strong>（反應率約 <strong>90%</strong>）。</p>
-                  <p>• 將碳酸鈣加熱至約 <strong>1000 °C</strong>，分解成氧化鈣和純二氧化碳（反應率約 <strong>95%</strong>）。</p>
+                  <p>• 與二氧化碳反應後先產生碳酸鈉；繼續吸收二氧化碳，會變成<strong>碳酸氫鈉（小蘇打）</strong>。</p>
+                  <p>• 再生步驟 1：將碳酸氫鈉加熱到 <strong>100 °C 左右</strong>，分解成碳酸鈉、水和二氧化碳。</p>
+                  <p>• 再生步驟 2：碳酸鈉與石灰水反應，形成碳酸鈣沉澱與<strong>氫氧化鈉</strong>（反應率約 <strong>90%</strong>）。</p>
+                  <p>• 再生步驟 3：將碳酸鈣加熱到約 <strong>1000 °C</strong>，分解成氧化鈣和二氧化碳（反應率約 <strong>95%</strong>）；氧化鈣加水變回石灰水，供步驟 2 使用。</p>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50">
@@ -590,6 +580,12 @@ body {
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs sm:text-sm text-amber-950 leading-relaxed space-y-1">
+          <div class="font-extrabold">🌊 延伸情報：不回收，直接封存</div>
+          <p>有研究正在評估把水泥業的含鈣廢棄粉末投入海中，提高海水鹼度，讓海洋吸收更多二氧化碳；廢棄混凝土磨碎後也是研究中的鹼性材料。</p>
+          <p><strong>好處：</strong>利用廢棄物，不必為此另外燒製石灰。<strong>疑慮：</strong>反應慢或溶解不完全、海水變混濁、重金屬等微量元素、局部 pH 升高對生物的影響。</p>
         </div>
       </div>
 
@@ -953,7 +949,6 @@ body {
       messagingSenderId: "38083790276",
       appId: "1:38083790276:web:8b4ac79400c6819d0c5091"
     };
-    window.CCUS_TEACHER_PIN = window.CCUS_TEACHER_PIN || "ccus2026";
   </script>
   <script>
 /**
@@ -3400,7 +3395,10 @@ body {
 
     // 登入視窗互動
     $('btnShowTeacherLogin').addEventListener('click', () => {
-      $('teacherLoginBox').classList.toggle('hidden');
+      $('loginError').classList.add('hidden');
+      const roomCode = $('loginRoomInput').value.trim().toUpperCase() || 'CCUS-101';
+      const name = $('loginNameInput').value.trim() || '授課教師';
+      enterClassroom({ uid: 'teacher_host', name, school: '講師', roomCode, role: 'teacher' });
     });
 
     ['loginNameInput', 'loginSchoolInput', 'loginRoomInput'].forEach((id) => {
@@ -3410,12 +3408,6 @@ body {
           $('btnJoinStudent').click();
         }
       });
-    });
-    $('loginTeacherPin').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        $('btnJoinTeacher').click();
-      }
     });
 
     $('btnJoinStudent').addEventListener('click', () => {
@@ -3436,20 +3428,6 @@ body {
       enterClassroom({ uid, name, school, roomCode, role: 'student' });
     });
 
-    $('btnJoinTeacher').addEventListener('click', () => {
-      const pin = $('loginTeacherPin').value.trim();
-      const expected = window.CCUS_TEACHER_PIN || 'ccus2026';
-      if (pin !== expected) {
-        $('loginError').textContent = '教師通行碼不正確！';
-        $('loginError').classList.remove('hidden');
-        return;
-      }
-      $('loginError').classList.add('hidden');
-      const roomCode = $('loginRoomInput').value.trim().toUpperCase() || 'CCUS-101';
-      const name = $('loginNameInput').value.trim() || '授課教師';
-      enterClassroom({ uid: 'teacher_host', name, school: '講師', roomCode, role: 'teacher' });
-    });
-
     $('btnSwitchUser').addEventListener('click', () => {
       showModalEl($('loginModal'));
     });
@@ -3459,17 +3437,11 @@ body {
         switchTab('tab-teacher');
         return;
       }
-      const pin = prompt('請輸入授課教師通行碼（預設 ccus2026）：');
-      if (pin === null) return;
-      if (pin.trim() === (window.CCUS_TEACHER_PIN || 'ccus2026')) {
-        isTeacherUnlocked = true;
-        $('navTeacherTab').classList.remove('hidden');
-        $('btnTeacherAuth').textContent = '教師已解鎖 ✓';
-        switchTab('tab-teacher');
-        renderRealtimeViews(store.state, store.mode, store.roomCode);
-      } else {
-        alert('通行碼錯誤！');
-      }
+      isTeacherUnlocked = true;
+      $('navTeacherTab').classList.remove('hidden');
+      $('btnTeacherAuth').textContent = '教師已解鎖 ✓';
+      switchTab('tab-teacher');
+      renderRealtimeViews(store.state, store.mode, store.roomCode);
     });
 
     // 教師工具列按鈕
