@@ -350,33 +350,9 @@ body {
 
         <div class="space-y-2.5 text-sm leading-relaxed text-slate-700">
           <h3 class="font-extrabold text-base text-slate-900">三、實驗室的挑戰：化學與工業碳捕捉（CCUS）</h3>
-          <div class="flex flex-col md:flex-row items-stretch gap-2" role="group" aria-label="碳捕捉流程圖">
-            <div class="flex-1 rounded-xl border-2 border-slate-300 bg-slate-100 p-3 text-center">
-              <div class="text-3xl" aria-hidden="true">🏭</div>
-              <div class="font-extrabold text-slate-900">工廠廢氣</div>
-              <div class="text-xs sm:text-sm text-slate-600">含高濃度 CO₂</div>
-            </div>
-            <div class="self-center text-2xl font-black text-teal-600 flow-arrow" aria-hidden="true"></div>
-            <div class="flex-1 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-center">
-              <div class="text-3xl" aria-hidden="true">🧽</div>
-              <div class="font-extrabold text-slate-900">化學海綿</div>
-              <div class="text-xs sm:text-sm text-slate-600">藥劑吸住 CO₂</div>
-            </div>
-            <div class="self-center text-2xl font-black text-teal-600 flow-arrow" aria-hidden="true"></div>
-            <div class="flex-[1.4] flex flex-col gap-2">
-            <div class="flex-1 rounded-xl border-2 border-teal-300 bg-teal-50 p-3 text-center">
-              <div class="text-3xl" aria-hidden="true">♻️</div>
-              <div class="font-extrabold text-slate-900">再利用 CCU</div>
-              <div class="text-xs sm:text-sm text-slate-600">加熱或反應放出純 CO₂ 拿去利用，藥劑回頭再吸</div>
-            </div>
-            <div class="flex-1 rounded-xl border-2 border-blue-300 bg-blue-50 p-3 text-center">
-              <div class="text-3xl" aria-hidden="true">⛰️</div>
-              <div class="font-extrabold text-slate-900">封存 CCS</div>
-              <div class="text-xs sm:text-sm text-slate-600">CO₂ 灌進深層地底，或變成固態礦物</div>
-            </div>
-            </div>
-          </div>
-          <h4 class="font-extrabold text-slate-900 pt-2">① 在哪裡抓比較容易？</h4>
+          <p>大自然吸得太慢，能不能由我們主動出手？想一套碳捕捉工程，要回答三個問題：<strong>去哪裡抓、用什麼抓、抓到後送去哪</strong>。</p>
+
+          <h4 class="font-extrabold text-slate-900 pt-2">① 去哪裡抓？</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
             <div class="rounded-xl bg-slate-100 border border-slate-300 p-3.5">
               <div class="font-extrabold text-slate-900">🏭 源頭捕捉</div>
@@ -390,8 +366,14 @@ body {
             </div>
           </div>
 
-          <h4 class="font-extrabold text-slate-900 pt-2">② 抓到之後，要送去哪裡？</h4>
-          <p>吸飽 CO₂ 的藥劑可以靠加熱或化學反應，把 CO₂ 放出來，藥劑回收再用。接下來有兩條路：</p>
+          <h4 class="font-extrabold text-slate-900 pt-2">② 用什麼抓？🧽 化學海綿</h4>
+          <div class="rounded-xl bg-amber-50 border-2 border-amber-300 p-3.5 space-y-2 text-xs sm:text-sm">
+            <p>讓含 CO₂ 的氣體通過藥劑，CO₂ 和藥劑發生反應，就被「吸」在溶液或固體裡。有些藥劑吸飽後可以再把 CO₂ 放出來，回頭繼續使用。</p>
+            <p class="font-bold">🔎 好的化學海綿要考慮什麼？吸得多快、吸得多少、價錢多高、回收難不難。接下來的虛擬實驗就由你來檢測！</p>
+          </div>
+
+          <h4 class="font-extrabold text-slate-900 pt-2">③ 抓到之後，送去哪？</h4>
+          <p>把 CO₂ 抓住之後有兩條路：拿去用，或是收起來。</p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             <div class="rounded-xl bg-teal-50 border-2 border-teal-300 p-3.5 space-y-2 text-xs sm:text-sm">
               <div class="font-extrabold text-base text-teal-900">♻️ CCU：捕捉與再利用</div>
@@ -3680,8 +3662,6 @@ body {
     .lab-record td:nth-child(1) { white-space: normal; }
     .lab-record td:nth-child(5) { grid-column: 1 / -1; padding-top: 0; }
     .lab-record input { min-width: 0; }
-    .flow-arrow::before { content: '➜'; }
-    @media (max-width: 767px) { .flow-arrow::before { content: '⬇'; } }
     .flip-card { perspective: 1000px; display: grid; }
     .flip-inner { display: grid; transform-style: preserve-3d; transition: transform .5s; }
     .flip-face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
