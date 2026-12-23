@@ -1,0 +1,3593 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="category" content="物質與原子" />
+  <meta name="description" content="25 mL 針筒二氧化碳吸收虛擬實驗、線上互動學習單、工程決策方案書與全班即時共編展示牆。" />
+  <title>地球修復工程 CCUS｜分秒必爭：成為地球的「碳」寶可夢大師</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase Realtime Database Compat SDK（供跨裝置即時同步與 Padlet 展示牆使用） -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+.hidden { display: none !important; }
+/* CCUS 地球修復工程｜互動課程與共編展示牆自訂樣式 */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 針筒互動游標與動畫 */
+.syringe-grab {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.syringe-grab:active {
+  cursor: grabbing;
+}
+
+.lens-grab {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lens-grab:active {
+  cursor: grabbing;
+}
+
+.barrel-num {
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+.flow-dash {
+  animation: dash-flow 0.45s linear infinite;
+}
+
+/* Padlet 卡片進場與懸浮質感 */
+.padlet-card {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.padlet-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.14);
+}
+
+/* 軟木塞／工程方格看板背景質感 */
+.padlet-board-bg {
+  background-color: #f1f5f9;
+  background-image: radial-gradient(#cbd5e1 1.1px, transparent 1.1px);
+  background-size: 20px 20px;
+}
+
+/* 隱藏滾動條但保留滑動 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ==================== 入場登入遮罩（學員／授課教師分流） ==================== -->
+  <div id="loginModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-teal-700 via-emerald-700 to-blue-800 px-6 py-6 text-white">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-xs font-semibold mb-2">
+          <span>跨領域科學探究線上課程</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">分秒必爭：成為地球的「碳」寶可夢大師</h1>
+        <p class="text-xs sm:text-sm text-emerald-100 mt-1">地球修復工程 CCUS｜虛擬碳捕捉實驗・互動學習單・即時決策共編牆</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="sm:col-span-1 block space-y-1">
+            <span class="text-xs font-bold text-slate-600">課程場次代碼</span>
+            <input id="loginRoomInput" type="text" value="CCUS-101"
+              class="w-full px-3 py-2.5 rounded-xl text-sm font-mono font-bold uppercase bg-slate-50 border border-slate-300 focus:outline-none focus:border-blue-600" />
+          </label>
+          <label class="sm:col-span-2 block space-y-1">
+            <span class="text-xs font-bold text-slate-600">你的姓名／稱呼 <span class="text-red-500">*</span></span>
+            <input id="loginNameInput" type="text" placeholder="例如：王小明 老師"
+              class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold bg-slate-50 border border-slate-300 focus:outline-none focus:border-blue-600" />
+          </label>
+        </div>
+
+        <label class="block space-y-1">
+          <span class="text-xs font-bold text-slate-600">服務學校或領域（選填）</span>
+          <input id="loginSchoolInput" type="text" placeholder="例如：龍山國中 / 自然領域"
+            class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 border border-slate-300 focus:outline-none focus:border-blue-600" />
+        </label>
+
+        <p id="loginError" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+
+        <button id="btnJoinStudent" type="button"
+          class="w-full py-3 rounded-xl text-sm font-extrabold bg-blue-600 hover:bg-blue-700 text-white border-2 border-blue-700 shadow-md active:translate-y-[1px] transition cursor-pointer">
+          以學員（體驗工程師）身分進入課程
+        </button>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-500">授課講師要監看全班進度與展示學習單？</span>
+          <button id="btnShowTeacherLogin" type="button" class="font-bold text-teal-700 hover:underline cursor-pointer">
+            切換授課教師登入 →
+          </button>
+        </div>
+
+        <div id="teacherLoginBox" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-slate-700">授課教師通行碼（預設：<code class="px-1.5 py-0.5 rounded bg-slate-200">ccus2026</code>）</div>
+          <div class="flex items-center gap-2">
+            <input id="loginTeacherPin" type="password" placeholder="輸入教師通行碼"
+              class="flex-1 px-3 py-2 rounded-xl text-sm bg-white border border-slate-300 focus:outline-none focus:border-teal-600" />
+            <button id="btnJoinTeacher" type="button"
+              class="px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-700 hover:bg-teal-800 text-white border-2 border-teal-800 shadow-sm cursor-pointer">
+              教師控場進入
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 頂部固定導覽列 ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 左側品牌與場次 -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-blue-700 text-white flex items-center justify-center font-black text-sm shrink-0 shadow-sm">
+          CO₂
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-extrabold text-sm sm:text-base text-slate-900 truncate">地球修復工程 CCUS</span>
+            <span id="roomBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 border border-slate-300 text-slate-700">CCUS-101</span>
+            <span id="syncModeBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">本機預覽同步</span>
+          </div>
+          <div class="text-xs text-slate-500 flex items-center gap-2">
+            <span id="userIdentityText">尚未登入</span>
+            <span>·</span>
+            <span id="saveStatusText" class="text-emerald-700 font-semibold">即時自動儲存中</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側身分與教師工具鈕 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnTeacherAuth" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          教師控場
+        </button>
+        <button id="btnSwitchUser" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+          切換身分
+        </button>
+      </div>
+    </div>
+
+    <!-- 課程階段頁籤列 -->
+    <nav class="bg-slate-50 border-t border-slate-200">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
+        <button type="button" data-tab="tab-intro"
+          class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+          1. 海洋酸化與自然固碳
+        </button>
+        <button type="button" data-tab="tab-lab"
+          class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+          2. 碳捕捉工程檢測（虛擬實驗）
+        </button>
+        <button type="button" data-tab="tab-decision"
+          class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+          3. 報價評估與決策方案書
+        </button>
+        <button type="button" data-tab="tab-wall"
+          class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer flex items-center gap-1.5">
+          <span>4. 全班共編展示牆</span>
+          <span id="onlineCountPill" class="px-1.5 py-0.5 rounded-full text-[11px] bg-blue-100 text-blue-800 font-mono">0</span>
+        </button>
+        <button id="navTeacherTab" type="button" data-tab="tab-teacher"
+          class="nav-tab hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer text-teal-800 bg-teal-50 border border-teal-300">
+          👨‍🏫 教師即時監控台
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 教師置頂廣播橫幅（若有設定公告時顯示） -->
+  <div id="announcementBar" class="hidden bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold px-4 py-2 text-center shadow-sm"></div>
+
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5">
+
+    <!-- ==================== 分頁 1：海洋酸化示範觀察 & 閱讀與思考 ==================== -->
+    <section id="tab-intro" class="tab-panel space-y-6">
+      <!-- 教師示範觀察紀錄卡 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">暖身觀察紀錄</span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">海水能吸收二氧化碳嗎？吸收二氧化碳後會變成什麼樣？</h2>
+            <p class="text-xs text-slate-500 mt-0.5">請觀看教師示範（或切換至第 2 分頁操作虛擬針筒實測），記錄觀察到的現象。</p>
+          </div>
+          <button type="button" data-goto="tab-lab"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-50 text-blue-700 hover:bg-blue-100 transition cursor-pointer shrink-0">
+            前往虛擬針筒試試看 →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <label class="block space-y-1">
+            <span class="font-bold text-slate-700">1. 在清水中滴入廣用指示劑後，觀察到的初始顏色是什麼？</span>
+            <input data-field="demo.initColor" type="text" placeholder="請輸入觀察到的顏色"
+              class="ws-input w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-bold text-slate-700">2. 吸取二氧化碳並搖晃之後，顏色有什麼改變？</span>
+            <input data-field="demo.afterColor" type="text" placeholder="請描述顏色的變化"
+              class="ws-input w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600" />
+          </label>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-sm">
+          <div class="flex flex-wrap items-center gap-2 leading-loose">
+            <span class="font-bold text-slate-700">3. 總水量</span>
+            <input data-field="demo.waterVol" type="text" placeholder="" class="ws-input w-20 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-center font-mono font-bold focus:outline-none focus:border-blue-600" />
+            <span>mL，原本二氧化碳的體積</span>
+            <input data-field="demo.gasInitVol" type="text" placeholder="" class="ws-input w-20 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-center font-mono font-bold focus:outline-none focus:border-blue-600" />
+            <span>mL，充分搖晃後的剩餘二氧化碳體積（需扣除水量）</span>
+            <input data-field="demo.gasAfterVol" type="text" placeholder="" class="ws-input w-24 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-center font-mono font-bold focus:outline-none focus:border-blue-600" />
+            <span>mL。</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 leading-loose pt-2 border-t border-slate-200">
+            <span class="font-bold text-slate-700">4. 從以上觀察可知：</span>
+            <input data-field="demo.summaryWater" type="text" placeholder="" class="ws-input w-20 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-center font-mono font-bold focus:outline-none focus:border-blue-600" />
+            <span>mL 的水，可以吸收約</span>
+            <input data-field="demo.summaryAbsorbed" type="text" placeholder="" class="ws-input w-20 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-center font-mono font-bold focus:outline-none focus:border-blue-600" />
+            <span>mL 二氧化碳，並導致水溶液的酸鹼性變為</span>
+            <input data-field="demo.summaryAcidity" type="text" placeholder="" class="ws-input w-20 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-center font-bold focus:outline-none focus:border-blue-600" />
+            <span>性。</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 科學閱讀文本區 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">背景知識文本</span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">從大自然固碳到人類的「化學海綿」工程</h2>
+        </div>
+
+        <div class="space-y-2 text-sm leading-relaxed text-slate-700">
+          <h3 class="font-extrabold text-base text-slate-900">一、為什麼我們需要「主動」出擊？</h3>
+          <p>
+            根據研究，最早在 2030 年代，北極就可能在夏天面臨完全無冰的狀況，這將引發極端氣候與生態崩潰。為了達成 2015 年《巴黎協定》將升溫控制在 1.5 °C 以內的目標，全球必須在 2050 年達到「淨零排放」。過去我們習慣「被動減碳」（如搭公車、減少垃圾），但光靠節約是不夠的。現在，我們必須應用科技<strong>主動降低</strong>自然界與排放源中的二氧化碳。
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="font-extrabold text-base text-slate-900">二、大自然的魔法：生物碳捕捉</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5">
+              <div class="font-extrabold text-emerald-900">🌳 綠碳（Green Carbon）</div>
+              <p class="text-xs sm:text-sm text-emerald-950/80 leading-relaxed">
+                最常見的方法是種樹。森林能透過光合作用將 CO₂ 封存在木材中，一棵樹一生平均可吸收約 <strong>900 公斤</strong>的 CO₂。
+              </p>
+            </div>
+            <div class="rounded-xl bg-sky-50 border border-sky-200 p-4 space-y-1.5">
+              <div class="font-extrabold text-sky-900">🌊 藍碳（Blue Carbon）</div>
+              <p class="text-xs sm:text-sm text-sky-950/80 leading-relaxed">
+                指沿海生態系（紅樹林、海草、海藻）。固碳能力是陸地森林的 <strong>10 倍以上</strong>，某些微藻（如雨生紅球藻）效率甚至是普通植物的 21 倍。
+              </p>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-1.5">
+              <div class="font-extrabold text-amber-900">🟫 黃碳（Yellow Carbon）</div>
+              <p class="text-xs sm:text-sm text-amber-950/80 leading-relaxed">
+                指的是土壤，透過封存落葉與生物遺骸，土壤其實是地球<strong>第三大</strong>的自然碳庫。
+              </p>
+            </div>
+          </div>
+          <div class="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs sm:text-sm text-rose-950 leading-relaxed">
+            <strong>⚠️ 自然碳匯的瓶頸：</strong>自然界儲量雖大，但吸收速度較慢。<strong>十台小客車燒完一次油箱所排出的二氧化碳，就足以抵銷一棵樹成長數十年所累積的吸碳量！</strong>大海雖是龐大碳庫，但大量 CO₂ 溶於水產生的<strong>海水酸化效應</strong>威脅許多海洋生物，也讓海洋吸碳能力逐漸趨於飽和。
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-sm leading-relaxed text-slate-700">
+          <h3 class="font-extrabold text-base text-slate-900">三、實驗室的挑戰：化學與工業碳捕捉（CCUS）</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="font-bold text-slate-900">1. 源頭捕捉 vs. 環境移除</div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                <strong>源頭捕捉</strong>是在工廠排放高濃度 CO₂ 廢氣時直接攔截；<strong>環境移除</strong>則是主動從大氣與海水中取回低濃度的 CO₂。
+              </p>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="font-bold text-slate-900">2. 化學海綿：再利用（CCU）與碳封存（CCS）</div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                透過加熱或反應讓吸飽的藥品釋出純 CO₂ 並重複利用稱為<strong>碳捕捉與再利用</strong>；若藥品極低廉且產物無害，直接將固態產物安全置於地層或建材中，則稱為<strong>碳封存</strong>。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 四、思考與討論（即時同步至展示牆） -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">思考與討論（自動同步至共編牆）</span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">從科學原理推論「化學海綿」的特性</h2>
+          </div>
+          <button type="button" data-goto-wall="think"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border border-purple-300 bg-purple-50 text-purple-800 hover:bg-purple-100 cursor-pointer">
+            查看全班便利貼牆 →
+          </button>
+        </div>
+
+        <div class="space-y-4 text-sm">
+          <label class="block space-y-1.5">
+            <span class="font-bold text-slate-800">1. 為什麼不能只依靠自然界中的植物、沿海生態系或海洋與土壤的吸附來吸收二氧化碳就好？</span>
+            <textarea data-field="think.q1" rows="2" placeholder="請寫下你的想法（從吸收速度與環境副作用兩個角度思考）..."
+              class="ws-input w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600"></textarea>
+          </label>
+
+          <label class="block space-y-1.5">
+            <span class="font-bold text-slate-800">2. 想一想：你在之前的實驗或生活中，曾看過二氧化碳與哪些物質反應並產生明顯變化（例如變色或產生沉澱）？</span>
+            <textarea data-field="think.q2" rows="2" placeholder="回想曾經學過的二氧化碳相關化學反應..."
+              class="ws-input w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600"></textarea>
+          </label>
+
+          <label class="block space-y-1.5">
+            <span class="font-bold text-slate-800">3. 猜一猜：二氧化碳溶於水會形成酸性的碳酸，若要找一種化學物質來捕捉它，你認為應該具備什麼樣的化學性質？為什麼？</span>
+            <textarea data-field="think.q3" rows="2" placeholder="推測適合用來捕捉二氧化碳的藥劑酸鹼性質與原因..."
+              class="ws-input w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600"></textarea>
+          </label>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button type="button" data-goto="tab-lab"
+            class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-blue-600 hover:bg-blue-700 text-white border-2 border-blue-700 shadow-sm cursor-pointer">
+            下一步：進入碳捕捉工程檢測實驗 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：碳捕捉工程檢測（虛擬實驗 + 紀錄表） ==================== -->
+    <section id="tab-lab" class="tab-panel hidden space-y-5">
+      <!-- 工程任務情境與摺疊 SOP -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1 max-w-3xl">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 text-teal-800">龍山重工委託任務</span>
+            <h2 class="text-lg font-extrabold text-slate-900">碳捕捉檢測手冊：四種藥劑吸碳效能實測</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              你是<strong>龍山重工</strong>的化學工程師，受託評估「<strong>0.1 M 氫氧化鈉</strong>」、「<strong>飽和澄清石灰水</strong>」與「<strong>0.1 M 碳酸鈉</strong>」（以及對照組<strong>清水</strong>）捕捉高濃度二氧化碳的效能。請依 SOP 操作左側 25 mL 針筒，自己判讀刻度並將數據填入右側檢測紀錄表。
+            </p>
+          </div>
+          <details class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs w-full lg:w-auto">
+            <summary class="font-bold text-slate-800 cursor-pointer select-none">📋 展開檢測器材與標準操作 SOP</summary>
+            <ol class="list-decimal pl-4 mt-2 space-y-1 text-slate-600 leading-relaxed">
+              <li><strong>器材與藥品</strong>：25 mL 氣密針筒、純 CO₂ 氣瓶、清水、0.1 M 氫氧化鈉、飽和澄清石灰水、0.1 M 碳酸鈉、廣用指示劑。</li>
+              <li><strong>氣體採集</strong>：選單連接「高壓 CO₂ 氣瓶」，輸入 <code>20</code> mL 並按下「灌入 CO₂」。</li>
+              <li><strong>藥劑吸入</strong>：選單切換至測試藥劑燒杯（確認已勾選廣用指示劑），輸入 <code>5</code> mL 按下「吸取溶液」（此時針筒總刻度為 25 mL）。</li>
+              <li><strong>密封與搖晃反應</strong>：按下「開始計時」（自動套上氣密塞），<strong>用滑鼠或手指按住針筒來回拖曳搖晃約 30 秒</strong>至活塞穩定。</li>
+              <li><strong>讀數提醒</strong>：針筒刻度顯示的是「<strong>5 mL 液體 ＋ 剩餘氣體</strong>」的總體積！計算「剩餘氣體體積」時記得<strong>扣掉 5 mL 液體體積</strong>（可使用右上角放大鏡輔助判讀）。</li>
+            </ol>
+          </details>
+        </div>
+      </div>
+
+      <!-- 左右雙欄：左針筒模擬器 + 右檢測紀錄表與討論 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 左欄：25 mL 垂直針筒虛擬實驗台 -->
+        <div class="lg:col-span-6 xl:col-span-6" id="syringeWidgetMount"></div>
+
+        <!-- 右欄：檢測紀錄表 + 檢測結果討論 -->
+        <div class="lg:col-span-6 xl:col-span-6 space-y-5">
+          <!-- 四、檢測紀錄表 -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">四、碳捕捉檢測紀錄表</h3>
+                <p class="text-xs text-slate-500">每次吸入 20 mL CO₂ ＋ 5 mL 藥劑（剩餘氣體 ＝ 針筒最終總刻度 − 5 mL 藥劑）</p>
+              </div>
+              <button type="button" data-goto-wall="data"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold border border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">
+                看全班數據平均值 →
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-y border-slate-200 text-left">
+                    <th class="py-2.5 px-2 font-bold">測試藥劑（5 mL）</th>
+                    <th class="py-2.5 px-1.5 font-bold text-center w-16">初始氣體<br><span class="font-normal text-[11px]">(mL)</span></th>
+                    <th class="py-2.5 px-1.5 font-bold text-center w-20">剩餘氣體<br><span class="font-normal text-[11px]">(mL)</span></th>
+                    <th class="py-2.5 px-1.5 font-bold text-center w-20">總吸收量<br><span class="font-normal text-[11px]">(mL)</span></th>
+                    <th class="py-2.5 px-2 font-bold">廣用指示劑顏色／現象觀察</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="py-2.5 px-2 font-bold text-slate-800 whitespace-nowrap">A. 清水</td>
+                    <td class="py-2 px-1"><input data-field="labTable.water.initGas" type="text" class="ws-input w-full px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-center font-mono" /></td>
+                    <td class="py-2 px-1"><input data-field="labTable.water.remGas" type="text" placeholder="讀值-5" class="ws-input lab-rem w-full px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-center font-mono" data-row="water" /></td>
+                    <td class="py-2 px-1"><input data-field="labTable.water.absorbed" type="text" placeholder="mL" class="ws-input w-full px-1.5 py-1.5 rounded-lg bg-blue-50/60 border border-blue-300 text-center font-mono font-bold text-blue-900" /></td>
+                    <td class="py-2 px-1.5"><input data-field="labTable.water.obs" type="text" placeholder="顏色變化、有無沉澱..." class="ws-input w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-300" /></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-2 font-bold text-slate-800 whitespace-nowrap">B. 0.1 M 氫氧化鈉</td>
+                    <td class="py-2 px-1"><input data-field="labTable.naoh.initGas" type="text" class="ws-input w-full px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-center font-mono" /></td>
+                    <td class="py-2 px-1"><input data-field="labTable.naoh.remGas" type="text" placeholder="讀值-5" class="ws-input lab-rem w-full px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-center font-mono" data-row="naoh" /></td>
+                    <td class="py-2 px-1"><input data-field="labTable.naoh.absorbed" type="text" placeholder="mL" class="ws-input w-full px-1.5 py-1.5 rounded-lg bg-blue-50/60 border border-blue-300 text-center font-mono font-bold text-blue-900" /></td>
+                    <td class="py-2 px-1.5"><input data-field="labTable.naoh.obs" type="text" placeholder="顏色變化、下降快慢..." class="ws-input w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-300" /></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-2 font-bold text-slate-800 whitespace-nowrap">C. 飽和澄清石灰水</td>
+                    <td class="py-2 px-1"><input data-field="labTable.caoh2.initGas" type="text" class="ws-input w-full px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-center font-mono" /></td>
+                    <td class="py-2 px-1"><input data-field="labTable.caoh2.remGas" type="text" placeholder="讀值-5" class="ws-input lab-rem w-full px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-center font-mono" data-row="caoh2" /></td>
+                    <td class="py-2 px-1"><input data-field="labTable.caoh2.absorbed" type="text" placeholder="mL" class="ws-input w-full px-1.5 py-1.5 rounded-lg bg-blue-50/60 border border-blue-300 text-center font-mono font-bold text-blue-900" /></td>
+                    <td class="py-2 px-1.5"><input data-field="labTable.caoh2.obs" type="text" placeholder="顏色與白色沉澱變化..." class="ws-input w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-300" /></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-2 font-bold text-slate-800 whitespace-nowrap">D. 0.1 M 碳酸鈉</td>
+                    <td class="py-2 px-1"><input data-field="labTable.na2co3.initGas" type="text" class="ws-input w-full px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-center font-mono" /></td>
+                    <td class="py-2 px-1"><input data-field="labTable.na2co3.remGas" type="text" placeholder="讀值-5" class="ws-input lab-rem w-full px-1.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-center font-mono" data-row="na2co3" /></td>
+                    <td class="py-2 px-1"><input data-field="labTable.na2co3.absorbed" type="text" placeholder="mL" class="ws-input w-full px-1.5 py-1.5 rounded-lg bg-blue-50/60 border border-blue-300 text-center font-mono font-bold text-blue-900" /></td>
+                    <td class="py-2 px-1.5"><input data-field="labTable.na2co3.obs" type="text" placeholder="顏色變化、下降快慢..." class="ws-input w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-300" /></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 五、檢測結果討論 -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 text-sm">
+            <h3 class="text-base font-extrabold text-slate-900">五、檢測結果討論</h3>
+
+            <label class="block space-y-1">
+              <span class="font-bold text-slate-800">1. 根據實驗結果，比較四種液體吸收二氧化碳的「速度」與「總吸收量」有何差別？</span>
+              <textarea data-field="labDiscuss.q1" rows="2" placeholder="排列並比較四種液體的吸收速度與吸收量..."
+                class="ws-input w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600"></textarea>
+            </label>
+
+            <label class="block space-y-1">
+              <span class="font-bold text-slate-800">2. 哪一種藥劑在與二氧化碳反應之後產生了白色沉澱？這代表二氧化碳被吸收後轉變成什麼型態？</span>
+              <textarea data-field="labDiscuss.q2" rows="2" placeholder="寫出藥劑名稱、白色沉澱成分與物質型態..."
+                class="ws-input w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600"></textarea>
+            </label>
+
+            <div class="space-y-2 pt-1">
+              <div class="font-bold text-slate-800">3. 單憑以上針筒檢測結果，你認為我們已經找到最佳的化學藥劑吸附方案了嗎？</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer hover:bg-slate-100">
+                  <input type="radio" name="q3StanceRadio" value="found" class="accent-blue-600 w-4 h-4" />
+                  <span class="text-xs sm:text-sm font-semibold">我認為已經找到最佳藥劑</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer hover:bg-slate-100">
+                  <input type="radio" name="q3StanceRadio" value="undecided" class="accent-blue-600 w-4 h-4" />
+                  <span class="text-xs sm:text-sm font-semibold">我還無法決定，還需考量其他因素</span>
+                </label>
+              </div>
+
+              <div id="q3ChoiceWrap" class="hidden pt-1">
+                <input data-field="labDiscuss.q3Choice" type="text" placeholder="我認為最佳的藥劑是..."
+                  class="ws-input w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600 text-sm" />
+              </div>
+
+              <textarea data-field="labDiscuss.q3Reason" rows="2" placeholder="請寫下你的理由（如果還無法決定，請寫出在真實工業應用中還需要考慮哪些因素？）..."
+                class="ws-input w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600"></textarea>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+              <button type="button" data-goto="tab-decision"
+                class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-blue-600 hover:bg-blue-700 text-white border-2 border-blue-700 shadow-sm cursor-pointer">
+                下一步：查看廠商報價與撰寫決策方案書 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：廠商報價碳足跡評估 & 個人決策方案書 ==================== -->
+    <section id="tab-decision" class="tab-panel hidden space-y-6">
+      <!-- 廠商報價與碳足跡評估表 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">工程系統性評估資料</span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">碳捕捉材料選擇：廠商報價、碳足跡與再生製程表</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            在真實工業環境中，工程師不能只看吸收速度與吸收量，還必須權衡<strong>原料取得成本</strong>、<strong>製造該原料本身的生產排碳量（碳足跡）</strong>以及<strong>材料回收再生的能耗難易度</strong>：
+          </p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-200 rounded-xl overflow-hidden">
+            <thead>
+              <tr class="bg-slate-800 text-white text-left">
+                <th class="py-3 px-3.5 font-bold w-36">材料名稱</th>
+                <th class="py-3 px-3.5 font-bold w-36">取得成本<br><span class="text-[11px] font-normal text-slate-300">(NT$ / 公噸｜每 kmol)</span></th>
+                <th class="py-3 px-3.5 font-bold w-36">生產排碳量<br><span class="text-[11px] font-normal text-slate-300">(kg CO₂ / 公噸)</span></th>
+                <th class="py-3 px-3.5 font-bold">♻️ 材料與二氧化碳再生／處理方式</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="hover:bg-slate-50">
+                <td class="py-3.5 px-3.5 font-extrabold text-blue-900">
+                  氫氧化鈉<br><span class="font-mono text-xs text-slate-500">(NaOH)</span>
+                </td>
+                <td class="py-3.5 px-3.5 font-mono">
+                  <div class="font-extrabold text-rose-700">約 $18,000 / 噸</div>
+                  <div class="text-xs text-slate-500">約 $720 / kmol</div>
+                </td>
+                <td class="py-3.5 px-3.5 font-mono">
+                  <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold">2,000 kg</span>
+                </td>
+                <td class="py-3.5 px-3.5 text-slate-700 leading-relaxed space-y-1">
+                  <p>• 與二氧化碳反應後產生碳酸鈉；將碳酸鈉與石灰水反應，形成碳酸鈣沉澱與<strong>氫氧化鈉</strong>（反應率約 <strong>90%</strong>）。</p>
+                  <p>• 將碳酸鈣加熱至約 <strong>1000 °C</strong>，分解成氧化鈣和純二氧化碳（反應率約 <strong>95%</strong>）。</p>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3.5 px-3.5 font-extrabold text-slate-800">
+                  石灰水<br><span class="font-mono text-xs text-slate-500">(Ca(OH)₂)</span>
+                </td>
+                <td class="py-3.5 px-3.5 font-mono">
+                  <div class="font-extrabold text-emerald-700">約 $4,000 / 噸</div>
+                  <div class="text-xs text-slate-500">約 $300 / kmol</div>
+                </td>
+                <td class="py-3.5 px-3.5 font-mono">
+                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold">1,100 kg</span>
+                </td>
+                <td class="py-3.5 px-3.5 text-slate-700 leading-relaxed space-y-1">
+                  <p>• 與二氧化碳反應後，產生固體<strong>碳酸鈣</strong>（即石灰石的成分，可直接封存或再生）。</p>
+                  <p>• 若要再生：將碳酸鈣加熱至約 <strong>1000 °C</strong> 分解成氧化鈣和二氧化碳（反應率約 <strong>95%</strong>），再將氧化鈣加水即得石灰水。</p>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3.5 px-3.5 font-extrabold text-teal-800">
+                  碳酸鈉<br><span class="font-mono text-xs text-slate-500">(Na₂CO₃)</span>
+                </td>
+                <td class="py-3.5 px-3.5 font-mono">
+                  <div class="font-extrabold text-slate-800">約 $7,500 / 噸</div>
+                  <div class="text-xs text-slate-500">約 $800 / kmol</div>
+                </td>
+                <td class="py-3.5 px-3.5 font-mono">
+                  <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">800 kg</span>
+                </td>
+                <td class="py-3.5 px-3.5 text-slate-700 leading-relaxed space-y-1">
+                  <p>• 與二氧化碳反應後，產生<strong>碳酸氫鈉（小蘇打）</strong>。</p>
+                  <p>• 只需將碳酸氫鈉加熱到 <strong>100 °C 左右</strong>，就能分解產生碳酸鈉和純二氧化碳（反應率<strong>將近 100%</strong>）。</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 個人決策方案書 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">工程師最終提案（即時同步至展示牆）</span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">我的碳捕捉決策方案書</h2>
+          </div>
+          <button type="button" data-goto-wall="decision"
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 border-teal-700 bg-teal-700 text-white hover:bg-teal-800 shadow-sm cursor-pointer">
+            打開全班決策共編牆 →
+          </button>
+        </div>
+
+        <!-- 1. 陳述主張 -->
+        <div class="space-y-2">
+          <div class="text-sm font-extrabold text-slate-900">1. 陳述主張：我選擇哪一種藥劑作為捕捉高濃度二氧化碳的方案？</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="decision-choice-card flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-blue-400 transition">
+              <input type="radio" name="decisionChoiceRadio" value="naoh" class="accent-blue-600 w-4 h-4" />
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">0.1 M 氫氧化鈉</div>
+                <div class="text-xs text-slate-500">NaOH 水溶液</div>
+              </div>
+            </label>
+            <label class="decision-choice-card flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-blue-400 transition">
+              <input type="radio" name="decisionChoiceRadio" value="caoh2" class="accent-blue-600 w-4 h-4" />
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">飽和澄清石灰水</div>
+                <div class="text-xs text-slate-500">Ca(OH)₂ 水溶液</div>
+              </div>
+            </label>
+            <label class="decision-choice-card flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-blue-400 transition">
+              <input type="radio" name="decisionChoiceRadio" value="na2co3" class="accent-blue-600 w-4 h-4" />
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">0.1 M 碳酸鈉</div>
+                <div class="text-xs text-slate-500">Na₂CO₃ 水溶液</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. 效能評估 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900">2. 效能評估（引用你的針筒檢測實驗證據）</span>
+            <button id="btnPullLabData" type="button"
+              class="text-xs font-bold px-2.5 py-1 rounded-lg border border-blue-300 bg-white text-blue-700 hover:bg-blue-50 cursor-pointer">
+              帶入我剛才填的吸收量數據
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 leading-loose">
+            <span>在針筒實驗中，我觀察到它的吸收速度</span>
+            <input data-field="decision.speedDesc" type="text" placeholder="例如：非常快 / 穩定中等" class="ws-input w-44 px-3 py-1 rounded-lg bg-white border border-slate-300 font-semibold focus:outline-none focus:border-blue-600" />
+            <span>，且吸收二氧化碳量（活塞移動）約</span>
+            <input data-field="decision.movedVol" type="text" placeholder="mL" class="ws-input w-20 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-center font-mono font-bold focus:outline-none focus:border-blue-600" />
+            <span>mL。這代表它在面對工廠排出的高濃度二氧化碳時，捕捉能力</span>
+            <input data-field="decision.abilityDesc" type="text" placeholder="例如：相當優異 / 足以應付..." class="ws-input flex-1 min-w-[180px] px-3 py-1 rounded-lg bg-white border border-slate-300 font-semibold focus:outline-none focus:border-blue-600" />
+            <span>。</span>
+          </div>
+        </div>
+
+        <!-- 3. 成本與環境評估 -->
+        <label class="block space-y-1.5 text-sm">
+          <span class="font-extrabold text-slate-900">3. 成本與環境評估（綜合評估購買成本、再生能耗／回收成本與生產碳足跡）</span>
+          <textarea data-field="decision.costEnvEval" rows="3" placeholder="請結合上方報價與碳足跡評估表的數據進行分析..."
+            class="ws-input w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600"></textarea>
+        </label>
+
+        <!-- 4. 捨棄其他方案的理由 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-sm">
+          <div class="font-extrabold text-slate-900">4. 捨棄其他方案的理由（權衡利弊）</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span>我不選擇其他藥劑（如：</span>
+            <input data-field="decision.rejectOther" type="text" placeholder="未選的藥劑名稱" class="ws-input w-48 px-3 py-1 rounded-lg bg-white border border-slate-300 font-semibold" />
+            <span>）的原因是，雖然它具有</span>
+            <input data-field="decision.rejectPro" type="text" placeholder="該藥劑的優點" class="ws-input flex-1 min-w-[180px] px-3 py-1 rounded-lg bg-white border border-slate-300 font-semibold" />
+            <span>的優點，</span>
+          </div>
+          <label class="block space-y-1">
+            <span class="text-xs font-bold text-slate-600">但卻存在以下關鍵問題（缺點與捨棄理由）：</span>
+            <textarea data-field="decision.rejectCon" rows="2" placeholder="列出它的成本、能耗、碳足跡或吸收量限制..."
+              class="ws-input w-full px-3 py-2 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-blue-600"></textarea>
+          </label>
+        </div>
+
+        <!-- 5. 改善對策 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <label class="block space-y-1.5">
+            <span class="font-extrabold text-slate-900">5-1. 我選擇的藥劑，本身主要缺點或限制是：</span>
+            <textarea data-field="decision.mainFlaw" rows="3" placeholder="誠實指出你所選方案的弱點（例如速度較慢、溶解度低、或耗能高）..."
+              class="ws-input w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600"></textarea>
+          </label>
+          <label class="block space-y-1.5">
+            <span class="font-extrabold text-slate-900">5-2. 工程改善對策（如何克服上述缺點？）：</span>
+            <textarea data-field="decision.improvement" rows="3" placeholder="例如：噴霧增加接觸面積、利用工廠廢熱、綠電製程、做成綠建材封存..."
+              class="ws-input w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600"></textarea>
+          </label>
+        </div>
+
+        <!-- 6. 觀摩全班展示牆後的反思與微調 -->
+        <div class="pt-4 border-t border-slate-200 space-y-3 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900">6. 觀摩他人方案後的反思（看完全班共編展示牆後填寫）</span>
+            <div class="flex items-center gap-3 text-xs font-bold">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="afterGalleryRadio" value="same" class="accent-blue-600" />
+                <span>維持原本主張</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="afterGalleryRadio" value="changed" class="accent-blue-600" />
+                <span>我有調整／修正想法</span>
+              </label>
+            </div>
+          </div>
+          <textarea data-field="decision.afterGalleryReflection" rows="2" placeholder="聽完或看完其他老師／同學的決策方案後，有哪些觀點或改善對策讓你印象深刻？為什麼你決定維持或調整自己的方案？"
+            class="ws-input w-full px-3.5 py-2.5 rounded-xl bg-amber-50/50 border border-amber-300 focus:bg-white focus:outline-none focus:border-amber-600"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：全班共編展示牆（類 Padlet 看板） ==================== -->
+    <section id="tab-wall" class="tab-panel hidden space-y-4">
+      <!-- 看板切換工具列 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-wall="decision"
+            class="wall-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition cursor-pointer">
+            🏆 決策方案三欄看板
+          </button>
+          <button type="button" data-wall="data"
+            class="wall-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition cursor-pointer">
+            📊 實驗數據再現性與平均值
+          </button>
+          <button type="button" data-wall="think"
+            class="wall-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition cursor-pointer">
+            💡 思考與討論便利貼牆
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+          <span id="wallAnonIndicator" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold">實名展示中</span>
+        </div>
+      </div>
+
+      <!-- 子看板 A：決策方案書三欄大看板（Padlet 分欄風格） -->
+      <div id="wall-decision" class="wall-view padlet-board-bg border border-slate-300 rounded-2xl p-4 sm:p-5 space-y-4">
+        <!-- 票數比例摘要條 -->
+        <div id="decisionStatsBar" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+        <!-- 三大陣營欄位 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          <div class="bg-white/80 backdrop-blur rounded-2xl border-2 border-blue-200 p-3.5 space-y-3">
+            <div class="flex items-center justify-between border-b border-blue-100 pb-2">
+              <div class="font-extrabold text-sm text-blue-900">🟦 0.1 M 氫氧化鈉派 (NaOH)</div>
+              <span id="count-naoh" class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">0</span>
+            </div>
+            <div id="col-naoh" class="space-y-3 min-h-[120px]"></div>
+          </div>
+
+          <div class="bg-white/80 backdrop-blur rounded-2xl border-2 border-slate-300 p-3.5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <div class="font-extrabold text-sm text-slate-800">⬜ 飽和澄清石灰水派 (Ca(OH)₂)</div>
+              <span id="count-caoh2" class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800">0</span>
+            </div>
+            <div id="col-caoh2" class="space-y-3 min-h-[120px]"></div>
+          </div>
+
+          <div class="bg-white/80 backdrop-blur rounded-2xl border-2 border-teal-200 p-3.5 space-y-3">
+            <div class="flex items-center justify-between border-b border-teal-100 pb-2">
+              <div class="font-extrabold text-sm text-teal-900">🟩 0.1 M 碳酸鈉派 (Na₂CO₃)</div>
+              <span id="count-na2co3" class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">0</span>
+            </div>
+            <div id="col-na2co3" class="space-y-3 min-h-[120px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子看板 B：全班實驗數據再現性與平均值 -->
+      <div id="wall-data" class="wall-view hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">全班四種藥劑「二氧化碳總吸收量 (mL)」平均值即時統計</h3>
+              <p class="text-xs text-slate-500">自動彙整所有已填寫數值的學員紀錄（再現性確認）</p>
+            </div>
+          </div>
+          <div id="labAvgCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-slate-600">
+                <th class="py-2.5 pr-3 font-bold">學員</th>
+                <th class="py-2.5 px-2 font-bold">A. 清水吸收量 / 觀察</th>
+                <th class="py-2.5 px-2 font-bold">B. 0.1M 氫氧化鈉 / 觀察</th>
+                <th class="py-2.5 px-2 font-bold">C. 飽和石灰水 / 觀察</th>
+                <th class="py-2.5 px-2 font-bold">D. 0.1M 碳酸鈉 / 觀察</th>
+                <th class="py-2.5 pl-2 font-bold text-right">檢視</th>
+              </tr>
+            </thead>
+            <tbody id="wallDataTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 子看板 C：思考與討論便利貼牆 -->
+      <div id="wall-think" class="wall-view hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-500 px-2">選擇題目：</span>
+          <select id="thinkPromptSelect" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 focus:outline-none focus:border-blue-600 cursor-pointer">
+            <option value="think.q1">思考 1｜為什麼不能只依靠自然界（綠碳、藍碳、海洋、土壤）來吸收二氧化碳？</option>
+            <option value="think.q2">思考 2｜曾經看過二氧化碳與哪些物質反應產生明顯變化？</option>
+            <option value="think.q3">思考 3｜捕捉二氧化碳的化學海綿應具備什麼酸鹼性質？為什麼？</option>
+            <option value="labDiscuss.q1">實驗討論 1｜四種液體吸收二氧化碳的速度與吸收量比較</option>
+            <option value="labDiscuss.q2">實驗討論 2｜哪一種藥劑產生白色沉澱？代表轉變成什麼型態？</option>
+            <option value="labDiscuss.q3Reason">實驗討論 3｜單憑實驗結果是否已找到最佳藥劑？還需考慮哪些因素？</option>
+          </select>
+        </div>
+
+        <div id="stickyNotesGrid" class="padlet-board-bg border border-slate-300 rounded-2xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 min-h-[220px]"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 5：教師即時監控台（僅教師模式可見） ==================== -->
+    <section id="tab-teacher" class="tab-panel hidden space-y-5">
+      <!-- 教師控場快捷工具卡 -->
+      <div class="bg-white border-2 border-teal-600 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 text-teal-900">授課教師導播台</span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-1">全班即時填寫狀況與系統設定</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnCopyInvite" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-600 text-white hover:bg-blue-700 cursor-pointer shadow-sm">
+              🔗 複製學員邀請連結
+            </button>
+            <button id="btnToggleAnon" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100 cursor-pointer">
+              切換展示牆匿名／實名
+            </button>
+            <button id="btnExportCsv" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800 cursor-pointer">
+              📥 匯出全班學習單 CSV
+            </button>
+            <button id="btnOpenFbModal" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-50 text-amber-900 hover:bg-amber-100 cursor-pointer">
+              ⚙️ Firebase 雲端設定
+            </button>
+          </div>
+        </div>
+
+        <!-- 置頂課堂提示廣播 + 測試資料工具 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+          <div class="lg:col-span-8 flex items-center gap-2">
+            <input id="teacherAnnounceInput" type="text" placeholder="輸入置頂課堂提示（例如：請大家開始操作針筒並填寫第 2 頁紀錄表，限時 10 分鐘！）"
+              class="flex-1 px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-teal-600" />
+            <button id="btnSendAnnounce" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900 cursor-pointer shrink-0">
+              發布置頂提示
+            </button>
+            <button id="btnClearAnnounce" type="button"
+              class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0">
+              清除
+            </button>
+          </div>
+          <div class="lg:col-span-4 flex items-center justify-end gap-2">
+            <button id="btnSeedDemo" type="button"
+              class="px-3 py-2 rounded-xl text-xs font-bold border border-purple-300 bg-purple-50 text-purple-800 hover:bg-purple-100 cursor-pointer">
+              🧪 載入 3 位模擬學員範例
+            </button>
+            <button id="btnClearRoom" type="button"
+              class="px-3 py-2 rounded-xl text-xs font-bold border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer">
+              清空本場次
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 學員即時進度矩陣表 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3 overflow-x-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900">線上學員即時進度雷達（點擊任一學員可投影放大他的完整學習單）</h3>
+          <span id="teacherStudentCount" class="text-xs font-bold text-slate-500">共 0 位學員</span>
+        </div>
+
+        <table class="w-full text-xs sm:text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b-2 border-slate-200 text-slate-600">
+              <th class="py-2.5 pr-3 font-bold">在線 / 姓名</th>
+              <th class="py-2.5 px-2 font-bold">目前位置</th>
+              <th class="py-2.5 px-2 font-bold text-center">示範觀察</th>
+              <th class="py-2.5 px-2 font-bold text-center">思考 3 題</th>
+              <th class="py-2.5 px-2 font-bold text-center">實驗紀錄表</th>
+              <th class="py-2.5 px-2 font-bold text-center">決策方案書</th>
+              <th class="py-2.5 px-2 font-bold">所選藥劑主張</th>
+              <th class="py-2.5 pl-2 font-bold text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="teacherMonitorTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 單一學員完整學習單／決策書放大展示 Modal（投影講評用） ==================== -->
+  <div id="spotlightModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div>
+          <div id="spotlightTitle" class="text-lg font-extrabold">學員學習單檢視</div>
+          <div id="spotlightSubtitle" class="text-xs text-slate-300">即時同步內容</div>
+        </div>
+        <button id="btnCloseSpotlight" type="button"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer">
+          關閉視窗 ✕
+        </button>
+      </div>
+      <div id="spotlightBody" class="p-6 overflow-y-auto space-y-5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== Firebase 連線設定 Modal ==================== -->
+  <div id="fbConfigModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-800 text-white flex items-center justify-between">
+        <h3 class="text-base font-extrabold">⚙️ Firebase Realtime Database 跨裝置連線設定</h3>
+        <button id="btnCloseFbModal" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer">關閉</button>
+      </div>
+      <div class="p-6 space-y-4 text-xs sm:text-sm">
+        <p class="text-slate-600 leading-relaxed">
+          貼上你在 Firebase Console 建立的 Web 應用程式 <code>firebaseConfig</code>（需包含 <code>databaseURL</code>）。設定後除了儲存在本機瀏覽器，按「<strong>複製學員邀請連結</strong>」也會自動把連線參數帶給所有學員；若要永久寫入 GitHub Pages，請直接貼進專案的 <code>js/firebase-config.js</code>。
+        </p>
+        <textarea id="fbConfigTextarea" rows="8" placeholder='貼上 { apiKey: "...", databaseURL: "https://...-default-rtdb.firebaseio.com", projectId: "..." }'
+          class="w-full p-3 rounded-xl font-mono text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-blue-600"></textarea>
+        <p id="fbConfigMsg" class="hidden text-xs font-bold px-3 py-2 rounded-lg"></p>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+          <button id="btnClearFbConfig" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 text-slate-600 hover:bg-slate-100 cursor-pointer">
+            切回本機預覽模式
+          </button>
+          <button id="btnSaveFbConfig" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">
+            儲存並立即連線
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.CCUS_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDBih6V2jbuK3khTQhhtwXHQJ88J4IWIL0",
+      authDomain: "ccus2027-d7428.firebaseapp.com",
+      databaseURL: "https://ccus2027-d7428-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ccus2027-d7428",
+      storageBucket: "ccus2027-d7428.firebasestorage.app",
+      messagingSenderId: "38083790276",
+      appId: "1:38083790276:web:8b4ac79400c6819d0c5091"
+    };
+    window.CCUS_TEACHER_PIN = window.CCUS_TEACHER_PIN || "ccus2026";
+  </script>
+  <script>
+/**
+ * CCUS 即時同步資料層（Firebase Realtime Database + 本機 BroadcastChannel 雙模支援）
+ * 支援：
+ *  1. 學員學習單、實驗紀錄表、決策方案書即時儲存與廣播（Padlet 等級即時浮現）
+ *  2. 學員在線狀態與目前所在分頁追蹤
+ *  3. 觀摩牆按讚互動、教師釘選、匿名／實名展示切換
+ *  4. 一鍵注入模擬學員範例資料（方便老師課前彩排）與 CSV 匯出
+ */
+(function () {
+  const LS_CONFIG_KEY = 'ccus_firebase_config_v1';
+  const LS_ROOM_DATA_PREFIX = 'ccus_local_room_';
+
+  function safeGetItem(k) {
+    try { return window.localStorage ? window.localStorage.getItem(k) : null; } catch (_) { return null; }
+  }
+  function safeSetItem(k, v) {
+    try { if (window.localStorage) window.localStorage.setItem(k, v); } catch (_) {}
+  }
+  function safeRemoveItem(k) {
+    try { if (window.localStorage) window.localStorage.removeItem(k); } catch (_) {}
+  }
+
+  function parseFirebaseConfigInput(rawText) {
+    if (!rawText || typeof rawText !== 'string') return null;
+    let text = rawText.trim();
+    // 允許使用者直接貼上整段 const firebaseConfig = { ... };
+    const braceStart = text.indexOf('{');
+    const braceEnd = text.lastIndexOf('}');
+    if (braceStart === -1 || braceEnd === -1 || braceEnd <= braceStart) return null;
+    let objStr = text.slice(braceStart, braceEnd + 1);
+    try {
+      return JSON.parse(objStr);
+    } catch (_) {
+      // 將常見 JS 物件字面量轉為合法 JSON（無引號 key、單引號字串、結尾逗號）
+      try {
+        const normalized = objStr
+          .replace(/\/\/.*$/gm, '')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
+          .replace(/'([^']*)'/g, '"$1"')
+          .replace(/,\s*([}\]])/g, '$1');
+        const parsed = JSON.parse(normalized);
+        if (parsed && (parsed.databaseURL || parsed.projectId)) return parsed;
+      } catch (e2) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  function createEmptyWorksheet(profile) {
+    return {
+      uid: profile.uid,
+      name: profile.name || '未命名學員',
+      school: profile.school || '',
+      currentTab: 'tab-intro',
+      updatedAt: Date.now(),
+      lastSeen: Date.now(),
+      pinned: false,
+      likes: {},
+      // 第一部分：海洋酸化教師示範觀察 + 思考與討論 1~3
+      demo: {
+        initColor: '',
+        afterColor: '',
+        waterVol: '',
+        gasInitVol: '',
+        gasAfterVol: '',
+        summaryWater: '',
+        summaryAbsorbed: '',
+        summaryAcidity: ''
+      },
+      think: {
+        q1: '',
+        q2: '',
+        q3: ''
+      },
+      // 第二部分：四種藥劑檢測紀錄表 + 結果討論 1~3
+      labTable: {
+        water:  { initGas: '20', remGas: '', absorbed: '', obs: '' },
+        naoh:   { initGas: '20', remGas: '', absorbed: '', obs: '' },
+        caoh2:  { initGas: '20', remGas: '', absorbed: '', obs: '' },
+        na2co3: { initGas: '20', remGas: '', absorbed: '', obs: '' }
+      },
+      labDiscuss: {
+        q1: '',
+        q2: '',
+        q3Stance: '', // 'found' | 'undecided'
+        q3Choice: '',
+        q3Reason: ''
+      },
+      // 第三部分：個人決策方案書
+      decision: {
+        choice: '',       // 'naoh' | 'caoh2' | 'na2co3'
+        speedDesc: '',
+        movedVol: '',
+        abilityDesc: '',
+        costEnvEval: '',
+        rejectOther: '',
+        rejectPro: '',
+        rejectCon: '',
+        mainFlaw: '',
+        improvement: '',
+        afterGallerySame: '', // 'same' | 'changed'
+        afterGalleryReflection: ''
+      }
+    };
+  }
+
+  class SyncStore {
+    constructor() {
+      this.mode = 'local'; // 'firebase' | 'local'
+      this.roomCode = 'CCUS-101';
+      this.db = null;
+      this.roomRef = null;
+      this.channel = null;
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          this.channel = new BroadcastChannel('ccus_classroom_sync');
+        }
+      } catch (_) {
+        this.channel = null;
+      }
+      this.state = {
+        meta: {
+          anonymousWall: false,
+          spotlightUid: '',
+          announcement: ''
+        },
+        students: {}
+      };
+      this.listeners = new Set();
+      this.fbUnsub = null;
+
+      if (this.channel) {
+        this.channel.onmessage = (ev) => {
+          if (this.mode === 'local' && ev.data && ev.data.roomCode === this.roomCode) {
+            this._loadLocalRoom();
+            this._emit();
+          }
+        };
+      }
+      window.addEventListener('storage', (ev) => {
+        if (this.mode === 'local' && ev.key === LS_ROOM_DATA_PREFIX + this.roomCode) {
+          this._loadLocalRoom();
+          this._emit();
+        }
+      });
+    }
+
+    getActiveFirebaseConfig() {
+      // 1. URL query ?cfg=base64
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const cfgParam = params.get('cfg');
+        if (cfgParam) {
+          const decoded = JSON.parse(atob(cfgParam));
+          if (decoded && decoded.databaseURL) {
+            safeSetItem(LS_CONFIG_KEY, JSON.stringify(decoded));
+            return decoded;
+          }
+        }
+      } catch (_) {}
+
+      // 2. js/firebase-config.js
+      if (window.CCUS_FIREBASE_CONFIG && window.CCUS_FIREBASE_CONFIG.databaseURL) {
+        return window.CCUS_FIREBASE_CONFIG;
+      }
+
+      // 3. localStorage
+      try {
+        const saved = safeGetItem(LS_CONFIG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.databaseURL) return parsed;
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    saveCustomFirebaseConfig(rawText) {
+      if (!rawText || !rawText.trim()) {
+        safeRemoveItem(LS_CONFIG_KEY);
+        return { ok: true, cleared: true };
+      }
+      const cfg = parseFirebaseConfigInput(rawText);
+      if (!cfg || !cfg.databaseURL) {
+        return {
+          ok: false,
+          error: '格式不正確或缺少 databaseURL！請確認已在 Firebase 啟用 Realtime Database 並貼上完整 firebaseConfig。'
+        };
+      }
+      safeSetItem(LS_CONFIG_KEY, JSON.stringify(cfg));
+      return { ok: true, config: cfg };
+    }
+
+    connect(roomCode) {
+      this.roomCode = (roomCode || 'CCUS-101').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'CCUS-101';
+      this._detachFirebase();
+
+      const cfg = this.getActiveFirebaseConfig();
+      if (cfg && typeof window.firebase !== 'undefined') {
+        try {
+          if (!window.firebase.apps.length) {
+            window.firebase.initializeApp(cfg);
+          }
+          this.db = window.firebase.database();
+          this.mode = 'firebase';
+          this.roomRef = this.db.ref('ccus_rooms/' + this.roomCode);
+
+          const handler = (snap) => {
+            const val = snap.val() || {};
+            this.state = {
+              meta: Object.assign({ anonymousWall: false, spotlightUid: '', announcement: '' }, val.meta || {}),
+              students: val.students || {}
+            };
+            this._emit();
+          };
+          const errHandler = (err) => {
+            console.error('Firebase 讀寫權限錯誤：', err);
+            this.mode = 'firebase_denied';
+            this._emit();
+          };
+          this.roomRef.on('value', handler, errHandler);
+          this.fbUnsub = () => this.roomRef.off('value', handler);
+          return { mode: 'firebase', roomCode: this.roomCode };
+        } catch (err) {
+          console.warn('Firebase 初始化失敗，切換為本機同步模式：', err);
+        }
+      }
+
+      // Fallback: 本機多視窗即時同步模式
+      this.mode = 'local';
+      this._loadLocalRoom();
+      this._emit();
+      return { mode: 'local', roomCode: this.roomCode };
+    }
+
+    _detachFirebase() {
+      if (this.fbUnsub) {
+        try { this.fbUnsub(); } catch (_) {}
+        this.fbUnsub = null;
+      }
+    }
+
+    _loadLocalRoom() {
+      try {
+        const raw = safeGetItem(LS_ROOM_DATA_PREFIX + this.roomCode);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          this.state = {
+            meta: Object.assign({ anonymousWall: false, spotlightUid: '', announcement: '' }, parsed.meta || {}),
+            students: parsed.students || {}
+          };
+          return;
+        }
+      } catch (_) {}
+      this.state = {
+        meta: { anonymousWall: false, spotlightUid: '', announcement: '' },
+        students: {}
+      };
+    }
+
+    _saveLocalRoom() {
+      try {
+        safeSetItem(LS_ROOM_DATA_PREFIX + this.roomCode, JSON.stringify(this.state));
+        if (this.channel) {
+          this.channel.postMessage({ roomCode: this.roomCode, ts: Date.now() });
+        }
+      } catch (_) {}
+      this._emit();
+    }
+
+    subscribe(fn) {
+      this.listeners.add(fn);
+      fn(this.state, this.mode, this.roomCode);
+      return () => this.listeners.delete(fn);
+    }
+
+    _emit() {
+      this.listeners.forEach((fn) => {
+        try { fn(this.state, this.mode, this.roomCode); } catch (e) { console.error(e); }
+      });
+    }
+
+    ensureStudent(profile) {
+      const existing = this.state.students[profile.uid];
+      if (existing) {
+        const merged = createEmptyWorksheet(profile);
+        merged.name = profile.name || existing.name;
+        merged.school = profile.school !== undefined ? profile.school : (existing.school || '');
+        merged.currentTab = existing.currentTab || 'tab-intro';
+        merged.pinned = !!existing.pinned;
+        merged.likes = existing.likes || {};
+        merged.demo = Object.assign(merged.demo, existing.demo || {});
+        merged.think = Object.assign(merged.think, existing.think || {});
+        if (existing.labTable) {
+          ['water', 'naoh', 'caoh2', 'na2co3'].forEach(k => {
+            merged.labTable[k] = Object.assign(merged.labTable[k], existing.labTable[k] || {});
+          });
+        }
+        merged.labDiscuss = Object.assign(merged.labDiscuss, existing.labDiscuss || {});
+        merged.decision = Object.assign(merged.decision, existing.decision || {});
+        merged.updatedAt = existing.updatedAt || Date.now();
+        merged.lastSeen = Date.now();
+        this.saveStudent(profile.uid, merged);
+        return merged;
+      } else {
+        const fresh = createEmptyWorksheet(profile);
+        this.saveStudent(profile.uid, fresh);
+        return fresh;
+      }
+    }
+
+    saveStudent(uid, data) {
+      data.updatedAt = Date.now();
+      data.lastSeen = Date.now();
+      if (this.mode === 'firebase' && this.roomRef) {
+        this.roomRef.child('students/' + uid).update(data);
+      } else {
+        this.state.students[uid] = JSON.parse(JSON.stringify(data));
+        this._saveLocalRoom();
+      }
+    }
+
+    heartbeat(uid, currentTab) {
+      if (!uid || !this.state.students[uid]) return;
+      const payload = { lastSeen: Date.now() };
+      if (currentTab) payload.currentTab = currentTab;
+      if (this.mode === 'firebase' && this.roomRef) {
+        this.roomRef.child('students/' + uid).update(payload);
+      } else {
+        Object.assign(this.state.students[uid], payload);
+        this._saveLocalRoom();
+      }
+    }
+
+    toggleLike(targetUid, voterUid) {
+      const target = this.state.students[targetUid];
+      if (!target || !voterUid) return;
+      const likes = Object.assign({}, target.likes || {});
+      const nextVal = !likes[voterUid];
+      if (this.mode === 'firebase' && this.roomRef) {
+        this.roomRef.child(`students/${targetUid}/likes/${voterUid}`).set(nextVal ? true : null);
+      } else {
+        if (nextVal) likes[voterUid] = true;
+        else delete likes[voterUid];
+        target.likes = likes;
+        this._saveLocalRoom();
+      }
+    }
+
+    togglePin(targetUid) {
+      const target = this.state.students[targetUid];
+      if (!target) return;
+      const nextPin = !target.pinned;
+      if (this.mode === 'firebase' && this.roomRef) {
+        this.roomRef.child(`students/${targetUid}/pinned`).set(nextPin);
+      } else {
+        target.pinned = nextPin;
+        this._saveLocalRoom();
+      }
+    }
+
+    updateMeta(patch) {
+      if (this.mode === 'firebase' && this.roomRef) {
+        this.roomRef.child('meta').update(patch);
+      } else {
+        Object.assign(this.state.meta, patch);
+        this._saveLocalRoom();
+      }
+    }
+
+    removeStudent(uid) {
+      if (this.mode === 'firebase' && this.roomRef) {
+        this.roomRef.child('students/' + uid).remove();
+      } else {
+        delete this.state.students[uid];
+        this._saveLocalRoom();
+      }
+    }
+
+    clearRoom() {
+      if (this.mode === 'firebase' && this.roomRef) {
+        this.roomRef.remove();
+      } else {
+        this.state = {
+          meta: { anonymousWall: false, spotlightUid: '', announcement: '' },
+          students: {}
+        };
+        this._saveLocalRoom();
+      }
+    }
+
+    seedDemoStudents() {
+      const samples = [
+        {
+          uid: 'demo_t1',
+          name: '林雅婷 老師',
+          school: '自然科體驗組',
+          currentTab: 'tab-wall',
+          demo: { initColor: '綠色', afterColor: '黃橘色', waterVol: '5', gasInitVol: '20', gasAfterVol: '15.8', summaryWater: '5', summaryAbsorbed: '4.2', summaryAcidity: '酸' },
+          think: {
+            q1: '自然碳匯（種樹、土壤）吸收速度遠跟不上人類燃燒化石燃料的速度；而海洋吸太多 CO₂ 會造成海水酸化，危害珊瑚與貝類生態。',
+            q2: '國中做過澄清石灰水吹氣會產生碳酸鈣白色沉澱；還有把乾冰丟進加了指示劑的水中會變色。',
+            q3: '應該選「鹼性」物質！因為二氧化碳溶於水呈酸性（碳酸），利用酸鹼中和原理可以更快速、大量地抓住二氧化碳。'
+          },
+          labTable: {
+            water:  { initGas: '20', remGas: '15.8', absorbed: '4.2',  obs: '綠變黃橘色，無沉澱' },
+            naoh:   { initGas: '20', remGas: '3.6',  absorbed: '16.4', obs: '深紫轉藍綠，前段活塞瞬間下降，後段變慢' },
+            caoh2:  { initGas: '20', remGas: '12.0', absorbed: '8.0',  obs: '紫色變乳白混濁，搖晃後仍有些許白色沉澱並轉黃綠' },
+            na2co3: { initGas: '20', remGas: '3.6',  absorbed: '16.4', obs: '藍紫轉綠色，全程穩定持續下降，無沉澱' }
+          },
+          labDiscuss: {
+            q1: '吸收速度：0.1M 氫氧化鈉（初期最快）> 0.1M 碳酸鈉 > 飽和石灰水 > 清水；最終總吸收量：氫氧化鈉 ≈ 碳酸鈉（約 16.4 mL）> 石灰水（約 8 mL）> 清水（約 4.2 mL）。',
+            q2: '飽和澄清石灰水產生白色沉澱（碳酸鈣 CaCO₃），代表氣態二氧化碳被轉變成穩定的固體礦物型態！',
+            q3Stance: 'undecided',
+            q3Choice: '',
+            q3Reason: '雖然氫氧化鈉與碳酸鈉吸收量都很大，但還不知道藥品價錢、製造過程會不會反而排更多碳，以及吸滿後好不好回收再生。'
+          },
+          decision: {
+            choice: 'na2co3',
+            speedDesc: '中等穩定',
+            movedVol: '16.4',
+            abilityDesc: '相當優異（與同濃度 NaOH 最終吸碳量相當）',
+            costEnvEval: '每公噸成本 $7,500 遠低於 NaOH（$18,000），生產碳足跡也是三者最低（800 kgCO₂/公噸）。最關鍵是再生只需加熱到 100°C 左右即可分解回碳酸鈉，能耗最低、反應率近 100%！',
+            rejectOther: '0.1 M 氫氧化鈉與石灰水',
+            rejectPro: '氫氧化鈉初期吸收速度極快；石灰水原料最便宜',
+            rejectCon: '氫氧化鈉太貴且生產排碳高達 2000 kg，再生還得經過 1000°C 高溫鍛燒；石灰水溶解度太低導致單位體積吸碳量偏少，同樣有 1000°C 高耗能問題。',
+            mainFlaw: '初期吸收速率沒有強鹼氫氧化鈉那麼快，面對瞬間大量煙道廢氣可能來不及吃掉。',
+            improvement: '在吸收塔內採用「噴霧霧化」或填充多孔隙填料大幅增加氣液接觸表面積（就像實驗中用力搖晃針筒一樣），並利用工廠餘熱（約 100–120°C 廢熱蒸氣）直接驅動碳酸氫鈉再生！',
+            afterGallerySame: 'same',
+            afterGalleryReflection: '看到選石灰水的老師提出「不再生、直接礦化封存」也很有道理，但若考量工廠循環減碳與餘熱利用，我仍維持碳酸鈉方案。'
+          }
+        },
+        {
+          uid: 'demo_t2',
+          name: '陳建宏 老師',
+          school: '理化科體驗組',
+          currentTab: 'tab-decision',
+          demo: { initColor: '綠色', afterColor: '橘黃色', waterVol: '5', gasInitVol: '20', gasAfterVol: '16', summaryWater: '5', summaryAbsorbed: '4', summaryAcidity: '酸' },
+          think: {
+            q1: '十台車燒一桶油就抵銷一棵樹幾十年的固碳量，速度差太多；海水吸碳則會酸化破壞海洋食物鏈。',
+            q2: '石灰水檢驗二氧化碳變混濁、光合作用消耗二氧化碳。',
+            q3: '鹼性藥劑，可與溶於水形成的碳酸進行酸鹼反應，提高吸收容量與速率。'
+          },
+          labTable: {
+            water:  { initGas: '20', remGas: '16.0', absorbed: '4.0',  obs: '綠轉黃橙' },
+            naoh:   { initGas: '20', remGas: '3.8',  absorbed: '16.2', obs: '紫轉綠，前幾秒衝超快' },
+            caoh2:  { initGas: '20', remGas: '12.2', absorbed: '7.8',  obs: '立刻產生白色混濁，後轉微黃綠' },
+            na2co3: { initGas: '20', remGas: '3.7',  absorbed: '16.3', obs: '藍紫轉綠，速度比 NaOH 初段慢但穩定' }
+          },
+          labDiscuss: {
+            q1: '速度：氫氧化鈉 > 碳酸鈉 > 石灰水 > 水；總量：碳酸鈉 ≈ 氫氧化鈉 > 石灰水 > 水。',
+            q2: '石灰水，轉變成固態碳酸鈣沉澱（CaCO₃）。',
+            q3Stance: 'found',
+            q3Choice: '氫氧化鈉',
+            q3Reason: '單看實驗效能，氫氧化鈉一開始抓碳的速度最快、總吸收量也並列最高。'
+          },
+          decision: {
+            choice: 'naoh',
+            speedDesc: '極快（第一階段瞬間吸收）',
+            movedVol: '16.2',
+            abilityDesc: '極強，適合高流速煙道氣體緊急攔截',
+            costEnvEval: '雖然採購成本最高（$18,000/噸）、生產碳足跡高（2000 kg），且鈣迴路再生需 1000°C 高溫，但高反應速率可大幅縮小吸收塔體積與土地建置成本。',
+            rejectOther: '碳酸鈉與石灰水',
+            rejectPro: '碳酸鈉再生溫度低（100°C）；石灰水單價最便宜（$4,000/噸）',
+            rejectCon: '碳酸鈉在低分壓或高流速下反應較慢，需要更大的反應槽；石灰水溶解度低且固體沉澱容易堵塞管線。',
+            mainFlaw: '生產排碳量太高，且 1000°C 煅燒再生若燒化石燃料會產生二次碳排。',
+            improvement: '搭配綠電（太陽能／風電）電解食鹽水製備低碳 NaOH，並在再生煅燒爐導入綠氫或電漿加熱，同時把捕獲的純 CO₂ 封存以確保淨碳排為負值。',
+            afterGallerySame: 'changed',
+            afterGalleryReflection: '看完碳酸鈉組的成本與 100°C 廢熱再生分析後，若工廠本身有中低溫廢熱，改用碳酸鈉或「前段碳酸鈉＋尾段少量 NaOH 把關」的雙段式設計會更划算！'
+          }
+        },
+        {
+          uid: 'demo_t3',
+          name: '王淑芬 老師',
+          school: '地球科學組',
+          currentTab: 'tab-wall',
+          demo: { initColor: '綠色', afterColor: '黃色', waterVol: '5', gasInitVol: '20', gasAfterVol: '15.9', summaryWater: '5', summaryAbsorbed: '4.1', summaryAcidity: '酸' },
+          think: {
+            q1: '自然固碳需要數十年甚至數百年尺度，面對 2030–2050 氣候臨界點緩不濟急。',
+            q2: '鐘乳石洞與珊瑚礁的碳酸鈣形成、澄清石灰水變混濁。',
+            q3: '鹼性水溶液，能中和碳酸並把 CO₂ 鎖成碳酸鹽或碳酸氫鹽離子。'
+          },
+          labTable: {
+            water:  { initGas: '20', remGas: '15.9', absorbed: '4.1',  obs: '綠變黃橘' },
+            naoh:   { initGas: '20', remGas: '3.5',  absorbed: '16.5', obs: '紫變綠，吸收快且多' },
+            caoh2:  { initGas: '20', remGas: '12.0', absorbed: '8.0',  obs: '出現明顯白色碳酸鈣沉澱' },
+            na2co3: { initGas: '20', remGas: '3.6',  absorbed: '16.4', obs: '藍紫變綠，無沉澱，吸收量大' }
+          },
+          labDiscuss: {
+            q1: 'NaOH 與 Na₂CO₃ 吸收量最大（約 16.4 mL），石灰水居中（8.0 mL），純水最少（4.1 mL）。',
+            q2: '飽和石灰水，轉變為固體碳酸鈣（石灰石）。',
+            q3Stance: 'undecided',
+            q3Choice: '',
+            q3Reason: '工程應用不能只看實驗室針筒吸收量，還要評估藥品價格、腐蝕安全性與後續封存穩定度。'
+          },
+          decision: {
+            choice: 'caoh2',
+            speedDesc: '初期快（迅速產生沉澱）',
+            movedVol: '8.0',
+            abilityDesc: '中等（受限於澄清石灰水溶解度，但可直接礦化固碳）',
+            costEnvEval: '每公噸僅 $4,000（每 kmol $300）是三者最便宜！若不走 1000°C 加熱再生，而是直接將產物「碳酸鈣（石灰石）」作為綠建材骨材或地質礦化封存，就能省下龐大再生能耗！',
+            rejectOther: '氫氧化鈉',
+            rejectPro: '單位體積吸收量大且速度快',
+            rejectCon: '價格昂貴（$18,000/噸）、強鹼腐蝕性高，且生產過程每噸就先排 2000 kg CO₂，還沒減碳先排碳。',
+            mainFlaw: '氫氧化鈣在水中的溶解度太低，若只用「澄清石灰水」需要非常龐大的水量。',
+            improvement: '工業上改用高濃度的「消石灰乳懸浮漿液（Lime Slurry）」取代澄清液，一邊吸收一邊溶解固體 Ca(OH)₂，並把生成的碳酸鈣做成環保磚材達到永久碳封存（CCS）！',
+            afterGallerySame: 'same',
+            afterGalleryReflection: '大家討論後發現：如果要「循環再生 CCU」選碳酸鈉最省能；如果要「直接礦化封存做建材 CCS」選消石灰最便宜安全！'
+          }
+        }
+      ];
+
+      samples.forEach(s => {
+        const full = createEmptyWorksheet({ uid: s.uid, name: s.name, school: s.school });
+        Object.assign(full, s);
+        full.updatedAt = Date.now();
+        full.lastSeen = Date.now();
+        this.saveStudent(s.uid, full);
+      });
+    }
+  }
+
+  window.CCUSSyncStore = new SyncStore();
+  window.createEmptyCCUSWorksheet = createEmptyWorksheet;
+})();
+
+  </script>
+  <script>
+/**
+ * 25 mL 垂直針筒吸收二氧化碳互動模擬元件（廣用指示劑 + 0.1 M 藥劑版）
+ * -------------------------------------------------------------------
+ * - 針筒垂直放置、針孔朝下，活塞推桿長度經幾何校正（0 mL 不穿入筒內，25 mL 不裁切）
+ * - 單一管線選單：切換高壓 CO₂ 氣瓶 / 清水 / 0.1M NaOH / 0.1M Na₂CO₃ / 飽和澄清石灰水 / 氣密塞
+ * - 廣用指示劑（預設開啟，可自由勾選切換）+ pH 色卡對照
+ * - 幕後三級搖晃感測（滑鼠／手指直接拖曳針筒來回搖晃，不顯示提示文字）
+ * - 右上角選用「手持可拖曳放大鏡」（預設關閉，可自由移動觀察任意刻度與沉澱）
+ */
+(function () {
+  class SyringeLabWidget {
+    constructor(containerEl) {
+      this.root = containerEl;
+      this.MAX_VOL = 25.0;
+      this.V_M = 24.47;      // 25°C, 1 atm mL/mmol
+      this.K_H = 0.034;      // 純水物理溶解度 mmol/mL
+      this.K_B1 = 2.14e-4;
+      this.K_H2O = 0.037;
+      this.K_OH = 8500;
+
+      this.SYR_CX = 290;
+      this.BARREL_L = 257;
+      this.BARREL_W = 66;
+      this.BARREL_R = 323;
+      this.Y_ZERO = 480;
+      this.PX_PER_ML = 9.0;
+      this.LENS_ZOOM = 2.55;
+
+      this.AG_MULT = { still: 1.0, gentle: 4.5, vigorous: 12.0 };
+      this.REAGENTS = {
+        water:  { title: '清水 H₂O',       sub: '對照組',           chip: '已接清水燒杯',       baseColor: [125, 211, 252] },
+        naoh:   { title: '0.1 M NaOH',     sub: '氫氧化鈉水溶液',   chip: '已接 NaOH 燒杯',     baseColor: [147, 197, 253] },
+        na2co3: { title: '0.1 M Na₂CO₃',   sub: '碳酸鈉水溶液',     chip: '已接 Na₂CO₃ 燒杯',   baseColor: [134, 218, 248] },
+        caoh2:  { title: '飽和澄清石灰水', sub: 'Ca(OH)₂ 水溶液',   chip: '已接石灰水燒杯',     baseColor: [165, 224, 250] }
+      };
+
+      this.state = this._createEmptyState(true);
+      this.connectedSource = 'co2';
+      this.running = false;
+      this.isAnimatingTransfer = false;
+      this.fillBubbleActive = false;
+      this.lastFrameTime = null;
+      this.animTime = 0;
+
+      this.co2Vis = { op: 1, tx: 0, ty: 0, targetOp: 1, targetTx: 0, targetTy: 0 };
+      this.beakerVis = { op: 0, tx: 0, ty: 22, targetOp: 0, targetTx: 0, targetTy: 22, activeKey: 'naoh' };
+      this.capTargetOp = 0;
+      this.capOp = 0;
+
+      this.isDraggingSyringe = false;
+      this.dragOriginX = 0;
+      this.dragOriginY = 0;
+      this.lastPtrX = 0;
+      this.lastPtrY = 0;
+      this.lastPtrTime = 0;
+      this.prevDx = 0;
+      this.prevDy = 0;
+      this.dragOffsetX = 0;
+      this.dragOffsetY = 0;
+      this.shakeTilt = 0;
+      this.sloshWave = 0;
+      this.sloshVel = 0;
+      this.shakeEMA = 0;
+      this.hiddenAgLevel = 'still';
+
+      this.lensOpen = false;
+      this.lensX = 290;
+      this.lensY = 360;
+      this.isDraggingLens = false;
+      this.lensDragOffsetSVGX = 0;
+      this.lensDragOffsetSVGY = 0;
+
+      this._renderMarkup();
+      this._bindElements();
+      this._initScalesAndParticles();
+      this._bindEvents();
+      this.switchApparatusVisual('co2');
+      this.updateControlPanel();
+      requestAnimationFrame((now) => this._tickLoop(now));
+    }
+
+    _createEmptyState(keepIndicator) {
+      return {
+        reagent: null,
+        vLiq: 0,
+        vGasInit: 0,
+        nGas: 0,
+        nAq: 0,
+        nChem: 0,
+        t: 0,
+        indicator: keepIndicator !== undefined ? keepIndicator : true,
+        beakerDrawOffset: 0
+      };
+    }
+
+    _renderMarkup() {
+      this.root.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <!-- 實驗室頂部碼表與操作列 -->
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs">實驗</span>
+              <div>
+                <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                  <span>25 mL 針筒碳捕捉檢測台</span>
+                  <span data-el="phaseBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">準備中（暫停）</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="bg-white border border-slate-300 rounded-xl px-3 py-1 flex items-baseline gap-2 shadow-inner">
+                <span class="text-xs font-medium text-slate-500">碼表</span>
+                <span data-el="stopwatch" class="font-mono text-xl font-extrabold tabular-nums text-slate-900">00:00.0</span>
+              </div>
+              <button data-el="btnToggleRun" type="button" disabled
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-blue-600 bg-blue-600 text-white hover:bg-blue-700 active:translate-y-[1px] transition cursor-pointer shadow-sm disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:shadow-none disabled:cursor-not-allowed">
+                <svg data-el="iconRunState" viewBox="0 0 20 20" class="w-3.5 h-3.5 shrink-0" fill="currentColor"><polygon points="5,3 17,10 5,17"/></svg>
+                <span data-el="btnToggleRunText">開始計時</span>
+              </button>
+              <button data-el="btnReset" type="button"
+                class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:translate-y-[1px] transition cursor-pointer shadow-sm">
+                <svg viewBox="0 0 20 20" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 10a7 7 0 1 1 2 4.9"/><polyline points="3,15 3,10 8,10"/>
+                </svg>
+                <span>重置針筒</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 管線連接與體積輸入列 -->
+          <div class="p-3.5 bg-white border-b border-slate-200 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <label class="sm:col-span-6 block space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-600">針筒下方連接物質</span>
+                  <span data-el="connStatusChip" class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">已接 CO₂ 氣瓶</span>
+                </div>
+                <select data-el="sourceSelect"
+                  class="w-full px-3 py-2 rounded-xl text-sm font-semibold bg-slate-50 text-slate-800 border border-slate-300 focus:outline-none focus:border-blue-600 cursor-pointer">
+                  <option value="co2">純二氧化碳（高壓 CO₂ 氣瓶）</option>
+                  <option value="water">A. 清水（H₂O 燒杯）</option>
+                  <option value="naoh">B. 0.1 M 氫氧化鈉（NaOH 燒杯）</option>
+                  <option value="caoh2">C. 飽和澄清石灰水（Ca(OH)₂ 燒杯）</option>
+                  <option value="na2co3">D. 0.1 M 碳酸鈉（Na₂CO₃ 燒杯）</option>
+                  <option value="seal">移除管線並套上氣密塞</option>
+                </select>
+              </label>
+
+              <div data-el="transferBox" class="sm:col-span-6">
+                <label class="block space-y-1">
+                  <span data-el="inputPromptLabel" class="text-xs font-semibold text-slate-600 block truncate">輸入灌入體積（mL）</span>
+                  <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                      <input data-el="volInput" type="number" min="0.5" max="25" step="0.5" placeholder="例如 20"
+                        class="w-full pl-3 pr-9 py-2 rounded-xl text-sm font-mono font-bold tabular-nums bg-slate-50 text-slate-900 border border-slate-300 focus:outline-none focus:border-blue-600" />
+                      <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400">mL</span>
+                    </div>
+                    <button data-el="btnTransfer" type="button"
+                      class="px-3.5 py-2 rounded-xl text-sm font-bold border-2 border-blue-600 bg-blue-600 text-white hover:bg-blue-700 active:translate-y-[1px] transition cursor-pointer shadow-sm disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:shadow-none shrink-0">
+                      灌入 CO₂
+                    </button>
+                  </div>
+                </label>
+              </div>
+
+              <div data-el="sealedNotice" class="hidden sm:col-span-6 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900 font-medium">
+                已套上氣密塞。換藥劑重測請按「重置針筒」。
+              </div>
+            </div>
+
+            <p data-el="errorMsg" class="hidden text-xs font-bold px-3 py-2 rounded-lg bg-red-50 border border-red-300 text-red-700"></p>
+
+            <!-- 廣用指示劑開關與 pH 色卡對照 -->
+            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+                <input data-el="indToggle" type="checkbox" checked class="accent-blue-600 w-4 h-4 cursor-pointer" />
+                <span>在溶液中加入廣用指示劑</span>
+              </label>
+              <div class="flex items-center gap-1 text-[11px] font-semibold text-slate-600" title="廣用指示劑酸鹼色卡">
+                <span>酸</span>
+                <span class="w-3.5 h-3 rounded-sm inline-block" style="background:#dc2626" title="pH 3 紅"></span>
+                <span class="w-3.5 h-3 rounded-sm inline-block" style="background:#f97316" title="pH 4 橘"></span>
+                <span class="w-3.5 h-3 rounded-sm inline-block" style="background:#eab308" title="pH 5.5 黃"></span>
+                <span class="w-3.5 h-3 rounded-sm inline-block ring-1 ring-slate-300" style="background:#22c55e" title="pH 7 綠（中性）"></span>
+                <span class="w-3.5 h-3 rounded-sm inline-block" style="background:#0ea5e9" title="pH 8.5 藍綠"></span>
+                <span class="w-3.5 h-3 rounded-sm inline-block" style="background:#2563eb" title="pH 10 藍"></span>
+                <span class="w-3.5 h-3 rounded-sm inline-block" style="background:#7e22ce" title="pH 12+ 紫"></span>
+                <span>鹼</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 實驗台互動 SVG 舞台 -->
+          <div class="relative w-full overflow-hidden">
+            <div class="absolute top-3 right-3 z-10">
+              <button data-el="btnMagnifier" type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-slate-700 bg-white text-slate-900 hover:bg-slate-100 active:translate-y-[1px] transition shadow-md flex items-center gap-1.5 cursor-pointer">
+                <svg viewBox="0 0 20 20" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="8.5" cy="8.5" r="5.5"/><line x1="12.5" y1="12.5" x2="17.5" y2="17.5" stroke-linecap="round"/>
+                </svg>
+                <span data-el="btnMagnifierText">放大鏡</span>
+              </button>
+            </div>
+
+            <svg data-el="labSvg" viewBox="0 -48 560 728" class="w-full max-h-[600px] h-auto block mx-auto select-none" aria-label="25 mL 垂直針筒實驗台">
+              <defs>
+                <linearGradient id="ccusWallBg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#dfe6ef"/><stop offset="100%" stop-color="#eef2f7"/>
+                </linearGradient>
+                <linearGradient id="ccusBenchBg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#cbd5e1"/><stop offset="14%" stop-color="#d8e1ec"/><stop offset="100%" stop-color="#c3cfdd"/>
+                </linearGradient>
+                <linearGradient id="ccusBarrelGlass" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0.58"/>
+                  <stop offset="15%" stop-color="#ffffff" stop-opacity="0.93"/>
+                  <stop offset="50%" stop-color="#f8fafc" stop-opacity="0.76"/>
+                  <stop offset="85%" stop-color="#ffffff" stop-opacity="0.88"/>
+                  <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.58"/>
+                </linearGradient>
+                <linearGradient id="ccusBarrelSheen" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+                  <stop offset="17%" stop-color="#ffffff" stop-opacity="0.62"/>
+                  <stop offset="28%" stop-color="#ffffff" stop-opacity="0.06"/>
+                  <stop offset="88%" stop-color="#0f172a" stop-opacity="0.03"/>
+                  <stop offset="100%" stop-color="#0f172a" stop-opacity="0.14"/>
+                </linearGradient>
+                <linearGradient id="ccusRubberGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#0f172a"/><stop offset="28%" stop-color="#334155"/><stop offset="65%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090d16"/>
+                </linearGradient>
+                <linearGradient id="ccusRodGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.68"/><stop offset="35%" stop-color="#f8fafc" stop-opacity="0.94"/><stop offset="70%" stop-color="#cbd5e1" stop-opacity="0.76"/><stop offset="100%" stop-color="#64748b" stop-opacity="0.68"/>
+                </linearGradient>
+                <linearGradient id="ccusTankMetal" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#1e3a5f"/><stop offset="30%" stop-color="#3b82f6"/><stop offset="58%" stop-color="#2563eb"/><stop offset="100%" stop-color="#172554"/>
+                </linearGradient>
+                <linearGradient id="ccusBrassGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#b45309"/><stop offset="45%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#92400e"/>
+                </linearGradient>
+                <linearGradient id="ccusBeakerGlass" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="20%" stop-color="#ffffff" stop-opacity="0.2"/><stop offset="82%" stop-color="#ffffff" stop-opacity="0.14"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0.45"/>
+                </linearGradient>
+                <linearGradient id="ccusLensRim" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#64748b"/><stop offset="45%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+                <linearGradient id="ccusHandleGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#451a03"/><stop offset="45%" stop-color="#92400e"/><stop offset="100%" stop-color="#290f02"/>
+                </linearGradient>
+                <clipPath id="ccusBarrelClip"><rect x="257" y="231" width="66" height="249" rx="2"/></clipPath>
+                <clipPath id="ccusHandLensClip"><circle data-el="handLensClipCircle" cx="290" cy="360" r="82"/></clipPath>
+              </defs>
+
+              <g id="ccusSceneWorld">
+                <rect x="-120" y="-120" width="800" height="645" fill="url(#ccusWallBg)"/>
+                <rect x="-120" y="525" width="800" height="260" fill="url(#ccusBenchBg)"/>
+                <line x1="-120" y1="525" x2="680" y2="525" stroke="#94a3b8" stroke-width="1.6"/>
+                <ellipse cx="290" cy="658" rx="125" ry="11" fill="#0f172a" opacity="0.08"/>
+
+                <!-- 高壓 CO₂ 氣瓶 -->
+                <g data-el="co2Apparatus" opacity="1" transform="translate(0, 0)">
+                  <ellipse cx="116" cy="658" rx="46" ry="8" fill="#0f172a" opacity="0.15"/>
+                  <path d="M80 554 C80 526, 152 526, 152 554 L152 650 C152 657, 80 657, 80 650 Z" fill="url(#ccusTankMetal)" stroke="#0f172a" stroke-width="1.6"/>
+                  <path d="M90 554 C90 537, 110 535, 114 535 L114 648 L90 648 Z" fill="#ffffff" opacity="0.14"/>
+                  <rect x="89" y="578" width="54" height="43" rx="5" fill="#f8fafc" opacity="0.94" stroke="#cbd5e1" stroke-width="1"/>
+                  <text x="116" y="597" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">CO₂</text>
+                  <text x="116" y="614" text-anchor="middle" font-size="12" font-weight="600" fill="#2563eb">高壓純氣</text>
+                  <rect x="109" y="515" width="14" height="17" rx="2" fill="url(#ccusBrassGrad)" stroke="#78350f" stroke-width="1.2"/>
+                  <rect x="103" y="504" width="26" height="12" rx="2.5" fill="url(#ccusBrassGrad)" stroke="#78350f" stroke-width="1.2"/>
+                  <rect x="98" y="494" width="36" height="7" rx="3.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>
+                  <line x1="116" y1="504" x2="116" y2="485" stroke="#92400e" stroke-width="3"/>
+                  <circle cx="116" cy="472" r="14.5" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+                  <circle cx="116" cy="472" r="11" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="116" y1="472" x2="123" y2="465" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="116" cy="472" r="2" fill="#0f172a"/>
+                  <rect x="129" y="507" width="12" height="6" rx="1.5" fill="url(#ccusBrassGrad)" stroke="#78350f" stroke-width="1"/>
+                  <path d="M141 510 C196 510, 218 564, 266 564 C287 564, 290 540, 290 514" fill="none" stroke="#64748b" stroke-width="7.5" stroke-linecap="round" opacity="0.45"/>
+                  <path d="M141 510 C196 510, 218 564, 266 564 C287 564, 290 540, 290 514" fill="none" stroke="#e0f2fe" stroke-width="4.2" stroke-linecap="round" opacity="0.92"/>
+                  <path data-el="gasFlowLine" d="M141 510 C196 510, 218 564, 266 564 C287 564, 290 540, 290 514" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round" opacity="0" class="flow-dash"/>
+                  <rect x="283" y="508" width="14" height="14" rx="2.5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.2"/>
+                </g>
+
+                <!-- 玻璃燒杯 -->
+                <g data-el="beakerApparatus" opacity="0" transform="translate(0, 22)" style="pointer-events:none;">
+                  <ellipse cx="290" cy="660" rx="66" ry="8" fill="#0f172a" opacity="0.13"/>
+                  <path data-el="beakerLiquidPath" d="M232 576 L348 576 L348 649 C348 654, 232 654, 232 649 Z" fill="rgba(34, 197, 94, 0.72)"/>
+                  <ellipse data-el="beakerMeniscus" cx="290" cy="576" rx="58" ry="4.5" fill="#ffffff" opacity="0.55" stroke="#94a3b8" stroke-width="1"/>
+                  <rect x="287" y="512" width="6" height="130" rx="2" fill="#e2e8f0" fill-opacity="0.78" stroke="#475569" stroke-width="1.1"/>
+                  <line data-el="liqFlowLine" x1="290" y1="640" x2="290" y2="513" stroke="#0284c7" stroke-width="3" stroke-dasharray="6 7" opacity="0" class="flow-dash"/>
+                  <rect x="283" y="508" width="14" height="12" rx="2.5" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.2"/>
+                  <path d="M226 546 L232 553 L232 650 C232 657, 348 657, 348 650 L348 548 L353 546" fill="url(#ccusBeakerGlass)" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path d="M226 546 C250 542, 330 542, 353 546" fill="none" stroke="#475569" stroke-width="1.6"/>
+                  <g stroke="#475569" stroke-width="1.2" opacity="0.65">
+                    <line x1="328" y1="630" x2="340" y2="630"/><line x1="324" y1="605" x2="340" y2="605"/><line x1="328" y1="580" x2="340" y2="580"/>
+                  </g>
+                  <rect x="241" y="597" width="98" height="35" rx="5" fill="#ffffff" opacity="0.93" stroke="#94a3b8" stroke-width="1.1"/>
+                  <text data-el="beakerLabelMain" x="290" y="613" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">0.1 M NaOH</text>
+                  <text data-el="beakerLabelSub" x="290" y="627" text-anchor="middle" font-size="12" fill="#475569">氫氧化鈉水溶液</text>
+                </g>
+
+                <!-- 垂直 25 mL 針筒（針孔朝下，可拖曳搖晃） -->
+                <g data-el="syringeDragGroup" class="syringe-grab">
+                  <rect x="257" y="231" width="66" height="249" rx="2" fill="url(#ccusBarrelGlass)"/>
+                  <g data-el="plungerGroup">
+                    <rect x="260" y="204" width="60" height="8" rx="3.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.8"/>
+                    <line x1="267" y1="206" x2="313" y2="206" stroke="#ffffff" stroke-width="1.5"/>
+                    <rect x="275" y="212" width="30" height="250" fill="url(#ccusRodGrad)" stroke="#475569" stroke-width="1.5"/>
+                    <rect x="287.5" y="212" width="5" height="250" fill="#cbd5e1" stroke="#64748b" stroke-width="0.9"/>
+                    <line x1="276" y1="270" x2="304" y2="270" stroke="#64748b" stroke-width="1.1" opacity="0.6"/>
+                    <line x1="276" y1="330" x2="304" y2="330" stroke="#64748b" stroke-width="1.1" opacity="0.6"/>
+                    <line x1="276" y1="390" x2="304" y2="390" stroke="#64748b" stroke-width="1.1" opacity="0.6"/>
+                    <rect x="260" y="462" width="60" height="5.5" rx="2" fill="url(#ccusRubberGrad)"/>
+                    <rect x="263" y="466.5" width="54" height="6.5" fill="#1e293b"/>
+                    <rect x="257.5" y="472.5" width="65" height="7.5" rx="2" fill="url(#ccusRubberGrad)"/>
+                    <line x1="258" y1="479.5" x2="322" y2="479.5" stroke="#020617" stroke-width="1.2"/>
+                  </g>
+
+                  <g clip-path="url(#ccusBarrelClip)">
+                    <rect data-el="mainGasRect" x="257" y="480" width="66" height="0" fill="#bae6fd" opacity="0.22"/>
+                    <path data-el="mainLiqPath" d="M257 480 L323 480 L323 480 L257 480 Z" fill="rgba(125, 211, 252, 0.56)"/>
+                    <path data-el="mainMeniscusPath" d="M257 480 Q290 480 323 480" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.6" opacity="0"/>
+                    <g data-el="mainPrecipGroup" opacity="0"></g>
+                    <g data-el="mainBubblesGroup" opacity="0"></g>
+                  </g>
+
+                  <rect x="237" y="224" width="106" height="7" rx="3.5" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+                  <rect x="257" y="231" width="66" height="249" rx="2" fill="url(#ccusBarrelSheen)" stroke="#1e293b" stroke-width="2.2"/>
+                  <path d="M257 480 L278 496 L278 508 L302 508 L302 496 L323 480 Z" fill="#e2e8f0" fill-opacity="0.88" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                  <rect x="285" y="508" width="10" height="8" rx="1.5" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.6"/>
+
+                  <g data-el="rubberCapGroup" opacity="0">
+                    <path d="M280 507 L300 507 L298 526 C298 529, 282 529, 282 526 Z" fill="#ea580c" stroke="#7c2d12" stroke-width="1.6"/>
+                    <rect x="278" y="505" width="24" height="5" rx="2" fill="#f97316" stroke="#7c2d12" stroke-width="1.4"/>
+                  </g>
+
+                  <g data-el="mainScaleGroup"></g>
+                </g>
+              </g>
+
+              <!-- 手持可拖曳放大鏡（預設隱藏） -->
+              <g data-el="handMagnifierLayer" class="hidden">
+                <circle data-el="lensShadow" cx="294" cy="366" r="85" fill="#0f172a" opacity="0.20" style="pointer-events:none;"/>
+                <g clip-path="url(#ccusHandLensClip)" style="pointer-events:none;">
+                  <g data-el="lensZoomGroup"><use href="#ccusSceneWorld"/></g>
+                  <circle data-el="lensTint" cx="290" cy="360" r="82" fill="#e0f2fe" opacity="0.08"/>
+                  <path data-el="lensGlare" d="M232 312 A68 68 0 0 1 336 298" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" opacity="0.42"/>
+                </g>
+                <g data-el="lensHandleGroup" class="lens-grab">
+                  <g data-el="lensFrameLocal" transform="translate(290, 360)">
+                    <g transform="rotate(42)">
+                      <rect x="81" y="-8" width="16" height="16" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                      <path d="M96 -9 L164 -12 C172 -12, 172 12, 164 12 L96 9 Z" fill="url(#ccusHandleGrad)" stroke="#1c0a00" stroke-width="1.6"/>
+                      <line x1="102" y1="-4" x2="160" y2="-6" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                    <circle cx="0" cy="0" r="82" fill="transparent"/>
+                    <circle cx="0" cy="0" r="83" fill="none" stroke="url(#ccusLensRim)" stroke-width="8"/>
+                    <circle cx="0" cy="0" r="79" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    _bindElements() {
+      this.els = {};
+      this.root.querySelectorAll('[data-el]').forEach((el) => {
+        this.els[el.getAttribute('data-el')] = el;
+      });
+    }
+
+    _initScalesAndParticles() {
+      const ns = 'http://www.w3.org/2000/svg';
+      this.els.mainScaleGroup.innerHTML = '';
+
+      for (let step = 0; step <= 50; step++) {
+        const ml = step * 0.5;
+        const y = this.Y_ZERO - ml * this.PX_PER_ML;
+        const isMajor = step % 10 === 0;
+        const isWhole = step % 2 === 0;
+        const tickW = isMajor ? 25 : isWhole ? 16 : 10;
+
+        const halo = document.createElementNS(ns, 'line');
+        halo.setAttribute('x1', String(this.BARREL_L + 1));
+        halo.setAttribute('x2', String(this.BARREL_L + tickW));
+        halo.setAttribute('y1', y.toFixed(2));
+        halo.setAttribute('y2', y.toFixed(2));
+        halo.setAttribute('stroke', 'rgba(255,255,255,0.58)');
+        halo.setAttribute('stroke-width', isMajor ? '2.8' : isWhole ? '2.0' : '1.4');
+        this.els.mainScaleGroup.appendChild(halo);
+
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', String(this.BARREL_L + 1));
+        line.setAttribute('x2', String(this.BARREL_L + tickW));
+        line.setAttribute('y1', y.toFixed(2));
+        line.setAttribute('y2', y.toFixed(2));
+        line.setAttribute('stroke', '#0f172a');
+        line.setAttribute('stroke-width', isMajor ? '1.65' : isWhole ? '1.1' : '0.75');
+        this.els.mainScaleGroup.appendChild(line);
+
+        if (isMajor) {
+          const label = document.createElementNS(ns, 'text');
+          label.setAttribute('x', String(this.BARREL_L + 31));
+          label.setAttribute('y', (y + 4).toFixed(2));
+          label.setAttribute('font-size', '12');
+          label.setAttribute('font-weight', '800');
+          label.setAttribute('fill', '#0f172a');
+          label.setAttribute('class', 'barrel-num');
+          label.textContent = String(ml);
+          this.els.mainScaleGroup.appendChild(label);
+        }
+      }
+
+      const unitLabel = document.createElementNS(ns, 'text');
+      unitLabel.setAttribute('x', String(this.BARREL_L + 31));
+      unitLabel.setAttribute('y', String(this.Y_ZERO - 25 * this.PX_PER_ML - 10));
+      unitLabel.setAttribute('font-size', '12');
+      unitLabel.setAttribute('font-weight', '700');
+      unitLabel.setAttribute('fill', '#334155');
+      unitLabel.setAttribute('class', 'barrel-num');
+      unitLabel.textContent = 'mL';
+      this.els.mainScaleGroup.appendChild(unitLabel);
+
+      for (let i = 0; i < 36; i++) {
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('r', String(1.1 + (i % 3) * 0.5));
+        c.setAttribute('fill', '#ffffff');
+        this.els.mainPrecipGroup.appendChild(c);
+      }
+
+      for (let i = 0; i < 16; i++) {
+        const b = document.createElementNS(ns, 'circle');
+        b.setAttribute('r', String(1.2 + (i % 4) * 0.55));
+        b.setAttribute('fill', 'rgba(255,255,255,0.45)');
+        b.setAttribute('stroke', '#ffffff');
+        b.setAttribute('stroke-width', '0.9');
+        this.els.mainBubblesGroup.appendChild(b);
+      }
+    }
+
+    _getChemLimit(reagent, vLiq) {
+      if (!reagent || vLiq <= 0 || reagent === 'water') {
+        return { nMax: 0, nStage1: 0, nStage2Max: 0, nBase: 0 };
+      }
+      if (reagent === 'naoh') {
+        const n0 = 0.1 * vLiq;
+        return { nMax: n0, nStage1: 0.5 * n0, nStage2Max: 0.5 * n0, nBase: n0 };
+      }
+      if (reagent === 'na2co3') {
+        const n0 = 0.1 * vLiq;
+        return { nMax: n0, nStage1: 0, nStage2Max: n0, nBase: n0 };
+      }
+      if (reagent === 'caoh2') {
+        const n0 = 0.0215 * vLiq;
+        const nRedissMax = Math.min(n0, 0.0095 * vLiq);
+        return { nMax: n0 + nRedissMax, nStage1: n0, nStage2Max: nRedissMax, nBase: n0 };
+      }
+      return { nMax: 0, nStage1: 0, nStage2Max: 0, nBase: 0 };
+    }
+
+    _solveHydrolysisOH(cCO3, cHCO3) {
+      if (cCO3 <= 1e-12) return 0;
+      const b = cHCO3 + this.K_B1;
+      return Math.max(0, (-b + Math.sqrt(b * b + 4 * this.K_B1 * cCO3)) / 2);
+    }
+
+    _computeChemistrySnapshot(s) {
+      if (!s.reagent || s.vLiq <= 0) return { oh: 1e-7, pH: 7.0, turbidity: 0 };
+      const lim = this._getChemLimit(s.reagent, s.vLiq);
+      const V = s.vLiq;
+      const cAq = s.nAq / V;
+
+      if (s.reagent === 'water') {
+        const h = cAq > 1e-7 ? Math.sqrt(4.47e-7 * cAq) : 1e-7;
+        const pH = Math.min(7.0, Math.max(3.85, -Math.log10(h)));
+        return { oh: 1e-14 / Math.pow(10, -pH), pH, turbidity: 0 };
+      }
+
+      if (s.reagent === 'naoh') {
+        if (s.nChem < lim.nStage1) {
+          const cOHFree = (lim.nBase - 2 * s.nChem) / V;
+          const cCO3 = s.nChem / V;
+          const oh = cOHFree + this._solveHydrolysisOH(cCO3, 0);
+          const pH = Math.min(13.2, 14 + Math.log10(Math.max(oh, 1e-10)));
+          return { oh, pH, turbidity: 0 };
+        } else {
+          const used2 = s.nChem - lim.nStage1;
+          const cCO3 = Math.max(0, (lim.nStage1 - used2) / V);
+          const cHCO3 = Math.max(0, (2 * used2) / V);
+          let oh = this._solveHydrolysisOH(cCO3, cHCO3);
+          let pH;
+          if (cCO3 <= 0.002 * (lim.nBase / V) && cAq > 0.001) {
+            const h = 4.47e-7 * (cAq / Math.max(cHCO3, 1e-4));
+            pH = Math.max(6.4, Math.min(8.4, -Math.log10(h)));
+            oh = 1e-14 / Math.pow(10, -pH);
+          } else {
+            pH = Math.max(8.3, 14 + Math.log10(Math.max(oh, 1e-10)));
+          }
+          return { oh, pH, turbidity: 0 };
+        }
+      }
+
+      if (s.reagent === 'na2co3') {
+        const cCO3 = Math.max(0, (lim.nBase - s.nChem) / V);
+        const cHCO3 = Math.max(0, (2 * s.nChem) / V);
+        let oh = this._solveHydrolysisOH(cCO3, cHCO3);
+        let pH;
+        if (cCO3 <= 0.002 * (lim.nBase / V) && cAq > 0.001) {
+          const h = 4.47e-7 * (cAq / Math.max(cHCO3, 1e-4));
+          pH = Math.max(6.7, Math.min(8.4, -Math.log10(h)));
+          oh = 1e-14 / Math.pow(10, -pH);
+        } else {
+          pH = Math.max(8.3, 14 + Math.log10(Math.max(oh, 1e-10)));
+        }
+        return { oh, pH, turbidity: 0 };
+      }
+
+      if (s.reagent === 'caoh2') {
+        if (s.nChem <= lim.nStage1) {
+          const cOH = Math.max(0, (2 * (lim.nStage1 - s.nChem)) / V);
+          const oh = cOH + 8e-5;
+          const pH = Math.min(12.6, Math.max(9.8, 14 + Math.log10(Math.max(oh, 1e-10))));
+          const turb = Math.min(1, s.nChem / Math.max(lim.nStage1, 1e-6));
+          return { oh, pH, turbidity: turb };
+        } else {
+          const rediss = s.nChem - lim.nStage1;
+          const fracRemaining = Math.max(0, 1 - rediss / Math.max(lim.nBase, 1e-6));
+          const fracStage2 = Math.min(1, rediss / Math.max(lim.nStage2Max, 1e-6));
+          const pH = Math.max(6.0, 9.8 - 3.0 * fracStage2 - (cAq > 0.01 ? 0.5 : 0));
+          const oh = Math.pow(10, pH - 14);
+          return { oh, pH, turbidity: Math.max(0.45, fracRemaining) };
+        }
+      }
+      return { oh: 1e-7, pH: 7.0, turbidity: 0 };
+    }
+
+    _stepSimulation(dt) {
+      if (!this.running || this.state.vLiq <= 0 || this.state.nGas <= 0) return;
+
+      const agMult = this.AG_MULT[this.hiddenAgLevel];
+      const subSteps = 6;
+      const h = dt / subSteps;
+      const lim = this._getChemLimit(this.state.reagent, this.state.vLiq);
+      const nPhysMax = this.K_H * this.state.vLiq;
+
+      for (let i = 0; i < subSteps; i++) {
+        if (this.state.nGas <= 1e-6) {
+          this.state.nGas = 0;
+          break;
+        }
+        const snap = this._computeChemistrySnapshot(this.state);
+
+        const physGap = Math.max(0, nPhysMax - this.state.nAq);
+        const chemRemain = Math.max(0, lim.nMax - this.state.nChem);
+        const physFactor = (this.state.reagent === 'water' || chemRemain < 0.02)
+          ? 1.0
+          : (0.28 + 0.72 * (1 / (1 + snap.oh * 120)));
+        const kPhys = 0.022 * agMult * physFactor;
+        let dnAq = kPhys * physGap * h;
+
+        let dnChem = 0;
+        if (chemRemain > 1e-6) {
+          const kObs = this.K_H2O + this.K_OH * snap.oh;
+          const rawEnhance = Math.sqrt(kObs / this.K_H2O);
+          const effEnhance = 1 + (rawEnhance - 1) / (1 + (rawEnhance - 1) / 28);
+          const baseScale = 0.0007;
+          const volScale = Math.pow(this.state.vLiq / 5, 0.45);
+          const taper = Math.tanh(chemRemain / 0.018);
+          const solidSlow = (this.state.reagent === 'caoh2' && this.state.nChem >= lim.nStage1) ? 0.28 : 1.0;
+
+          const rateChem = baseScale * volScale * agMult * effEnhance * taper * solidSlow;
+          dnChem = Math.min(chemRemain, rateChem * h);
+        }
+
+        const dnTot = dnAq + dnChem;
+        if (dnTot > this.state.nGas) {
+          const ratio = this.state.nGas / dnTot;
+          dnAq *= ratio;
+          dnChem *= ratio;
+        }
+
+        this.state.nAq += dnAq;
+        this.state.nChem += dnChem;
+        this.state.nGas = Math.max(0, this.state.nGas - (dnAq + dnChem));
+      }
+
+      this.state.t += dt;
+    }
+
+    switchApparatusVisual(newSource) {
+      this.connectedSource = newSource;
+      this._clearError();
+
+      if (newSource === 'co2') {
+        this.co2Vis.targetOp = 1;
+        this.co2Vis.targetTx = 0;
+        this.co2Vis.targetTy = 0;
+        this.beakerVis.targetOp = 0;
+        this.beakerVis.targetTy = 22;
+        this.capTargetOp = 0;
+      } else if (newSource === 'seal') {
+        this.co2Vis.targetOp = 0;
+        this.co2Vis.targetTx = -22;
+        this.co2Vis.targetTy = 12;
+        this.beakerVis.targetOp = 0;
+        this.beakerVis.targetTy = 22;
+        this.capTargetOp = 1;
+      } else {
+        if (this.beakerVis.op > 0.3 && this.beakerVis.activeKey !== newSource) {
+          this.beakerVis.op = 0.1;
+          this.beakerVis.ty = 18;
+        }
+        this.beakerVis.activeKey = newSource;
+        this.els.beakerLabelMain.textContent = this.REAGENTS[newSource].title;
+        this.els.beakerLabelSub.textContent = this.REAGENTS[newSource].sub;
+
+        this.co2Vis.targetOp = 0;
+        this.co2Vis.targetTx = -22;
+        this.co2Vis.targetTy = 12;
+        this.beakerVis.targetOp = 1;
+        this.beakerVis.targetTx = 0;
+        this.beakerVis.targetTy = 0;
+        this.capTargetOp = 0;
+      }
+      this.updateControlPanel();
+    }
+
+    _showError(msg) {
+      this.els.errorMsg.textContent = msg;
+      this.els.errorMsg.classList.remove('hidden');
+    }
+
+    _clearError() {
+      this.els.errorMsg.textContent = '';
+      this.els.errorMsg.classList.add('hidden');
+    }
+
+    _handleTransfer() {
+      this._clearError();
+      if (this.running || this.state.t > 0 || this.isAnimatingTransfer || this.connectedSource === 'seal') return;
+
+      const raw = this.els.volInput.value.trim();
+      const addVol = Number(raw);
+      if (!raw || !Number.isFinite(addVol) || addVol <= 0) {
+        this._showError('請先在欄位中輸入大於 0 的體積數值（mL）。');
+        return;
+      }
+
+      const currentTotal = this.state.vLiq + this.state.nGas * this.V_M;
+      if (currentTotal + addVol > this.MAX_VOL + 1e-4) {
+        this._showError('超過針筒 25 mL 最大容量上限！請調小輸入的體積。');
+        return;
+      }
+
+      if (this.connectedSource === 'co2') {
+        this._animateAddGas(addVol);
+      } else {
+        if (this.state.reagent && this.state.reagent !== this.connectedSource) {
+          this._showError(`針筒內已裝有「${this.REAGENTS[this.state.reagent].title}」，不可混吸其他溶液；若要更換請按「重置針筒」。`);
+          return;
+        }
+        this._animateAddLiquid(this.connectedSource, addVol);
+      }
+    }
+
+    _animateAddGas(addVol) {
+      this.isAnimatingTransfer = true;
+      this.fillBubbleActive = this.state.vLiq > 0;
+      this.els.gasFlowLine.setAttribute('opacity', '1');
+      this.updateControlPanel();
+
+      const startGasVol = this.state.nGas * this.V_M;
+      const duration = Math.min(950, Math.max(450, addVol * 32));
+      const t0 = performance.now();
+
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        this.state.nGas = (startGasVol + addVol * eased) / this.V_M;
+        if (p < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          this.state.vGasInit += addVol;
+          this.isAnimatingTransfer = false;
+          this.fillBubbleActive = false;
+          this.els.gasFlowLine.setAttribute('opacity', '0');
+          this.updateControlPanel();
+        }
+      };
+      requestAnimationFrame(tick);
+    }
+
+    _animateAddLiquid(reagentKey, addVol) {
+      this.isAnimatingTransfer = true;
+      this.state.reagent = reagentKey;
+      this.els.liqFlowLine.setAttribute('opacity', '1');
+      this.updateControlPanel();
+
+      const startLiq = this.state.vLiq;
+      const startDrop = this.state.beakerDrawOffset;
+      const addDrop = Math.min(22, addVol * 1.4);
+      const duration = Math.min(900, Math.max(420, addVol * 60));
+      const t0 = performance.now();
+
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        this.state.vLiq = startLiq + addVol * eased;
+        this.state.beakerDrawOffset = startDrop + addDrop * eased;
+        if (p < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          this.isAnimatingTransfer = false;
+          this.els.liqFlowLine.setAttribute('opacity', '0');
+          this.updateControlPanel();
+        }
+      };
+      requestAnimationFrame(tick);
+    }
+
+    updateControlPanel() {
+      const lockFill = this.running || this.state.t > 0;
+      this.els.sourceSelect.disabled = lockFill || this.isAnimatingTransfer;
+
+      if (this.connectedSource === 'co2') {
+        this.els.connStatusChip.textContent = '已接 CO₂ 氣瓶';
+        this.els.inputPromptLabel.textContent = '輸入灌入純 CO₂ 體積（mL）';
+        this.els.btnTransfer.textContent = '灌入 CO₂';
+      } else if (this.connectedSource === 'seal') {
+        this.els.connStatusChip.textContent = '氣密塞密封';
+      } else {
+        this.els.connStatusChip.textContent = this.REAGENTS[this.connectedSource].chip;
+        this.els.inputPromptLabel.textContent = `吸取「${this.REAGENTS[this.connectedSource].title}」體積（mL）`;
+        this.els.btnTransfer.textContent = '吸取溶液';
+      }
+
+      const showSealed = this.connectedSource === 'seal' || lockFill;
+      this.els.transferBox.classList.toggle('hidden', showSealed);
+      this.els.sealedNotice.classList.toggle('hidden', !showSealed);
+      this.els.volInput.disabled = lockFill || this.isAnimatingTransfer;
+      this.els.btnTransfer.disabled = lockFill || this.isAnimatingTransfer;
+
+      const readyToStart = (this.state.vLiq > 0 || this.state.vGasInit > 0) && !this.isAnimatingTransfer;
+      this.els.btnToggleRun.disabled = !readyToStart;
+
+      if (this.running) {
+        this.els.phaseBadge.textContent = '計時進行中';
+        this.els.phaseBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        this.els.btnToggleRunText.textContent = '暫停計時';
+        this.els.iconRunState.innerHTML = '<rect x="4" y="3" width="4.5" height="14" rx="1"/><rect x="11.5" y="3" width="4.5" height="14" rx="1"/>';
+        this.els.btnToggleRun.classList.remove('bg-blue-600', 'border-blue-600', 'hover:bg-blue-700', 'text-white');
+        this.els.btnToggleRun.classList.add('bg-amber-400', 'border-amber-500', 'hover:bg-amber-500', 'text-slate-900');
+      } else if (this.state.t > 0) {
+        this.els.phaseBadge.textContent = '計時已暫停';
+        this.els.phaseBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        this.els.btnToggleRunText.textContent = '繼續計時';
+        this.els.iconRunState.innerHTML = '<polygon points="5,3 17,10 5,17"/>';
+        this.els.btnToggleRun.classList.remove('bg-amber-400', 'border-amber-500', 'hover:bg-amber-500', 'text-slate-900');
+        this.els.btnToggleRun.classList.add('bg-blue-600', 'border-blue-600', 'hover:bg-blue-700', 'text-white');
+      } else {
+        this.els.phaseBadge.textContent = '準備中（暫停）';
+        this.els.phaseBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        this.els.btnToggleRunText.textContent = '開始計時';
+        this.els.iconRunState.innerHTML = '<polygon points="5,3 17,10 5,17"/>';
+        this.els.btnToggleRun.classList.remove('bg-amber-400', 'border-amber-500', 'hover:bg-amber-500', 'text-slate-900');
+        this.els.btnToggleRun.classList.add('bg-blue-600', 'border-blue-600', 'hover:bg-blue-700', 'text-white');
+      }
+    }
+
+    _getUniversalIndicatorRgb(pH) {
+      const stops = [
+        { p: 3.0,  c: [220, 38, 38] },
+        { p: 4.0,  c: [249, 115, 22] },
+        { p: 5.5,  c: [234, 179, 8] },
+        { p: 7.0,  c: [34, 197, 94] },
+        { p: 8.5,  c: [14, 165, 233] },
+        { p: 10.0, c: [37, 99, 235] },
+        { p: 11.6, c: [109, 40, 217] },
+        { p: 13.0, c: [126, 34, 206] }
+      ];
+      if (pH <= stops[0].p) return stops[0].c;
+      for (let i = 0; i < stops.length - 1; i++) {
+        const a = stops[i], b = stops[i + 1];
+        if (pH <= b.p) {
+          const t = (pH - a.p) / (b.p - a.p);
+          return [
+            Math.round(a.c[0] + (b.c[0] - a.c[0]) * t),
+            Math.round(a.c[1] + (b.c[1] - a.c[1]) * t),
+            Math.round(a.c[2] + (b.c[2] - a.c[2]) * t)
+          ];
+        }
+      }
+      return stops[stops.length - 1].c;
+    }
+
+    _getLiquidFillColor(reagentKey, snap, useInd) {
+      if (!reagentKey) return 'rgba(125, 211, 252, 0.45)';
+      if (useInd) {
+        let rgb = this._getUniversalIndicatorRgb(snap.pH);
+        if (reagentKey === 'caoh2' && snap.turbidity > 0.02) {
+          const mix = snap.turbidity * 0.56;
+          rgb = [
+            Math.round(rgb[0] * (1 - mix) + 246 * mix),
+            Math.round(rgb[1] * (1 - mix) + 248 * mix),
+            Math.round(rgb[2] * (1 - mix) + 252 * mix)
+          ];
+          const alpha = 0.68 + 0.26 * snap.turbidity;
+          return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha.toFixed(2)})`;
+        }
+        return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.74)`;
+      }
+      const rgb = this.REAGENTS[reagentKey].baseColor;
+      if (reagentKey === 'caoh2' && snap.turbidity > 0.02) {
+        const mix = snap.turbidity * 0.88;
+        const r = Math.round(rgb[0] * (1 - mix) + 248 * mix);
+        const g = Math.round(rgb[1] * (1 - mix) + 250 * mix);
+        const b = Math.round(rgb[2] * (1 - mix) + 252 * mix);
+        const a = 0.52 + 0.44 * snap.turbidity;
+        return `rgba(${r},${g},${b},${a.toFixed(2)})`;
+      }
+      return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.56)`;
+    }
+
+    _renderScene(dt) {
+      const m = Math.floor(this.state.t / 60);
+      const s = this.state.t % 60;
+      this.els.stopwatch.textContent = `${String(m).padStart(2, '0')}:${s.toFixed(1).padStart(4, '0')}`;
+
+      const ease = Math.min(1, dt * 12);
+      this.co2Vis.op += (this.co2Vis.targetOp - this.co2Vis.op) * ease;
+      this.co2Vis.tx += (this.co2Vis.targetTx - this.co2Vis.tx) * ease;
+      this.co2Vis.ty += (this.co2Vis.targetTy - this.co2Vis.ty) * ease;
+      this.els.co2Apparatus.setAttribute('opacity', this.co2Vis.op < 0.01 ? '0' : this.co2Vis.op.toFixed(3));
+      this.els.co2Apparatus.setAttribute('transform', `translate(${this.co2Vis.tx.toFixed(1)}, ${this.co2Vis.ty.toFixed(1)})`);
+
+      this.beakerVis.op += (this.beakerVis.targetOp - this.beakerVis.op) * ease;
+      this.beakerVis.tx += (this.beakerVis.targetTx - this.beakerVis.tx) * ease;
+      this.beakerVis.ty += (this.beakerVis.targetTy - this.beakerVis.ty) * ease;
+      this.els.beakerApparatus.setAttribute('opacity', this.beakerVis.op < 0.01 ? '0' : this.beakerVis.op.toFixed(3));
+      this.els.beakerApparatus.setAttribute('transform', `translate(${this.beakerVis.tx.toFixed(1)}, ${this.beakerVis.ty.toFixed(1)})`);
+
+      this.capOp += (this.capTargetOp - this.capOp) * ease;
+      this.els.rubberCapGroup.setAttribute('opacity', this.capOp < 0.01 ? '0' : this.capOp.toFixed(3));
+
+      if (this.beakerVis.op > 0.01) {
+        const rk = this.beakerVis.activeKey;
+        const initPh = rk === 'water' ? 7.0 : rk === 'na2co3' ? 11.66 : rk === 'caoh2' ? 12.5 : 13.0;
+        const bCol = this._getLiquidFillColor(rk, { pH: initPh, turbidity: 0 }, this.state.indicator);
+        const yBeakerTop = 576 + this.state.beakerDrawOffset;
+        this.els.beakerLiquidPath.setAttribute('d', `M232 ${yBeakerTop.toFixed(1)} L348 ${yBeakerTop.toFixed(1)} L348 649 C348 654, 232 654, 232 649 Z`);
+        this.els.beakerLiquidPath.setAttribute('fill', bCol);
+        this.els.beakerMeniscus.setAttribute('cy', yBeakerTop.toFixed(1));
+      }
+
+      const vGasCur = this.state.nGas * this.V_M;
+      const vTotal = Math.min(this.MAX_VOL, Math.max(0, this.state.vLiq + vGasCur));
+      const snap = this._computeChemistrySnapshot(this.state);
+      const liqColor = this._getLiquidFillColor(this.state.reagent, snap, this.state.indicator);
+
+      const liqH = this.state.vLiq * this.PX_PER_ML;
+      const gasH = vGasCur * this.PX_PER_ML;
+      const yLiqTop = this.Y_ZERO - liqH;
+      const yStopperBottom = this.Y_ZERO - vTotal * this.PX_PER_ML;
+      const plungerShiftY = -(vTotal * this.PX_PER_ML);
+
+      this.els.plungerGroup.setAttribute('transform', `translate(0, ${plungerShiftY.toFixed(2)})`);
+      this.els.mainGasRect.setAttribute('y', yStopperBottom.toFixed(2));
+      this.els.mainGasRect.setAttribute('height', Math.max(0, gasH).toFixed(2));
+
+      if (this.state.vLiq > 0.01) {
+        const wave = Math.max(-5.5, Math.min(5.5, this.sloshWave));
+        const yL = Math.min(this.Y_ZERO, Math.max(yStopperBottom, yLiqTop + wave));
+        const yR = Math.min(this.Y_ZERO, Math.max(yStopperBottom, yLiqTop - wave));
+        const yMid = yLiqTop + Math.sin(this.animTime * 14) * Math.abs(wave) * 0.35;
+        const dLiq = `M${this.BARREL_L} ${yL.toFixed(2)} Q${this.SYR_CX} ${yMid.toFixed(2)} ${this.BARREL_R} ${yR.toFixed(2)} L${this.BARREL_R} ${this.Y_ZERO} L${this.BARREL_L} ${this.Y_ZERO} Z`;
+        const dMen = `M${this.BARREL_L} ${yL.toFixed(2)} Q${this.SYR_CX} ${(yMid + 1.2).toFixed(2)} ${this.BARREL_R} ${yR.toFixed(2)}`;
+
+        this.els.mainLiqPath.setAttribute('d', dLiq);
+        this.els.mainLiqPath.setAttribute('fill', liqColor);
+        this.els.mainMeniscusPath.setAttribute('d', dMen);
+        this.els.mainMeniscusPath.setAttribute('opacity', vGasCur > 0.03 ? '1' : '0');
+      } else {
+        const emptyD = `M${this.BARREL_L} ${this.Y_ZERO} L${this.BARREL_R} ${this.Y_ZERO} L${this.BARREL_R} ${this.Y_ZERO} L${this.BARREL_L} ${this.Y_ZERO} Z`;
+        this.els.mainLiqPath.setAttribute('d', emptyD);
+        this.els.mainMeniscusPath.setAttribute('opacity', '0');
+      }
+
+      const turb = snap.turbidity;
+      this.els.mainPrecipGroup.setAttribute('opacity', turb > 0.04 ? (turb * 0.9).toFixed(2) : '0');
+      if (turb > 0.04 && liqH > 2) {
+        const stirring = this.hiddenAgLevel === 'vigorous' ? 1.0 : this.hiddenAgLevel === 'gentle' ? 0.55 : 0.0;
+        for (let i = 0; i < this.els.mainPrecipGroup.children.length; i++) {
+          const u = ((i * 37) % 100) / 100;
+          const v = ((i * 53) % 100) / 100;
+          const depthFrac = stirring > 0 ? (0.08 + 0.86 * v) : (0.42 + 0.54 * v);
+          const swirlX = Math.sin(this.animTime * (3 + stirring * 9) + i) * (1.2 + stirring * 6);
+          const swirlY = Math.cos(this.animTime * (2.5 + stirring * 8) + i * 1.3) * (0.8 + stirring * 5);
+          const cx = Math.min(this.BARREL_R - 3, Math.max(this.BARREL_L + 3, this.BARREL_L + 5 + u * (this.BARREL_W - 10) + swirlX));
+          const cy = Math.min(this.Y_ZERO - 2, Math.max(yLiqTop + 2, yLiqTop + depthFrac * liqH + swirlY));
+          this.els.mainPrecipGroup.children[i].setAttribute('cx', cx.toFixed(1));
+          this.els.mainPrecipGroup.children[i].setAttribute('cy', cy.toFixed(1));
+        }
+      }
+
+      let bubOp = 0;
+      if (this.fillBubbleActive && liqH > 3) {
+        bubOp = 0.92;
+      } else if (this.running && liqH > 3 && vGasCur > 0.05) {
+        bubOp = this.hiddenAgLevel === 'vigorous' ? 0.88 : this.hiddenAgLevel === 'gentle' ? 0.45 : 0.0;
+      }
+      this.els.mainBubblesGroup.setAttribute('opacity', bubOp.toFixed(2));
+      if (bubOp > 0) {
+        const count = this.els.mainBubblesGroup.children.length;
+        for (let i = 0; i < count; i++) {
+          let bx, by;
+          if (this.fillBubbleActive) {
+            const prog = ((this.animTime * 2.4 + i / count) % 1);
+            bx = this.SYR_CX + Math.sin(prog * 10 + i) * 11;
+            by = this.Y_ZERO - prog * liqH;
+          } else {
+            const spd = this.hiddenAgLevel === 'vigorous' ? 3.2 : 1.6;
+            const prog = ((this.animTime * spd + (i * 0.19)) % 1);
+            const spread = ((i * 29) % 100) / 100;
+            const maxDive = Math.min(liqH - 2, this.hiddenAgLevel === 'vigorous' ? liqH * 0.85 : liqH * 0.45);
+            bx = this.BARREL_L + 6 + spread * (this.BARREL_W - 12) + Math.sin(this.animTime * 9 + i) * 3;
+            by = yLiqTop + 2 + Math.sin(prog * Math.PI) * Math.max(2, maxDive);
+          }
+          bx = Math.min(this.BARREL_R - 3, Math.max(this.BARREL_L + 3, bx));
+          by = Math.min(this.Y_ZERO - 2, Math.max(yLiqTop + 1.5, by));
+          this.els.mainBubblesGroup.children[i].setAttribute('cx', bx.toFixed(1));
+          this.els.mainBubblesGroup.children[i].setAttribute('cy', by.toFixed(1));
+        }
+      }
+
+      this.els.syringeDragGroup.setAttribute(
+        'transform',
+        `translate(${this.dragOffsetX.toFixed(1)}, ${this.dragOffsetY.toFixed(1)}) rotate(${this.shakeTilt.toFixed(2)}, ${this.SYR_CX}, 370)`
+      );
+
+      if (this.lensOpen) {
+        this.els.handLensClipCircle.setAttribute('cx', this.lensX.toFixed(1));
+        this.els.handLensClipCircle.setAttribute('cy', this.lensY.toFixed(1));
+        this.els.lensShadow.setAttribute('cx', (this.lensX + 5).toFixed(1));
+        this.els.lensShadow.setAttribute('cy', (this.lensY + 7).toFixed(1));
+        this.els.lensTint.setAttribute('cx', this.lensX.toFixed(1));
+        this.els.lensTint.setAttribute('cy', this.lensY.toFixed(1));
+        this.els.lensGlare.setAttribute(
+          'd',
+          `M${(this.lensX - 58).toFixed(1)} ${(this.lensY - 48).toFixed(1)} A68 68 0 0 1 ${(this.lensX + 46).toFixed(1)} ${(this.lensY - 62).toFixed(1)}`
+        );
+        this.els.lensFrameLocal.setAttribute('transform', `translate(${this.lensX.toFixed(1)}, ${this.lensY.toFixed(1)})`);
+        this.els.lensZoomGroup.setAttribute(
+          'transform',
+          `translate(${this.lensX.toFixed(2)}, ${this.lensY.toFixed(2)}) scale(${this.LENS_ZOOM}) translate(${(-this.lensX).toFixed(2)}, ${(-this.lensY).toFixed(2)})`
+        );
+      }
+    }
+
+    _updateHiddenAgLevel() {
+      if (this.shakeEMA < 0.11) this.hiddenAgLevel = 'still';
+      else if (this.shakeEMA < 0.56) this.hiddenAgLevel = 'gentle';
+      else this.hiddenAgLevel = 'vigorous';
+    }
+
+    _clientToSvgPoint(clientX, clientY) {
+      const pt = this.els.labSvg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const ctm = this.els.labSvg.getScreenCTM();
+      return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 290, y: 360 };
+    }
+
+    _tickLoop(now) {
+      if (this.lastFrameTime === null) this.lastFrameTime = now;
+      const dt = Math.min(0.08, (now - this.lastFrameTime) / 1000);
+      this.lastFrameTime = now;
+      this.animTime += dt;
+
+      if (this.isDraggingSyringe) {
+        if (performance.now() - this.lastPtrTime > 95) {
+          this.shakeEMA *= 0.75;
+          this._updateHiddenAgLevel();
+        }
+      } else {
+        this.shakeEMA *= 0.7;
+        this.hiddenAgLevel = 'still';
+        this.dragOffsetX *= 0.78;
+        this.dragOffsetY *= 0.78;
+        this.shakeTilt *= 0.76;
+        if (Math.abs(this.dragOffsetX) < 0.15) this.dragOffsetX = 0;
+        if (Math.abs(this.dragOffsetY) < 0.15) this.dragOffsetY = 0;
+        if (Math.abs(this.shakeTilt) < 0.08) this.shakeTilt = 0;
+      }
+
+      const springF = -38 * this.sloshWave - 6.5 * this.sloshVel;
+      this.sloshVel += springF * dt;
+      this.sloshWave += this.sloshVel * dt;
+
+      if (this.running) {
+        this._stepSimulation(dt);
+        if (this.state.nGas <= 0.0004) {
+          this.state.nGas = 0;
+          this.running = false;
+          this.updateControlPanel();
+        }
+      }
+
+      this._renderScene(dt);
+      requestAnimationFrame((t) => this._tickLoop(t));
+    }
+
+    _bindEvents() {
+      this.els.sourceSelect.addEventListener('change', () => {
+        this.switchApparatusVisual(this.els.sourceSelect.value);
+      });
+
+      this.els.btnTransfer.addEventListener('click', () => this._handleTransfer());
+      this.els.volInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          this._handleTransfer();
+        }
+      });
+
+      this.els.indToggle.addEventListener('change', () => {
+        this.state.indicator = this.els.indToggle.checked;
+      });
+
+      this.els.btnMagnifier.addEventListener('click', () => {
+        this.lensOpen = !this.lensOpen;
+        if (this.lensOpen) {
+          const vTotal = Math.min(this.MAX_VOL, Math.max(0, this.state.vLiq + this.state.nGas * this.V_M));
+          this.lensX = this.SYR_CX + 4;
+          this.lensY = this.Y_ZERO - vTotal * this.PX_PER_ML;
+        }
+        this.els.handMagnifierLayer.classList.toggle('hidden', !this.lensOpen);
+        this.els.btnMagnifierText.textContent = this.lensOpen ? '收起放大鏡' : '放大鏡';
+        this.els.btnMagnifier.classList.toggle('bg-slate-800', this.lensOpen);
+        this.els.btnMagnifier.classList.toggle('text-white', this.lensOpen);
+        this.els.btnMagnifier.classList.toggle('hover:bg-slate-900', this.lensOpen);
+        this.els.btnMagnifier.classList.toggle('bg-white', !this.lensOpen);
+        this.els.btnMagnifier.classList.toggle('text-slate-900', !this.lensOpen);
+        this.els.btnMagnifier.classList.toggle('hover:bg-slate-100', !this.lensOpen);
+      });
+
+      this.els.lensHandleGroup.addEventListener('pointerdown', (e) => {
+        if (!this.lensOpen) return;
+        e.stopPropagation();
+        this.isDraggingLens = true;
+        const p = this._clientToSvgPoint(e.clientX, e.clientY);
+        this.lensDragOffsetSVGX = this.lensX - p.x;
+        this.lensDragOffsetSVGY = this.lensY - p.y;
+        this.els.lensHandleGroup.setPointerCapture(e.pointerId);
+      });
+
+      this.els.lensHandleGroup.addEventListener('pointermove', (e) => {
+        if (!this.isDraggingLens) return;
+        e.stopPropagation();
+        const p = this._clientToSvgPoint(e.clientX, e.clientY);
+        this.lensX = Math.max(70, Math.min(490, p.x + this.lensDragOffsetSVGX));
+        this.lensY = Math.max(20, Math.min(620, p.y + this.lensDragOffsetSVGY));
+      });
+
+      const endLensDrag = (e) => {
+        if (!this.isDraggingLens) return;
+        e.stopPropagation();
+        this.isDraggingLens = false;
+      };
+      this.els.lensHandleGroup.addEventListener('pointerup', endLensDrag);
+      this.els.lensHandleGroup.addEventListener('pointercancel', endLensDrag);
+
+      this.els.btnToggleRun.addEventListener('click', () => {
+        if (this.isAnimatingTransfer || (this.state.vLiq <= 0 && this.state.vGasInit <= 0)) return;
+        this._clearError();
+        if (!this.running) {
+          if (this.connectedSource !== 'seal') {
+            this.els.sourceSelect.value = 'seal';
+            this.switchApparatusVisual('seal');
+          }
+          this.running = true;
+        } else {
+          this.running = false;
+        }
+        this.updateControlPanel();
+      });
+
+      this.els.btnReset.addEventListener('click', () => {
+        this.running = false;
+        this.isAnimatingTransfer = false;
+        this.fillBubbleActive = false;
+        this.els.gasFlowLine.setAttribute('opacity', '0');
+        this.els.liqFlowLine.setAttribute('opacity', '0');
+        this._clearError();
+
+        const keepInd = this.els.indToggle.checked;
+        this.state = this._createEmptyState(keepInd);
+
+        this.els.sourceSelect.value = 'co2';
+        this.switchApparatusVisual('co2');
+        this.updateControlPanel();
+      });
+
+      this.els.syringeDragGroup.addEventListener('pointerdown', (e) => {
+        if (this.isAnimatingTransfer) return;
+        this.isDraggingSyringe = true;
+        this.dragOriginX = e.clientX - this.dragOffsetX;
+        this.dragOriginY = e.clientY - this.dragOffsetY;
+        this.lastPtrX = e.clientX;
+        this.lastPtrY = e.clientY;
+        this.lastPtrTime = performance.now();
+        this.prevDx = 0;
+        this.prevDy = 0;
+        this.shakeEMA = 0;
+        this.hiddenAgLevel = 'still';
+        this.els.syringeDragGroup.setPointerCapture(e.pointerId);
+      });
+
+      this.els.syringeDragGroup.addEventListener('pointermove', (e) => {
+        if (!this.isDraggingSyringe) return;
+        const now = performance.now();
+        const dtMs = Math.max(8, now - this.lastPtrTime);
+        const dx = e.clientX - this.lastPtrX;
+        const dy = e.clientY - this.lastPtrY;
+        const dist = Math.hypot(dx, dy);
+
+        const reversed = (dx * this.prevDx < -1) || (dy * this.prevDy < -1);
+        const instSpeed = (dist / dtMs) * (reversed ? 1.32 : 1.0);
+
+        this.shakeEMA = this.shakeEMA * 0.62 + instSpeed * 0.38;
+        this._updateHiddenAgLevel();
+
+        const maxRangeX = this.connectedSource === 'seal' ? 56 : 6;
+        const maxRangeY = this.connectedSource === 'seal' ? 38 : 5;
+        this.dragOffsetX = Math.max(-maxRangeX, Math.min(maxRangeX, (e.clientX - this.dragOriginX) * 0.65));
+        this.dragOffsetY = Math.max(-maxRangeY, Math.min(maxRangeY, (e.clientY - this.dragOriginY) * 0.65));
+
+        if (this.connectedSource === 'seal') {
+          const vx = dx / dtMs;
+          this.shakeTilt = Math.max(-9, Math.min(9, vx * 5.2));
+          this.sloshVel += vx * 26;
+        }
+
+        this.prevDx = dx;
+        this.prevDy = dy;
+        this.lastPtrX = e.clientX;
+        this.lastPtrY = e.clientY;
+        this.lastPtrTime = now;
+      });
+
+      const endSyringeDrag = () => {
+        if (!this.isDraggingSyringe) return;
+        this.isDraggingSyringe = false;
+        this.shakeEMA = 0;
+        this.hiddenAgLevel = 'still';
+      };
+      this.els.syringeDragGroup.addEventListener('pointerup', endSyringeDrag);
+      this.els.syringeDragGroup.addEventListener('pointercancel', endSyringeDrag);
+    }
+  }
+
+  window.SyringeLabWidget = SyringeLabWidget;
+})();
+
+  </script>
+  <script>
+/**
+ * CCUS 地球修復工程｜主應用程式控制器
+ * 負責：登入與場次管理、學習單雙向自動存檔（不干擾中文輸入法）、
+ *       Padlet 三欄決策牆／實驗數據平均統計／便利貼牆渲染、教師即時監控與 CSV 匯出。
+ */
+(function () {
+  const store = window.CCUSSyncStore;
+  const LS_PROFILE_KEY = 'ccus_user_profile_v1';
+
+  const TAB_LABELS = {
+    'tab-intro': '1. 海洋酸化與閱讀',
+    'tab-lab': '2. 虛擬針筒檢測',
+    'tab-decision': '3. 決策方案書',
+    'tab-wall': '4. 共編展示牆',
+    'tab-teacher': '教師監控台'
+  };
+
+  const CHOICE_META = {
+    naoh:   { label: '0.1 M 氫氧化鈉 (NaOH)', short: '0.1M 氫氧化鈉', badge: 'bg-blue-100 text-blue-800 border-blue-300' },
+    caoh2:  { label: '飽和澄清石灰水 (Ca(OH)₂)', short: '飽和澄清石灰水', badge: 'bg-slate-200 text-slate-800 border-slate-400' },
+    na2co3: { label: '0.1 M 碳酸鈉 (Na₂CO₃)', short: '0.1M 碳酸鈉', badge: 'bg-teal-100 text-teal-800 border-teal-300' }
+  };
+
+  let currentUser = null; // { uid, name, school, role: 'student'|'teacher', roomCode }
+  let isTeacherUnlocked = false;
+  let myWorksheet = null;
+  let activeTab = 'tab-intro';
+  let activeWallSub = 'decision';
+  let saveTimer = null;
+  let isComposingIME = false;
+  let currentSpotlightUid = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  // ===== 工具函式 =====
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getByPath(obj, path) {
+    return path.split('.').reduce((acc, k) => (acc && acc[k] !== undefined ? acc[k] : ''), obj);
+  }
+
+  function setByPath(obj, path, val) {
+    const parts = path.split('.');
+    let cur = obj;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!cur[parts[i]] || typeof cur[parts[i]] !== 'object') cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length - 1]] = val;
+  }
+
+  function displayNameOf(student, idx, anonymous) {
+    if (anonymous && !isTeacherUnlocked) {
+      return `工程師 #${idx + 1}`;
+    }
+    if (anonymous && isTeacherUnlocked) {
+      return `工程師 #${idx + 1}（${student.name}）`;
+    }
+    return student.school ? `${student.name}（${student.school}）` : student.name;
+  }
+
+  // ===== 初始化針筒虛擬實驗台 =====
+  const syringeMount = $('syringeWidgetMount');
+  if (syringeMount && window.SyringeLabWidget) {
+    window.ccusSyringeInstance = new window.SyringeLabWidget(syringeMount);
+  }
+
+  // ===== 分頁與子看板切換 =====
+  function switchTab(tabId) {
+    activeTab = tabId;
+    document.querySelectorAll('.tab-panel').forEach((el) => {
+      el.classList.toggle('hidden', el.id !== tabId);
+    });
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      const isAct = btn.dataset.tab === tabId;
+      if (btn.id === 'navTeacherTab') {
+        btn.classList.toggle('bg-teal-700', isAct);
+        btn.classList.toggle('text-white', isAct);
+        btn.classList.toggle('bg-teal-50', !isAct);
+        btn.classList.toggle('text-teal-800', !isAct);
+      } else {
+        btn.classList.toggle('bg-blue-600', isAct);
+        btn.classList.toggle('text-white', isAct);
+        btn.classList.toggle('shadow-sm', isAct);
+        btn.classList.toggle('text-slate-600', !isAct);
+        btn.classList.toggle('hover:bg-slate-200/70', !isAct);
+      }
+    });
+
+    if (currentUser && currentUser.role === 'student' && myWorksheet) {
+      myWorksheet.currentTab = tabId;
+      store.heartbeat(currentUser.uid, tabId);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function switchWallSub(wallKey) {
+    activeWallSub = wallKey;
+    document.querySelectorAll('.wall-view').forEach((el) => {
+      el.classList.toggle('hidden', el.id !== 'wall-' + wallKey);
+    });
+    document.querySelectorAll('.wall-subtab').forEach((btn) => {
+      const act = btn.dataset.wall === wallKey;
+      btn.classList.toggle('bg-slate-900', act);
+      btn.classList.toggle('text-white', act);
+      btn.classList.toggle('border-slate-900', act);
+      btn.classList.toggle('bg-white', !act);
+      btn.classList.toggle('text-slate-700', !act);
+      btn.classList.toggle('border-slate-300', !act);
+    });
+  }
+
+  // ===== 學習單表單回填與自動儲存 =====
+  function populateFormFromWorksheet(ws) {
+    if (!ws) return;
+    document.querySelectorAll('.ws-input[data-field]').forEach((inp) => {
+      const val = getByPath(ws, inp.dataset.field);
+      if (document.activeElement !== inp) {
+        inp.value = val !== undefined && val !== null ? val : '';
+      }
+    });
+
+    // Radio: 實驗討論第 3 題立場
+    document.querySelectorAll('input[name="q3StanceRadio"]').forEach((r) => {
+      r.checked = ws.labDiscuss && ws.labDiscuss.q3Stance === r.value;
+    });
+    $('q3ChoiceWrap').classList.toggle('hidden', !(ws.labDiscuss && ws.labDiscuss.q3Stance === 'found'));
+
+    // Radio: 決策方案書主張
+    document.querySelectorAll('input[name="decisionChoiceRadio"]').forEach((r) => {
+      r.checked = ws.decision && ws.decision.choice === r.value;
+      const card = r.closest('.decision-choice-card');
+      if (card) {
+        card.classList.toggle('border-blue-600', r.checked);
+        card.classList.toggle('bg-blue-50/70', r.checked);
+        card.classList.toggle('border-slate-200', !r.checked);
+      }
+    });
+
+    // Radio: 觀摩後是否調整
+    document.querySelectorAll('input[name="afterGalleryRadio"]').forEach((r) => {
+      r.checked = ws.decision && ws.decision.afterGallerySame === r.value;
+    });
+  }
+
+  function scheduleSave() {
+    if (!currentUser || currentUser.role !== 'student' || !myWorksheet) return;
+    const statusEl = $('saveStatusText');
+    statusEl.textContent = '儲存中...';
+    statusEl.className = 'text-amber-600 font-semibold';
+
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      myWorksheet.currentTab = activeTab;
+      store.saveStudent(currentUser.uid, myWorksheet);
+      statusEl.textContent = '已即時同步';
+      statusEl.className = 'text-emerald-700 font-semibold';
+    }, 380);
+  }
+
+  function bindWorksheetInputs() {
+    document.querySelectorAll('.ws-input[data-field]').forEach((inp) => {
+      inp.addEventListener('compositionstart', () => { isComposingIME = true; });
+      inp.addEventListener('compositionend', () => {
+        isComposingIME = false;
+        if (!myWorksheet) return;
+        setByPath(myWorksheet, inp.dataset.field, inp.value);
+        autoCalcLabAbsorbedIfApplicable(inp);
+        scheduleSave();
+      });
+      inp.addEventListener('input', () => {
+        if (!myWorksheet) return;
+        setByPath(myWorksheet, inp.dataset.field, inp.value);
+        if (!isComposingIME) {
+          autoCalcLabAbsorbedIfApplicable(inp);
+          scheduleSave();
+        }
+      });
+    });
+
+    document.querySelectorAll('input[name="q3StanceRadio"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        if (!myWorksheet) return;
+        myWorksheet.labDiscuss.q3Stance = r.value;
+        $('q3ChoiceWrap').classList.toggle('hidden', r.value !== 'found');
+        scheduleSave();
+      });
+    });
+
+    document.querySelectorAll('input[name="decisionChoiceRadio"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        if (!myWorksheet) return;
+        myWorksheet.decision.choice = r.value;
+        populateFormFromWorksheet(myWorksheet);
+        scheduleSave();
+      });
+    });
+
+    document.querySelectorAll('input[name="afterGalleryRadio"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        if (!myWorksheet) return;
+        myWorksheet.decision.afterGallerySame = r.value;
+        scheduleSave();
+      });
+    });
+
+    // 一鍵帶入剛才填寫的實驗吸收量
+    $('btnPullLabData').addEventListener('click', () => {
+      if (!myWorksheet) return;
+      const ch = myWorksheet.decision.choice;
+      if (!ch || !myWorksheet.labTable[ch]) {
+        alert('請先在第 1 題點選你主張的化學藥劑，再按此按鈕帶入實驗數據！');
+        return;
+      }
+      const absVal = myWorksheet.labTable[ch].absorbed;
+      if (!absVal) {
+        alert('你在前一頁檢測紀錄表中還沒填寫該藥劑的「總吸收量」喔！');
+        return;
+      }
+      myWorksheet.decision.movedVol = absVal;
+      populateFormFromWorksheet(myWorksheet);
+      scheduleSave();
+    });
+  }
+
+  function autoCalcLabAbsorbedIfApplicable(inp) {
+    if (!inp.classList.contains('lab-rem') || !myWorksheet) return;
+    const row = inp.dataset.row;
+    const initVal = parseFloat(myWorksheet.labTable[row].initGas);
+    const remVal = parseFloat(inp.value);
+    if (Number.isFinite(initVal) && Number.isFinite(remVal) && initVal >= remVal && remVal >= 0) {
+      const diff = Math.round((initVal - remVal) * 10) / 10;
+      const absInput = document.querySelector(`.ws-input[data-field="labTable.${row}.absorbed"]`);
+      if (absInput && (!absInput.value || document.activeElement !== absInput)) {
+        absInput.value = String(diff);
+        myWorksheet.labTable[row].absorbed = String(diff);
+      }
+    }
+  }
+
+  // ===== 計算學員填寫進度 =====
+  function evalProgress(s) {
+    const demoCnt = ['initColor', 'afterColor', 'gasAfterVol', 'summaryAbsorbed'].filter(k => s.demo && String(s.demo[k] || '').trim()).length;
+    const thinkCnt = ['q1', 'q2', 'q3'].filter(k => s.think && String(s.think[k] || '').trim()).length;
+    const labCnt = ['water', 'naoh', 'caoh2', 'na2co3'].filter(k => s.labTable && s.labTable[k] && String(s.labTable[k].absorbed || '').trim()).length;
+    const decCnt = ['choice', 'costEnvEval', 'rejectCon', 'improvement'].filter(k => s.decision && String(s.decision[k] || '').trim()).length;
+    return { demoCnt, thinkCnt, labCnt, decCnt };
+  }
+
+  function badgeHtml(cur, max) {
+    if (cur === 0) return `<span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-400 font-mono">0/${max}</span>`;
+    if (cur >= max) return `<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-800 font-mono font-bold">${cur}/${max} ✓</span>`;
+    return `<span class="px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800 font-mono font-bold">${cur}/${max}</span>`;
+  }
+
+  // ===== 渲染共編展示牆與教師監控台 =====
+  function renderRealtimeViews(roomState, mode, roomCode) {
+    $('roomBadge').textContent = roomCode;
+    if (mode === 'firebase') {
+      $('syncModeBadge').textContent = '🟢 Firebase 雲端即時連線';
+      $('syncModeBadge').className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+    } else if (mode === 'firebase_denied') {
+      $('syncModeBadge').textContent = '🔴 Firebase 規則未開（請至 Realtime Database -> Rules 開啟讀寫）';
+      $('syncModeBadge').className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-800';
+    } else {
+      $('syncModeBadge').textContent = '🟡 本機預覽同步（未設 Firebase）';
+      $('syncModeBadge').className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+    }
+
+    // 置頂公告
+    const ann = (roomState.meta && roomState.meta.announcement) || '';
+    const annBar = $('announcementBar');
+    annBar.textContent = ann ? `📢 課堂提示：${ann}` : '';
+    annBar.classList.toggle('hidden', !ann);
+
+    const anonymous = !!(roomState.meta && roomState.meta.anonymousWall);
+    $('wallAnonIndicator').textContent = anonymous ? '🙈 匿名觀摩模式' : '👤 實名展示模式';
+
+    const studentsArr = Object.values(roomState.students || {}).sort((a, b) => {
+      if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+
+    $('onlineCountPill').textContent = String(studentsArr.length);
+    $('teacherStudentCount').textContent = `共 ${studentsArr.length} 位學員`;
+
+    renderDecisionWall(studentsArr, anonymous);
+    renderLabDataWall(studentsArr, anonymous);
+    renderStickyNotesWall(studentsArr, anonymous);
+    if (isTeacherUnlocked) {
+      renderTeacherMonitor(studentsArr);
+    }
+    if (currentSpotlightUid && roomState.students[currentSpotlightUid]) {
+      renderSpotlightContent(roomState.students[currentSpotlightUid], anonymous);
+    }
+  }
+
+  function renderDecisionWall(studentsArr, anonymous) {
+    const groups = { naoh: [], caoh2: [], na2co3: [] };
+    studentsArr.forEach((s, idx) => {
+      const ch = s.decision && s.decision.choice;
+      if (groups[ch]) groups[ch].push({ s, idx });
+    });
+
+    const totalVoted = groups.naoh.length + groups.caoh2.length + groups.na2co3.length;
+    const pct = (n) => (totalVoted > 0 ? Math.round((n / totalVoted) * 100) : 0);
+
+    $('decisionStatsBar').innerHTML = [
+      { key: 'naoh', title: '0.1 M 氫氧化鈉 (NaOH)', count: groups.naoh.length, bar: 'bg-blue-600', bg: 'bg-white border-blue-200' },
+      { key: 'caoh2', title: '飽和澄清石灰水 (Ca(OH)₂)', count: groups.caoh2.length, bar: 'bg-slate-600', bg: 'bg-white border-slate-300' },
+      { key: 'na2co3', title: '0.1 M 碳酸鈉 (Na₂CO₃)', count: groups.na2co3.length, bar: 'bg-teal-600', bg: 'bg-white border-teal-200' }
+    ].map(it => `
+      <div class="rounded-xl border ${it.bg} p-3 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+          <span>${it.title}</span>
+          <span class="font-mono">${it.count} 人 (${pct(it.count)}%)</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-100 mt-2 overflow-hidden">
+          <div class="h-full ${it.bar} transition-all duration-300" style="width:${pct(it.count)}%"></div>
+        </div>
+      </div>
+    `).join('');
+
+    ['naoh', 'caoh2', 'na2co3'].forEach((key) => {
+      $('count-' + key).textContent = String(groups[key].length);
+      const col = $('col-' + key);
+      if (groups[key].length === 0) {
+        col.innerHTML = `<div class="text-xs text-slate-400 text-center py-8 border border-dashed border-slate-200 rounded-xl">尚無學員送出此方案</div>`;
+        return;
+      }
+      col.innerHTML = groups[key].map(({ s, idx }) => {
+        const d = s.decision || {};
+        const likeCount = Object.keys(s.likes || {}).length;
+        const iLiked = currentUser && s.likes && s.likes[currentUser.uid];
+        const pinBadge = s.pinned ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-extrabold">📌 教師精選</span>` : '';
+
+        return `
+          <article class="padlet-card bg-white rounded-xl border ${s.pinned ? 'border-amber-400 ring-2 ring-amber-200' : 'border-slate-200'} p-3.5 shadow-sm space-y-2.5 text-xs">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">${escapeHtml(displayNameOf(s, idx, anonymous))}</div>
+                <div class="text-[11px] text-slate-400">實驗吸收量：${escapeHtml(d.movedVol || '—')} mL｜速度：${escapeHtml(d.speedDesc || '—')}</div>
+              </div>
+              <div class="flex items-center gap-1">${pinBadge}</div>
+            </div>
+
+            ${d.costEnvEval ? `<div><span class="font-bold text-slate-700">💰 成本與環境：</span><span class="text-slate-600 leading-relaxed">${escapeHtml(d.costEnvEval)}</span></div>` : ''}
+            ${d.rejectCon ? `<div><span class="font-bold text-slate-700">⚖️ 捨棄他案原因：</span><span class="text-slate-600 leading-relaxed">${escapeHtml(d.rejectOther ? `不選 ${d.rejectOther} — ` : '')}${escapeHtml(d.rejectCon)}</span></div>` : ''}
+            ${d.improvement ? `<div class="rounded-lg bg-emerald-50 border border-emerald-200 p-2"><span class="font-bold text-emerald-900">🛠️ 改善對策：</span><span class="text-emerald-950 leading-relaxed">${escapeHtml(d.improvement)}</span></div>` : ''}
+            ${d.afterGalleryReflection ? `<div class="rounded-lg bg-amber-50 border border-amber-200 p-2"><span class="font-bold text-amber-900">🔄 觀摩後反思：</span><span class="text-amber-950 leading-relaxed">${escapeHtml(d.afterGalleryReflection)}</span></div>` : ''}
+
+            <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button type="button" data-like-uid="${escapeHtml(s.uid)}"
+                class="px-2.5 py-1 rounded-lg font-bold border ${iLiked ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'} cursor-pointer transition">
+                👍 有啟發 ${likeCount > 0 ? likeCount : ''}
+              </button>
+              <div class="flex items-center gap-1.5">
+                ${isTeacherUnlocked ? `<button type="button" data-pin-uid="${escapeHtml(s.uid)}" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-amber-50 text-slate-600 font-bold cursor-pointer">${s.pinned ? '取消釘選' : '📌 釘選'}</button>` : ''}
+                <button type="button" data-spot-uid="${escapeHtml(s.uid)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">
+                  放大檢視
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    });
+  }
+
+  function renderLabDataWall(studentsArr, anonymous) {
+    const keys = [
+      { k: 'water',  name: 'A. 清水 (H₂O)',           color: 'bg-sky-500' },
+      { k: 'naoh',   name: 'B. 0.1 M 氫氧化鈉',       color: 'bg-blue-600' },
+      { k: 'caoh2',  name: 'C. 飽和澄清石灰水',       color: 'bg-slate-600' },
+      { k: 'na2co3', name: 'D. 0.1 M 碳酸鈉',         color: 'bg-teal-600' }
+    ];
+
+    $('labAvgCards').innerHTML = keys.map(({ k, name, color }) => {
+      const nums = studentsArr
+        .map(s => parseFloat(s.labTable && s.labTable[k] && s.labTable[k].absorbed))
+        .filter(v => Number.isFinite(v) && v >= 0 && v <= 25);
+      const avg = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length) : null;
+      const barW = avg !== null ? Math.min(100, Math.round((avg / 20) * 100)) : 0;
+
+      return `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+          <div class="text-xs font-bold text-slate-600">${name}</div>
+          <div class="text-xl font-mono font-extrabold text-slate-900">
+            ${avg !== null ? avg.toFixed(1) + ' mL' : '尚無數據'}
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div class="h-full ${color}" style="width:${barW}%"></div>
+          </div>
+          <div class="text-[11px] text-slate-500">共 ${nums.length} 筆有效紀錄</div>
+        </div>
+      `;
+    }).join('');
+
+    const tbody = $('wallDataTbody');
+    if (studentsArr.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">目前尚無學員連線資料</td></tr>`;
+      return;
+    }
+
+    const cellFmt = (row) => {
+      if (!row || (!row.absorbed && !row.obs)) return '<span class="text-slate-300">—</span>';
+      return `<div class="font-mono font-bold text-slate-900">${escapeHtml(row.absorbed || '?')} mL</div><div class="text-xs text-slate-500 truncate max-w-[170px]">${escapeHtml(row.obs || '')}</div>`;
+    };
+
+    tbody.innerHTML = studentsArr.map((s, idx) => `
+      <tr class="hover:bg-slate-50">
+        <td class="py-2.5 pr-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(displayNameOf(s, idx, anonymous))}</td>
+        <td class="py-2.5 px-2">${cellFmt(s.labTable && s.labTable.water)}</td>
+        <td class="py-2.5 px-2">${cellFmt(s.labTable && s.labTable.naoh)}</td>
+        <td class="py-2.5 px-2">${cellFmt(s.labTable && s.labTable.caoh2)}</td>
+        <td class="py-2.5 px-2">${cellFmt(s.labTable && s.labTable.na2co3)}</td>
+        <td class="py-2.5 pl-2 text-right">
+          <button type="button" data-spot-uid="${escapeHtml(s.uid)}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">完整學習單</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderStickyNotesWall(studentsArr, anonymous) {
+    const fieldPath = $('thinkPromptSelect').value;
+    const notes = [];
+    studentsArr.forEach((s, idx) => {
+      const val = String(getByPath(s, fieldPath) || '').trim();
+      if (val) {
+        let prefix = '';
+        if (fieldPath === 'labDiscuss.q3Reason' && s.labDiscuss) {
+          prefix = s.labDiscuss.q3Stance === 'found'
+            ? `【已找到：${s.labDiscuss.q3Choice || '未填'}】`
+            : s.labDiscuss.q3Stance === 'undecided'
+              ? '【尚無法決定】'
+              : '';
+        }
+        notes.push({ s, idx, text: prefix + val });
+      }
+    });
+
+    const grid = $('stickyNotesGrid');
+    if (notes.length === 0) {
+      grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-slate-400">目前這題還沒有學員輸入回答，學員打字後會即時浮現在這裡！</div>`;
+      return;
+    }
+
+    const palette = ['bg-yellow-50 border-yellow-300', 'bg-sky-50 border-sky-200', 'bg-emerald-50 border-emerald-200', 'bg-purple-50 border-purple-200'];
+    grid.innerHTML = notes.map(({ s, idx, text }, i) => `
+      <div class="padlet-card rounded-2xl border-2 ${palette[i % palette.length]} p-4 shadow-sm flex flex-col justify-between gap-3">
+        <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>
+        <div class="flex items-center justify-between pt-2 border-t border-black/5 text-xs">
+          <span class="font-extrabold text-slate-700">${escapeHtml(displayNameOf(s, idx, anonymous))}</span>
+          <button type="button" data-spot-uid="${escapeHtml(s.uid)}" class="font-bold text-blue-700 hover:underline cursor-pointer">查看整份學習單</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderTeacherMonitor(studentsArr) {
+    const tbody = $('teacherMonitorTbody');
+    if (studentsArr.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">尚無學員加入本場次。可點上方「🧪 載入 3 位模擬學員範例」預覽上課效果！</td></tr>`;
+      return;
+    }
+
+    const now = Date.now();
+    tbody.innerHTML = studentsArr.map((s) => {
+      const online = now - (s.lastSeen || 0) < 90000;
+      const p = evalProgress(s);
+      const ch = s.decision && s.decision.choice && CHOICE_META[s.decision.choice];
+
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 pr-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-slate-300'}" title="${online ? '在線' : '離線/閒置'}"></span>
+              <div>
+                <div class="font-extrabold text-slate-900">${escapeHtml(s.name)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(s.school || '')}</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-2 text-xs font-semibold text-slate-600">${escapeHtml(TAB_LABELS[s.currentTab] || '1. 海洋酸化')}</td>
+          <td class="py-3 px-2 text-center">${badgeHtml(p.demoCnt, 4)}</td>
+          <td class="py-3 px-2 text-center">${badgeHtml(p.thinkCnt, 3)}</td>
+          <td class="py-3 px-2 text-center">${badgeHtml(p.labCnt, 4)}</td>
+          <td class="py-3 px-2 text-center">${badgeHtml(p.decCnt, 4)}</td>
+          <td class="py-3 px-2">
+            ${ch ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold border ${ch.badge}">${ch.short}</span>` : '<span class="text-xs text-slate-400">未選擇</span>'}
+          </td>
+          <td class="py-3 pl-2 text-right whitespace-nowrap space-x-1">
+            <button type="button" data-spot-uid="${escapeHtml(s.uid)}"
+              class="px-3 py-1 rounded-lg text-xs font-extrabold bg-teal-700 hover:bg-teal-800 text-white cursor-pointer">
+              展示學習單
+            </button>
+            <button type="button" data-del-uid="${escapeHtml(s.uid)}"
+              class="px-2 py-1 rounded-lg text-xs font-bold text-red-600 hover:bg-red-50 cursor-pointer" title="移除此筆">
+              ✕
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // ===== 單一學員完整學習單放大投影檢視 =====
+  function openSpotlight(uid) {
+    const s = store.state.students[uid];
+    if (!s) return;
+    currentSpotlightUid = uid;
+    const anon = !!(store.state.meta && store.state.meta.anonymousWall);
+    renderSpotlightContent(s, anon);
+    $('spotlightModal').classList.remove('hidden');
+  }
+
+  function renderSpotlightContent(s, anonymous) {
+    const titleName = anonymous && !isTeacherUnlocked ? '工程師學習單觀摩' : `${s.name} ${s.school ? `（${s.school}）` : ''} 的完整學習單`;
+    $('spotlightTitle').textContent = titleName;
+    $('spotlightSubtitle').textContent = `最後更新：${new Date(s.updatedAt || Date.now()).toLocaleTimeString()}｜所有內容隨學員輸入即時更新`;
+
+    const d = s.demo || {};
+    const th = s.think || {};
+    const lt = s.labTable || {};
+    const ld = s.labDiscuss || {};
+    const dec = s.decision || {};
+    const chMeta = dec.choice && CHOICE_META[dec.choice];
+
+    const rowTr = (title, r) => `
+      <tr class="border-b border-slate-100">
+        <td class="py-1.5 pr-2 font-bold">${title}</td>
+        <td class="py-1.5 px-2 text-center font-mono">${escapeHtml((r && r.initGas) || '—')}</td>
+        <td class="py-1.5 px-2 text-center font-mono">${escapeHtml((r && r.remGas) || '—')}</td>
+        <td class="py-1.5 px-2 text-center font-mono font-bold text-blue-800">${escapeHtml((r && r.absorbed) || '—')}</td>
+        <td class="py-1.5 pl-2 text-slate-600">${escapeHtml((r && r.obs) || '—')}</td>
+      </tr>
+    `;
+
+    $('spotlightBody').innerHTML = `
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+        <div class="text-xs font-extrabold text-blue-800 uppercase">第一部分｜海水酸化示範與思考討論</div>
+        <div class="text-xs sm:text-sm text-slate-700">
+          <strong>示範紀錄：</strong>初始顏色「${escapeHtml(d.initColor || '—')}」→ 吸碳後「${escapeHtml(d.afterColor || '—')}」；
+          ${escapeHtml(d.summaryWater || '5')} mL 水吸收約 <strong>${escapeHtml(d.summaryAbsorbed || '—')} mL</strong> CO₂，變為 <strong>${escapeHtml(d.summaryAcidity || '—')}性</strong>。
+        </div>
+        <div class="space-y-1.5 pt-2 border-t border-slate-200 text-xs sm:text-sm">
+          <div><strong>思考 1（自然碳匯瓶頸）：</strong>${escapeHtml(th.q1 || '尚未填寫')}</div>
+          <div><strong>思考 2（CO₂ 反應經驗）：</strong>${escapeHtml(th.q2 || '尚未填寫')}</div>
+          <div><strong>思考 3（藥劑性質推論）：</strong>${escapeHtml(th.q3 || '尚未填寫')}</div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+        <div class="text-xs font-extrabold text-teal-800 uppercase">第二部分｜四種藥劑碳捕捉檢測紀錄</div>
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 text-slate-500 text-left">
+              <th class="py-1">藥劑</th><th class="py-1 text-center">初始(mL)</th><th class="py-1 text-center">剩餘(mL)</th><th class="py-1 text-center">吸收量(mL)</th><th class="py-1 pl-2">現象觀察</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowTr('A. 清水', lt.water)}
+            ${rowTr('B. 0.1M 氫氧化鈉', lt.naoh)}
+            ${rowTr('C. 飽和澄清石灰水', lt.caoh2)}
+            ${rowTr('D. 0.1M 碳酸鈉', lt.na2co3)}
+          </tbody>
+        </table>
+        <div class="space-y-1 text-xs sm:text-sm pt-1">
+          <div><strong>結果討論 1：</strong>${escapeHtml(ld.q1 || '尚未填寫')}</div>
+          <div><strong>結果討論 2：</strong>${escapeHtml(ld.q2 || '尚未填寫')}</div>
+          <div><strong>結果討論 3：</strong>${escapeHtml(ld.q3Reason || '尚未填寫')}</div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-blue-50/50 border-2 border-blue-200 p-4 space-y-2 text-xs sm:text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-blue-900 uppercase">第三部分｜最終決策方案書</span>
+          ${chMeta ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${chMeta.badge}">${chMeta.label}</span>` : '<span class="text-xs text-slate-400">尚未選擇主張</span>'}
+        </div>
+        <div><strong>效能評估：</strong>吸收速度「${escapeHtml(dec.speedDesc || '—')}」，吸收量約 <strong>${escapeHtml(dec.movedVol || '—')} mL</strong>，捕捉能力「${escapeHtml(dec.abilityDesc || '—')}」。</div>
+        <div><strong>成本與環境評估：</strong>${escapeHtml(dec.costEnvEval || '尚未填寫')}</div>
+        <div><strong>捨棄其他方案理由：</strong>不選 ${escapeHtml(dec.rejectOther || '—')}（優點：${escapeHtml(dec.rejectPro || '—')}；缺點：${escapeHtml(dec.rejectCon || '—')}）</div>
+        <div><strong>所選方案主要缺點：</strong>${escapeHtml(dec.mainFlaw || '尚未填寫')}</div>
+        <div><strong>工程改善對策：</strong>${escapeHtml(dec.improvement || '尚未填寫')}</div>
+        ${dec.afterGalleryReflection ? `<div class="pt-2 border-t border-blue-200"><strong>觀摩後反思（${dec.afterGallerySame === 'changed' ? '有調整想法' : '維持原主張'}）：</strong>${escapeHtml(dec.afterGalleryReflection)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  // ===== CSV 匯出全班紀錄 =====
+  function exportAllToCsv() {
+    const students = Object.values(store.state.students || {});
+    if (!students.length) {
+      alert('目前沒有任何學員資料可匯出！');
+      return;
+    }
+    const headers = [
+      '姓名', '學校/組別',
+      '示範_初始顏色', '示範_吸碳後顏色', '示範_水吸收量(mL)', '示範_酸鹼性',
+      '思考1_自然碳匯限制', '思考2_CO2反應經驗', '思考3_藥劑性質推論',
+      '清水_吸收量(mL)', '清水_觀察',
+      '0.1M氫氧化鈉_吸收量(mL)', '0.1M氫氧化鈉_觀察',
+      '飽和石灰水_吸收量(mL)', '飽和石灰水_觀察',
+      '0.1M碳酸鈉_吸收量(mL)', '0.1M碳酸鈉_觀察',
+      '討論1_效能比較', '討論2_白色沉澱型態', '討論3_初步判斷與考量',
+      '決策主張', '決策_吸收速度', '決策_吸收量(mL)', '決策_成本與環境評估',
+      '決策_捨棄藥劑', '決策_捨棄理由', '決策_主要缺點', '決策_改善對策', '觀摩後反思'
+    ];
+
+    const csvCell = (v) => `"${String(v || '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
+    const rows = [headers.map(csvCell).join(',')];
+
+    students.forEach((s) => {
+      const d = s.demo || {}, th = s.think || {}, lt = s.labTable || {}, ld = s.labDiscuss || {}, dec = s.decision || {};
+      const chName = (dec.choice && CHOICE_META[dec.choice] && CHOICE_META[dec.choice].short) || '';
+      rows.push([
+        s.name, s.school,
+        d.initColor, d.afterColor, d.summaryAbsorbed, d.summaryAcidity,
+        th.q1, th.q2, th.q3,
+        lt.water && lt.water.absorbed, lt.water && lt.water.obs,
+        lt.naoh && lt.naoh.absorbed, lt.naoh && lt.naoh.obs,
+        lt.caoh2 && lt.caoh2.absorbed, lt.caoh2 && lt.caoh2.obs,
+        lt.na2co3 && lt.na2co3.absorbed, lt.na2co3 && lt.na2co3.obs,
+        ld.q1, ld.q2, ld.q3Reason,
+        chName, dec.speedDesc, dec.movedVol, dec.costEnvEval,
+        dec.rejectOther, dec.rejectCon, dec.mainFlaw, dec.improvement, dec.afterGalleryReflection
+      ].map(csvCell).join(','));
+    });
+
+    const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `CCUS_${store.roomCode}_全班學習單紀錄.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ===== 登入與身分管理 =====
+  function hideModalEl(el) {
+    if (!el) return;
+    el.classList.add('hidden');
+    el.style.display = 'none';
+  }
+  function showModalEl(el) {
+    if (!el) return;
+    el.classList.remove('hidden');
+    el.style.display = '';
+  }
+
+  function enterClassroom(profile) {
+    currentUser = profile;
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(LS_PROFILE_KEY, JSON.stringify(profile));
+      }
+    } catch (_) {}
+    hideModalEl($('loginModal'));
+
+    store.connect(profile.roomCode);
+
+    if (profile.role === 'teacher') {
+      isTeacherUnlocked = true;
+      myWorksheet = null;
+      $('userIdentityText').textContent = `👨‍🏫 授課教師模式（${profile.name}）`;
+      $('navTeacherTab').classList.remove('hidden');
+      $('btnTeacherAuth').textContent = '教師已解鎖 ✓';
+      switchTab('tab-teacher');
+    } else {
+      $('userIdentityText').textContent = `👤 學員：${profile.name}${profile.school ? `（${profile.school}）` : ''}`;
+      $('navTeacherTab').classList.toggle('hidden', !isTeacherUnlocked);
+      // 稍待 Firebase 首次快照後或立即合併本機學習單
+      setTimeout(() => {
+        myWorksheet = store.ensureStudent(profile);
+        populateFormFromWorksheet(myWorksheet);
+      }, 280);
+      switchTab('tab-intro');
+    }
+  }
+
+  function bindGlobalEvents() {
+    // 導覽頁籤點擊
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-goto]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+    });
+    document.querySelectorAll('[data-goto-wall]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchTab('tab-wall');
+        switchWallSub(btn.dataset.gotoWall);
+      });
+    });
+    document.querySelectorAll('.wall-subtab').forEach((btn) => {
+      btn.addEventListener('click', () => switchWallSub(btn.dataset.wall));
+    });
+
+    $('thinkPromptSelect').addEventListener('change', () => {
+      renderRealtimeViews(store.state, store.mode, store.roomCode);
+    });
+
+    // 展示牆與監控台事件委派（按讚、釘選、放大檢視、刪除）
+    document.body.addEventListener('click', (e) => {
+      const likeBtn = e.target.closest('[data-like-uid]');
+      if (likeBtn) {
+        const voter = (currentUser && currentUser.uid) || 'teacher';
+        store.toggleLike(likeBtn.dataset.likeUid, voter);
+        return;
+      }
+      const pinBtn = e.target.closest('[data-pin-uid]');
+      if (pinBtn && isTeacherUnlocked) {
+        store.togglePin(pinBtn.dataset.pinUid);
+        return;
+      }
+      const spotBtn = e.target.closest('[data-spot-uid]');
+      if (spotBtn) {
+        openSpotlight(spotBtn.dataset.spotUid);
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-uid]');
+      if (delBtn && isTeacherUnlocked) {
+        if (confirm('確定要從本場次移除這位學員的資料嗎？')) {
+          store.removeStudent(delBtn.dataset.delUid);
+        }
+      }
+    });
+
+    $('btnCloseSpotlight').addEventListener('click', () => {
+      currentSpotlightUid = null;
+      $('spotlightModal').classList.add('hidden');
+    });
+    $('spotlightModal').addEventListener('click', (e) => {
+      if (e.target === $('spotlightModal')) {
+        currentSpotlightUid = null;
+        $('spotlightModal').classList.add('hidden');
+      }
+    });
+
+    // 登入視窗互動
+    $('btnShowTeacherLogin').addEventListener('click', () => {
+      $('teacherLoginBox').classList.toggle('hidden');
+    });
+
+    ['loginNameInput', 'loginSchoolInput', 'loginRoomInput'].forEach((id) => {
+      $(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          $('btnJoinStudent').click();
+        }
+      });
+    });
+    $('loginTeacherPin').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('btnJoinTeacher').click();
+      }
+    });
+
+    $('btnJoinStudent').addEventListener('click', () => {
+      const name = $('loginNameInput').value.trim();
+      const roomCode = $('loginRoomInput').value.trim().toUpperCase() || 'CCUS-101';
+      const school = $('loginSchoolInput').value.trim();
+      if (!name) {
+        $('loginError').textContent = '請輸入你的姓名或稱呼！';
+        $('loginError').classList.remove('hidden');
+        return;
+      }
+      $('loginError').classList.add('hidden');
+
+      // 相同姓名＋相同場次沿用同一個固定 uid，重整或重登可無縫接續原本學習單
+      const safeHash = btoa(unescape(encodeURIComponent(roomCode + ':' + name))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 18);
+      const uid = 'stu_' + safeHash;
+      isTeacherUnlocked = false;
+      enterClassroom({ uid, name, school, roomCode, role: 'student' });
+    });
+
+    $('btnJoinTeacher').addEventListener('click', () => {
+      const pin = $('loginTeacherPin').value.trim();
+      const expected = window.CCUS_TEACHER_PIN || 'ccus2026';
+      if (pin !== expected) {
+        $('loginError').textContent = '教師通行碼不正確！';
+        $('loginError').classList.remove('hidden');
+        return;
+      }
+      $('loginError').classList.add('hidden');
+      const roomCode = $('loginRoomInput').value.trim().toUpperCase() || 'CCUS-101';
+      const name = $('loginNameInput').value.trim() || '授課教師';
+      enterClassroom({ uid: 'teacher_host', name, school: '講師', roomCode, role: 'teacher' });
+    });
+
+    $('btnSwitchUser').addEventListener('click', () => {
+      showModalEl($('loginModal'));
+    });
+
+    $('btnTeacherAuth').addEventListener('click', () => {
+      if (isTeacherUnlocked) {
+        switchTab('tab-teacher');
+        return;
+      }
+      const pin = prompt('請輸入授課教師通行碼（預設 ccus2026）：');
+      if (pin === null) return;
+      if (pin.trim() === (window.CCUS_TEACHER_PIN || 'ccus2026')) {
+        isTeacherUnlocked = true;
+        $('navTeacherTab').classList.remove('hidden');
+        $('btnTeacherAuth').textContent = '教師已解鎖 ✓';
+        switchTab('tab-teacher');
+        renderRealtimeViews(store.state, store.mode, store.roomCode);
+      } else {
+        alert('通行碼錯誤！');
+      }
+    });
+
+    // 教師工具列按鈕
+    $('btnToggleAnon').addEventListener('click', () => {
+      const cur = !!(store.state.meta && store.state.meta.anonymousWall);
+      store.updateMeta({ anonymousWall: !cur });
+    });
+
+    $('btnExportCsv').addEventListener('click', exportAllToCsv);
+
+    $('btnSendAnnounce').addEventListener('click', () => {
+      store.updateMeta({ announcement: $('teacherAnnounceInput').value.trim() });
+    });
+    $('btnClearAnnounce').addEventListener('click', () => {
+      $('teacherAnnounceInput').value = '';
+      store.updateMeta({ announcement: '' });
+    });
+
+    $('btnSeedDemo').addEventListener('click', () => {
+      store.seedDemoStudents();
+    });
+
+    $('btnClearRoom').addEventListener('click', () => {
+      if (confirm(`確定要清空場次「${store.roomCode}」的所有學員紀錄嗎？此動作無法復原。`)) {
+        store.clearRoom();
+      }
+    });
+
+    $('btnCopyInvite').addEventListener('click', () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', store.roomCode);
+      const cfg = store.getActiveFirebaseConfig();
+      // 若尚未寫入 firebase-config.js 而是貼在瀏覽器，自動附帶加密連線參數方便一鍵分享
+      if (cfg && !window.CCUS_FIREBASE_CONFIG) {
+        url.searchParams.set('cfg', btoa(JSON.stringify(cfg)));
+      }
+      navigator.clipboard.writeText(url.toString()).then(() => {
+        alert(`已複製本場次（${store.roomCode}）學員邀請連結！直接貼到會議聊天室即可讓老師們點開加入。`);
+      }).catch(() => {
+        prompt('請複製以下連結分享給學員：', url.toString());
+      });
+    });
+
+    // Firebase 設定視窗
+    $('btnOpenFbModal').addEventListener('click', () => {
+      const cfg = store.getActiveFirebaseConfig();
+      $('fbConfigTextarea').value = cfg ? JSON.stringify(cfg, null, 2) : '';
+      $('fbConfigMsg').classList.add('hidden');
+      $('fbConfigModal').classList.remove('hidden');
+    });
+    $('btnCloseFbModal').addEventListener('click', () => {
+      $('fbConfigModal').classList.add('hidden');
+    });
+    $('btnSaveFbConfig').addEventListener('click', () => {
+      const res = store.saveCustomFirebaseConfig($('fbConfigTextarea').value);
+      const msgEl = $('fbConfigMsg');
+      msgEl.classList.remove('hidden');
+      if (!res.ok) {
+        msgEl.textContent = res.error;
+        msgEl.className = 'text-xs font-bold px-3 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200';
+        return;
+      }
+      msgEl.textContent = '設定已儲存！正在重新載入頁面以啟用 Firebase 雲端同步...';
+      msgEl.className = 'text-xs font-bold px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200';
+      setTimeout(() => window.location.reload(), 700);
+    });
+    $('btnClearFbConfig').addEventListener('click', () => {
+      store.saveCustomFirebaseConfig('');
+      window.location.reload();
+    });
+
+    // 每 25 秒更新在線心跳
+    setInterval(() => {
+      if (currentUser && currentUser.role === 'student') {
+        store.heartbeat(currentUser.uid, activeTab);
+      }
+    }, 25000);
+  }
+
+  // ===== 啟動流程 =====
+  function bootstrap() {
+    bindWorksheetInputs();
+    bindGlobalEvents();
+    switchWallSub('decision');
+
+    // 檢查網址列是否帶有 ?room=XXXX
+    const params = new URLSearchParams(window.location.search);
+    const urlRoom = params.get('room');
+    if (urlRoom) {
+      $('loginRoomInput').value = urlRoom.trim().toUpperCase();
+    }
+
+    store.subscribe((roomState, mode, roomCode) => {
+      // 若學員初次登入且本地尚未載入遠端舊資料，自動回填一次
+      if (currentUser && currentUser.role === 'student' && roomState.students[currentUser.uid] && !myWorksheet) {
+        myWorksheet = JSON.parse(JSON.stringify(roomState.students[currentUser.uid]));
+        populateFormFromWorksheet(myWorksheet);
+      }
+      renderRealtimeViews(roomState, mode, roomCode);
+    });
+
+    // 若瀏覽器已有上次登入紀錄且場次相同，自動預填方便快速重入
+    try {
+      const savedRaw = window.localStorage ? window.localStorage.getItem(LS_PROFILE_KEY) : null;
+      const saved = JSON.parse(savedRaw || 'null');
+      if (saved) {
+        if (!urlRoom && saved.roomCode) $('loginRoomInput').value = saved.roomCode;
+        if (saved.name && saved.role !== 'teacher') $('loginNameInput').value = saved.name;
+        if (saved.school && saved.role !== 'teacher') $('loginSchoolInput').value = saved.school;
+      }
+    } catch (_) {}
+
+    store.connect($('loginRoomInput').value);
+  }
+
+  bootstrap();
+})();
+
+  </script>
+</body>
+</html>
