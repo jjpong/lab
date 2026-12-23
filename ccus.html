@@ -317,13 +317,13 @@ body {
               <div class="font-extrabold text-slate-900">工廠廢氣</div>
               <div class="text-xs sm:text-sm text-slate-600">含高濃度 CO₂</div>
             </div>
-            <div class="self-center text-2xl font-black text-teal-600" aria-hidden="true"><span class="hidden md:inline">➜</span><span class="md:hidden">⬇</span></div>
+            <div class="self-center text-2xl font-black text-teal-600 flow-arrow" aria-hidden="true"></div>
             <div class="flex-1 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-center">
               <div class="text-3xl" aria-hidden="true">🧽</div>
               <div class="font-extrabold text-slate-900">化學海綿</div>
               <div class="text-xs sm:text-sm text-slate-600">藥劑吸住 CO₂</div>
             </div>
-            <div class="self-center text-2xl font-black text-teal-600" aria-hidden="true"><span class="hidden md:inline">➜</span><span class="md:hidden">⬇</span></div>
+            <div class="self-center text-2xl font-black text-teal-600 flow-arrow" aria-hidden="true"></div>
             <div class="flex-[1.4] flex flex-col gap-2">
             <div class="flex-1 rounded-xl border-2 border-teal-300 bg-teal-50 p-3 text-center">
               <div class="text-3xl" aria-hidden="true">♻️</div>
@@ -3600,6 +3600,8 @@ body {
     .lab-record td:nth-child(1) { white-space: normal; }
     .lab-record td:nth-child(5) { grid-column: 1 / -1; padding-top: 0; }
     .lab-record input { min-width: 0; }
+    .flow-arrow::before { content: '➜'; }
+    @media (max-width: 767px) { .flow-arrow::before { content: '⬇'; } }
   </style>
   <div id="fontSizeTool" role="group" aria-label="字體大小">
     <button type="button" id="fontBigger" aria-label="放大字體" title="放大字體">A＋</button>
