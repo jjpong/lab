@@ -285,28 +285,56 @@ body {
           <img src="img/ccus/natural-sinks.webp" width="1280" height="720" loading="lazy" alt="由左到右：森林（綠碳）、紅樹林與海草（藍碳）、土壤剖面（黃碳）"
             class="w-full h-auto rounded-2xl border border-slate-200" />
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
-            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5">
-              <div class="font-extrabold text-emerald-900">🌳 綠碳（Green Carbon）</div>
-              <p class="text-xs sm:text-sm text-emerald-950/80 leading-relaxed">
+            <button type="button" class="flip-card text-left" aria-pressed="false" onclick="this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') !== 'true')">
+              <span class="flip-inner">
+                <span class="flip-face flip-front rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+                  <span class="text-4xl">🌳</span>
+                  <span class="font-extrabold text-emerald-900">綠碳（Green Carbon）</span>
+                  <span class="text-xs text-slate-500">👆 點一下翻開</span>
+                </span>
+                <span class="flip-face flip-back rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5">
+                  <span class="block font-extrabold text-emerald-900">🌳 綠碳（Green Carbon）</span>
+                  <span class="block text-xs sm:text-sm text-emerald-950/80 leading-relaxed">
                 最常見的方法是種樹。森林能透過光合作用將 CO₂ 封存在木材中，一棵樹一生平均可吸收約 <strong>900 公斤</strong>的 CO₂。
-              </p>
-            </div>
-            <div class="rounded-xl bg-sky-50 border border-sky-200 p-4 space-y-1.5">
-              <div class="font-extrabold text-sky-900">🌊 藍碳（Blue Carbon）</div>
-              <p class="text-xs sm:text-sm text-sky-950/80 leading-relaxed">
+              </span>
+                </span>
+              </span>
+            </button>
+            <button type="button" class="flip-card text-left" aria-pressed="false" onclick="this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') !== 'true')">
+              <span class="flip-inner">
+                <span class="flip-face flip-front rounded-xl bg-sky-50 border border-sky-200 p-4">
+                  <span class="text-4xl">🌊</span>
+                  <span class="font-extrabold text-sky-900">藍碳（Blue Carbon）</span>
+                  <span class="text-xs text-slate-500">👆 點一下翻開</span>
+                </span>
+                <span class="flip-face flip-back rounded-xl bg-sky-50 border border-sky-200 p-4 space-y-1.5">
+                  <span class="block font-extrabold text-sky-900">🌊 藍碳（Blue Carbon）</span>
+                  <span class="block text-xs sm:text-sm text-sky-950/80 leading-relaxed">
                 指沿海生態系（紅樹林、海草、海藻）。固碳能力是陸地森林的 <strong>10 倍以上</strong>，某些微藻（如雨生紅球藻）效率甚至是普通植物的 21 倍。
-              </p>
-            </div>
-            <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-1.5">
-              <div class="font-extrabold text-amber-900">🟫 黃碳（Yellow Carbon）</div>
-              <p class="text-xs sm:text-sm text-amber-950/80 leading-relaxed">
+              </span>
+                </span>
+              </span>
+            </button>
+            <button type="button" class="flip-card text-left" aria-pressed="false" onclick="this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') !== 'true')">
+              <span class="flip-inner">
+                <span class="flip-face flip-front rounded-xl bg-amber-50 border border-amber-200 p-4">
+                  <span class="text-4xl">🟫</span>
+                  <span class="font-extrabold text-amber-900">黃碳（Yellow Carbon）</span>
+                  <span class="text-xs text-slate-500">👆 點一下翻開</span>
+                </span>
+                <span class="flip-face flip-back rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-1.5">
+                  <span class="block font-extrabold text-amber-900">🟫 黃碳（Yellow Carbon）</span>
+                  <span class="block text-xs sm:text-sm text-amber-950/80 leading-relaxed">
                 指的是土壤，透過封存落葉與生物遺骸，土壤其實是地球<strong>第三大</strong>的自然碳庫。
-              </p>
-            </div>
+              </span>
+                </span>
+              </span>
+            </button>
           </div>
-          <div class="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs sm:text-sm text-rose-950 leading-relaxed">
-            <strong>⚠️ 自然碳匯的瓶頸：</strong>自然界儲量雖大，但吸收速度較慢。<strong>十台小客車燒完一次油箱所排出的二氧化碳，就足以抵銷一棵樹成長數十年所累積的吸碳量！</strong>大海雖是龐大碳庫，但大量 CO₂ 溶於水產生的<strong>海水酸化效應</strong>威脅許多海洋生物，也讓海洋吸碳能力逐漸趨於飽和。
-          </div>
+          <details class="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs sm:text-sm text-rose-950 leading-relaxed">
+            <summary class="font-extrabold cursor-pointer select-none">⚠️ 自然碳匯的瓶頸</summary>
+            <p class="mt-2">自然界儲量雖大，但吸收速度較慢。<strong>十台小客車燒完一次油箱所排出的二氧化碳，就足以抵銷一棵樹成長數十年所累積的吸碳量！</strong>大海雖是龐大碳庫，但大量 CO₂ 溶於水產生的<strong>海水酸化效應</strong>威脅許多海洋生物，也讓海洋吸碳能力逐漸趨於飽和。</p>
+          </details>
         </div>
 
         <div class="space-y-2.5 text-sm leading-relaxed text-slate-700">
@@ -3602,6 +3630,12 @@ body {
     .lab-record input { min-width: 0; }
     .flow-arrow::before { content: '➜'; }
     @media (max-width: 767px) { .flow-arrow::before { content: '⬇'; } }
+    .flip-card { perspective: 1000px; display: grid; }
+    .flip-inner { display: grid; transform-style: preserve-3d; transition: transform .5s; }
+    .flip-face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; text-align: center; }
+    .flip-back { display: block; transform: rotateY(180deg); }
+    .flip-card[aria-pressed="true"] .flip-inner { transform: rotateY(180deg); }
   </style>
   <div id="fontSizeTool" role="group" aria-label="字體大小">
     <button type="button" id="fontBigger" aria-label="放大字體" title="放大字體">A＋</button>
