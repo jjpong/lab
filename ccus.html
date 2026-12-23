@@ -412,7 +412,7 @@ body {
             </div>
 
             <div class="overflow-x-auto">
-              <table class="w-full text-xs sm:text-sm border-collapse">
+              <table class="lab-record w-full text-xs sm:text-sm border-collapse">
                 <thead>
                   <tr class="bg-slate-100 text-slate-700 border-y border-slate-200 text-left">
                     <th class="py-2.5 px-2 font-bold">測試藥劑（5 mL）</th>
@@ -3563,6 +3563,13 @@ body {
     #fontSizeTool button { width: 44px; height: 38px; border-radius: 9px; background: #f1f5f9; color: #0f172a; font-size: 16px; font-weight: 800; cursor: pointer; }
     #fontSizeTool button:hover { background: #e2e8f0; }
     #fontSizeTool button:disabled { opacity: .35; cursor: default; }
+    /* 實驗紀錄表：觀察欄改為每種藥劑下方的整列 */
+    .lab-record, .lab-record thead, .lab-record tbody { display: block; width: 100%; }
+    .lab-record tr { display: grid; grid-template-columns: minmax(0,1.5fr) repeat(3, minmax(0,1fr)); align-items: center; }
+    .lab-record th:nth-child(5) { display: none; }
+    .lab-record td:nth-child(1) { white-space: normal; }
+    .lab-record td:nth-child(5) { grid-column: 1 / -1; padding-top: 0; }
+    .lab-record input { min-width: 0; }
   </style>
   <div id="fontSizeTool" role="group" aria-label="字體大小">
     <button type="button" id="fontBigger" aria-label="放大字體" title="放大字體">A＋</button>
