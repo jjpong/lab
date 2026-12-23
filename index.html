@@ -174,6 +174,7 @@ const PROGRAMS = [
   { cat: "壓力與浮力", title: "浮力與壓力互動實驗室", desc: "觀察物體在液體中所受的浮力與壓力。", files: ["buoyancy.html"] },
 
   // ── 物質與原子 ──
+  { cat: "物質與原子", title: "地球修復工程 CCUS：碳捕捉探究實驗室", desc: "25 mL 針筒二氧化碳吸收虛擬實驗、線上互動學習單、工程決策方案書與全班即時共編展示牆。", files: ["ccus.html"] },
   { cat: "物質與原子", title: "溶解與飽和模擬", desc: "觀察溶解、飽和，以及溫度與溶解度的關係。", files: ["dissolution2.html"] },
   { cat: "物質與原子", title: "Alpha 粒子散射實驗模擬", desc: "單原子模式的 α 粒子散射實驗。", files: ["alpha_scatter.html"] },
 
@@ -326,7 +327,8 @@ function cacheSet(key, val) {
 // 取得 repo 根目錄所有 .html 檔名：先問 GitHub API（最即時），失敗再問 jsDelivr（不限次數）
 async function listRepoHtml() {
   const c = cacheGet(LIST_CACHE_KEY);
-  if (c && Date.now() - c.t < LIST_CACHE_MS && Array.isArray(c.files)) return c.files;
+  const expected = PROGRAMS.flatMap(p => p.files);
+  if (c && Date.now() - c.t < LIST_CACHE_MS && Array.isArray(c.files) && expected.every(f => c.files.includes(f))) return c.files;
 
   let files = null;
   try {
