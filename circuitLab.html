@@ -233,9 +233,9 @@ dialog .go{background:var(--sun);color:#2b2200;font-weight:800}.tb{border-collap
   <div class="seg2"><button id="tbA" aria-pressed="true"><b>看全班歷程</b><small>讀學生的 PDF 或試算表匯出檔</small></button><button id="tbB" aria-pressed="false"><b>自動收件（選用）</b><small>用自己的 Google 試算表</small></button></div>
   <div id="tcA"><p>學生從右上角的「設定」下載學習歷程 PDF，交給您。把全班的 PDF 一次選起來，就能看到全班分析。資料只在您的瀏覽器裡計算，不會上傳。</p><div class="row2" style="flex-wrap:wrap;align-items:center"><label class="fileb">選擇歷程檔案（可多選）<input type="file" id="tcFile" multiple accept=".pdf,.json,application/pdf,application/json"></label><button id="tcClr" style="flex:none">清除</button></div>
     <details hidden><summary>學生交的是代碼？貼在這裡</summary><textarea id="tcTxt" rows="3" placeholder="可以一次貼上很多段"></textarea><button id="tcPaste" style="margin-top:6px">讀入代碼</button></details><p id="tcIn" role="status" style="font-weight:600"></p><div id="tcOut"></div></div>
-  <div id="tcB" hidden><p><b>大家用同一個網頁，資料各自分開。</b>每位老師用自己的試算表收件，設定好會得到一條專屬連結。學生從哪一位老師的連結進來，歷程就只送進那位老師的試算表。</p><ol class="setup"><li>建立一份新的 Google 試算表，從「擴充功能」打開「Apps Script」。</li><li>刪掉原本的內容，貼上這段程式碼，然後存檔。<br><button id="gsCopy" class="go">複製程式碼</button></li><li>上方的函式選「setup」，按「執行」，依畫面同意授權。試算表會自動產生「開始使用」「名單」「進度」「事件」四個工作表。</li><li>回到試算表，照「開始使用」的步驟部署、建立學生名單（可以直接貼上自己的名單和通行碼）。<b>要給學生的網址也會出現在那裡。</b><br><span class="fine">不建名單也能用，但學生可能填錯別人的座號。</span></li><li>想測試連線或產生 QR Code，把網頁應用程式的網址貼在這裡：<input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></li><li>學生看到的老師名稱：<input type="text" id="gsWho" maxlength="16" placeholder="例如 龍山國中 王老師" autocomplete="off"></li><li>要收哪些班？有建名單就不用填。<input type="text" id="gsCls" placeholder="例如 901, 902, 903" autocomplete="off"></li></ol>
+  <div id="tcB" hidden><p><b>大家用同一個網頁，資料各自分開。</b>每位老師用自己的試算表收件，設定好會得到一條專屬連結。學生從哪一位老師的連結進來，歷程就只送進那位老師的試算表。</p><ol class="setup"><li>建立一份新的 Google 試算表，從「擴充功能」打開「Apps Script」。</li><li>刪掉原本的內容，貼上這段程式碼，然後存檔。<br><button id="gsCopy" class="go">複製程式碼</button></li><li>上方的函式選「setup」，按「執行」，依畫面同意授權。試算表會自動產生「開始使用」「名單」「進度」「歷程」四個工作表。</li><li>回到試算表，照「開始使用」的步驟部署、建立學生名單（可以直接貼上自己的名單和通行碼）。<b>要給學生的網址也會出現在那裡。</b><br><span class="fine">不建名單也能用，但學生可能填錯別人的座號。</span></li><li>想測試連線或產生 QR Code，把網頁應用程式的網址貼在這裡：<input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></li><li>學生看到的老師名稱：<input type="text" id="gsWho" maxlength="16" placeholder="例如 龍山國中 王老師" autocomplete="off"></li><li>要收哪些班？有建名單就不用填。<input type="text" id="gsCls" placeholder="例如 901, 902, 903" autocomplete="off"></li></ol>
     <button id="gsTest" class="go">測試連線，產生學生連結</button><p id="gsMsg" role="status" style="font-weight:600"></p><div id="gsOut" hidden><input type="text" id="gsLink" readonly aria-label="學生連結"><button id="gsCp" style="margin-top:8px">複製學生連結</button><p style="margin:14px 0 6px"><b>投影給學生掃描</b></p><canvas id="gsQR" role="img" aria-label="學生連結的 QR Code"></canvas></div>
-    <p class="fine">試算表裡的「進度」會列出每位學生的闖關情形，「事件」是詳細歷程。要做全班分析時，從試算表選單匯出檔案，再回到「看全班歷程」讀進來。別人無法透過這個網址看到學生的紀錄。學生忘記通行碼，看「名單」就知道；要換掉，直接改那一格。學期結束後，請到「管理部署作業」封存。</p></div>
+    <p class="fine">試算表裡的「進度」會列出每位學生的闖關情形，「歷程」是流水帳，每次登入一列，寫著幾點幾分做了什麼。從試算表選單「匯出學習歷程」，可以下載看得懂的文字檔、去掉座號給 AI 整理的版本，以及全班分析用的檔案。別人無法透過這個網址看到學生的紀錄。學生忘記通行碼，看「名單」就知道；要換掉，直接改那一格。學期結束後，請到「管理部署作業」封存。</p></div>
 </div></dialog>
 <dialog id="dPick"><div class="hd"><h2 id="pkT"></h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd" id="pkL"></div></dialog>
 <dialog id="dCol" style="width:min(520px,calc(100vw - 24px))"><div class="hd"><h2>欄位設定</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
@@ -333,6 +333,7 @@ const LEVELS = __LEVELS__;
 const PAGE = __PAGE__;
 const EV = '事件', PG = '進度', RO = '名單', HOW = '開始使用';
 const EV_HEAD = ['收件時間', '批號', '班級', '座號', '發生時間', '關卡', '事件', '內容'];
+const LG = '歷程', LG_HEAD = ['日期', '班級', '座號', '開始', '結束', '操作分鐘', '完成的關卡', '系統用', '操作內容'];
 const RO_HEAD = ['班級', '座號', '通行碼', '備註（不會傳到網頁）'];
 
 function onOpen() {
@@ -340,12 +341,13 @@ function onOpen() {
     .addItem('第一次使用：建立工作表', 'setup')
     .addItem('自動產生學生名單和通行碼', 'makeRoster')
     .addItem('補上空白的通行碼', 'fillPins')
-    .addItem('匯出一個班的學習歷程', 'exportClass')
+    .addItem('匯出學習歷程', 'exportClass')
+    .addItem('重新整理「歷程」', 'rebuildLog')
     .addToUi();
 }
 
 function setup() {
-  howTo_(); sheet_(RO); sheet_(PG); sheet_(EV);
+  howTo_(); sheet_(RO); sheet_(PG); sheet_(EV); logSheet_();
   try { onOpen(); } catch (e) {}
   SpreadsheetApp.getActive().toast('工作表都建好了。請看「開始使用」，照著步驟完成設定。');
 }
@@ -365,8 +367,9 @@ function howTo_() {
     ['', ''],
     ['工作表「名單」', '一列一位學生，可以手動貼上、修改或刪除。通行碼可以用數字或英文，最多 20 個字。備註欄不會傳到網頁。'],
     ['工作表「進度」', '每位學生一列、每一關一欄，自動更新。'],
-    ['工作表「事件」', '詳細的操作歷程，自動新增，請不要修改。'],
-    ['全班分析', '從選單「匯出一個班的學習歷程」下載檔案，再到電路實驗台的「設定 → 老師專區 → 看全班歷程」讀進來。']
+    ['工作表「歷程」', '流水帳：學生每登入一次就有一列，寫著幾點幾分做了什麼。'],
+    ['工作表「事件」', '已經隱藏。這是給程式用的原始紀錄，請不要刪除。'],
+    ['匯出', '從選單「匯出學習歷程」，可以下載看得懂的文字檔、給 AI 整理的版本，以及電路實驗台「老師專區」全班分析用的檔案。']
   ];
   s.getRange(1, 1, rows.length, 2).setValues(rows).setWrap(true).setVerticalAlignment('middle').setFontSize(12);
   s.getRange(1, 1, rows.length, 1).setFontWeight('bold');
@@ -388,12 +391,14 @@ function sheet_(name) {
   let s = ss.getSheetByName(name);
   if (s) return s;
   s = ss.insertSheet(name);
-  const head = name === EV ? EV_HEAD : name === RO ? RO_HEAD : ['班級', '座號', '最後收件'].concat(LEVELS.map(function (l) { return l[1]; }));
+  const head = name === EV ? EV_HEAD : name === RO ? RO_HEAD : name === LG ? LG_HEAD : ['班級', '座號', '最後收件'].concat(LEVELS.map(function (l) { return l[1]; }));
   room_(s, 1, head.length);
   s.getRange(1, 1, s.getMaxRows(), head.length).setNumberFormat('@');
   s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
   s.setFrozenRows(1);
   if (name === PG) s.setFrozenColumns(2);
+  if (name === EV) s.hideSheet(); // 給程式用的原始紀錄，人看「歷程」就好
+  if (name === LG) { s.setColumnWidth(7, 220); s.setColumnWidth(9, 620); s.hideColumns(8); }
   return s;
 }
 
@@ -534,6 +539,8 @@ function doPost(e) {
         });
         room_(s, last + rows.length, EV_HEAD.length);
         s.getRange(last + 1, 1, rows.length, EV_HEAD.length).setNumberFormat('@').setValues(rows);
+        // 流水帳出錯也不能影響收件，之後可以從選單重新整理
+        try { if (!logSheet_()) addLog_(c, n, b.split('.')[0], d.ev); } catch (err) {}
       }
       progress_(c, n, d.sum || {});
       SpreadsheetApp.flush();
@@ -560,29 +567,147 @@ function progress_(c, n, sum) {
   s.getRange(row, 1, 1, line.length).setNumberFormat('@').setValues([line]);
 }
 
-/** 匯出檔可以拿到「電路實驗台 → 老師彙整」打開 */
+/* ---------- 流水帳：一次登入一列 ---------- */
+__SAY__
+
+function name_(lv) {
+  const l = LEVELS.filter(function (x) { return x[0] === lv; })[0];
+  return l ? l[1] : '自由探索';
+}
+
+/**
+ * 把一批事件接到流水帳後面。q 是同一位學生、同一台裝置的上一列（沒有就是 null）。
+ * 重新登入、停了 40 分鐘以上，或一格快寫滿（上限 5 萬字）時，就另起一列。
+ */
+function feed_(q, c, n, sid, ev) {
+  const out = q ? [q] : [], tz = Session.getScriptTimeZone(), f = function (t, p) { return Utilities.formatDate(new Date(t * 1000), tz, p); };
+  ev.forEach(function (x) {
+    const t = Number(x.t);
+    let say = '';
+    try { say = sayEv(x, true); } catch (e) {}
+    if (!t || !say) return;
+    if (!q || x.e === 'in' || t - q.t > 2400 || q.text.length + say.length > 45000) {
+      q = { day: f(t, 'yyyy/MM/dd'), c: c, n: n, s: f(t, 'HH:mm'), e: '', done: [], sid: sid, t: t, a: 0, lv: null, text: '' };
+      out.push(q);
+    }
+    q.a += Math.min(Math.max(t - q.t, 0), 120);
+    q.t = Math.max(q.t, t);
+    q.e = f(q.t, 'HH:mm');
+    if (q.lv !== (x.lv || '')) { q.lv = x.lv || ''; q.text += (q.text ? '\n' : '') + '【' + name_(q.lv) + '】'; }
+    q.text += '\n' + f(t, 'HH:mm') + ' ' + String(say).replace(/\s*\n\s*/g, ' ').slice(0, 3000);
+    if (x.e === 'done' && q.done.indexOf(name_(x.lv)) < 0) q.done.push(name_(x.lv));
+  });
+  return out;
+}
+
+function line_(q) {
+  return [q.day, txt_(q.c), q.n, q.s, q.e, String(Math.max(1, Math.round(q.a / 60))), q.done.join('\n'), JSON.stringify({ s: q.sid, t: q.t, a: q.a, l: q.lv }), q.text];
+}
+
+function writeLog_(s, row, L) {
+  if (!L.length) return;
+  room_(s, row + L.length - 1, LG_HEAD.length);
+  s.getRange(row, 1, L.length, LG_HEAD.length).setNumberFormat('@').setVerticalAlignment('top').setValues(L.map(line_));
+  s.setRowHeightsForced(row, L.length, 84); // 內容很長，固定列高，表格才看得清楚；點進去可以看全文
+}
+
+function addLog_(c, n, sid, ev) {
+  const s = sheet_(LG), last = s.getLastRow(), H = last > 1 ? s.getRange(2, 1, last - 1, 8).getValues() : [];
+  let at = 0, q = null;
+  for (let i = H.length - 1; i >= 0 && !at; i--) {
+    if (un_(H[i][1]) !== c || String(H[i][2]) !== n) continue;
+    let k = {};
+    try { k = JSON.parse(H[i][7]); } catch (e) {}
+    if (k.s !== sid) continue;
+    at = i + 2;
+    q = { day: H[i][0], c: c, n: n, s: H[i][3], e: H[i][4], done: String(H[i][6]).split('\n').filter(String), sid: sid, t: k.t, a: k.a, lv: k.l, text: String(s.getRange(at, 9).getValues()[0][0]) };
+  }
+  const L = feed_(q, c, n, sid, ev);
+  if (at) writeLog_(s, at, [L.shift()]);
+  writeLog_(s, last + 1, L);
+}
+
+/** 第一次使用，或從舊版升級時，用原始紀錄補出流水帳。已經有「歷程」就回傳 false */
+function logSheet_() {
+  if (SpreadsheetApp.getActive().getSheetByName(LG)) return false;
+  sheet_(LG);
+  const s = sheet_(EV);
+  if (!s.isSheetHidden()) s.hideSheet();
+  rebuild_();
+  return true;
+}
+
+function rebuildLog() {
+  sheet_(LG);
+  SpreadsheetApp.getActive().toast('整理好了，共 ' + rebuild_() + ' 列。');
+}
+
+function rebuild_() {
+  const by = {}, s = sheet_(LG), last = s.getLastRow();
+  let L = [];
+  events_().forEach(function (x) { const k = x.c + '|' + x.n + '|' + x.sid; (by[k] = by[k] || []).push(x); });
+  Object.keys(by).forEach(function (k) { const a = by[k]; L = L.concat(feed_(null, a[0].c, a[0].n, a[0].sid, a.map(function (x) { return x.ev; }))); });
+  L.sort(function (a, b) { return a.day + a.s < b.day + b.s ? -1 : a.day + a.s > b.day + b.s ? 1 : 0; });
+  if (last > 1) s.getRange(2, 1, last - 1, LG_HEAD.length).clearContent();
+  writeLog_(s, 2, L);
+  return L.length;
+}
+
+/* ---------- 匯出 ---------- */
+const ASK = '你是國中理化老師的教學夥伴。下面是國中生操作「電路實驗台」的流水帳，學生以代號表示。請用正體中文、台灣用語整理：\n1. 每位學生做了什麼、完成哪些關卡、在哪裡花了比較多時間或反覆嘗試。\n2. 全班共同的困難和可能的迷思概念，並引用流水帳裡的內容當證據。\n3. 需要協助的學生代號，以及可以怎麼幫他。\n請把「紀錄顯示的」和「你推測的」分開說。目的是診斷與回饋，不要排名，也不要打分數。資料不足時請直接說。\n';
+
+/** 班級流水帳。hide 為 true 時，班級座號換成代號 */
+function report_(want, hide) {
+  const s = sheet_(LG), last = s.getLastRow(), by = {};
+  if (last > 1) s.getRange(2, 1, last - 1, 9).getValues().forEach(function (r) {
+    const c = un_(r[1]);
+    if (want && cls_(c) !== cls_(want)) return;
+    const k = c + ' 班 ' + r[2] + ' 號';
+    (by[k] = by[k] || { c: c, n: Number(r[2]), L: [] }).L.push(r);
+  });
+  const K = Object.keys(by).sort(function (a, b) { return by[a].c < by[b].c ? -1 : by[a].c > by[b].c ? 1 : by[a].n - by[b].n; }), id = {};
+  K.map(function (k) { return [Math.random(), k]; }).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (x, i) { id[x[1]] = 'S' + ('0' + (i + 1)).slice(-2); });
+  const O = hide ? K.slice().sort(function (a, b) { return id[a] < id[b] ? -1 : 1; }) : K;
+  const text = (hide ? ASK + '\n' : '電路實驗台　學習歷程流水帳\n\n') + O.map(function (k) {
+    return '==== ' + (hide ? id[k] : k) + ' ====\n' + by[k].L.map(function (r) {
+      return '\n' + r[0] + ' ' + r[3] + ' 到 ' + r[4] + '，操作大約 ' + r[5] + ' 分鐘。' + (r[6] ? '完成：' + String(r[6]).split('\n').join('、') : '沒有完成關卡') + '\n' + r[8];
+    }).join('\n');
+  }).join('\n\n');
+  return { n: K.length, text: text, map: K.map(function (k) { return id[k] + '＝' + k; }).sort().join('　') };
+}
+
 function exportClass() {
   const ui = SpreadsheetApp.getUi();
   const r = ui.prompt('匯出學習歷程', '請輸入班級（留空白表示全部）：', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
-  const want = r.getResponseText().trim(), data = collect_(want);
-  if (!data.list.length) { ui.alert('找不到這個班級的資料。'); return; }
-  const json = JSON.stringify(JSON.stringify(data)).replace(/</g, '\\u003c');
-  const name = '電路歷程_' + (want || '全部').replace(/[^\w\u4e00-\u9fff-]/g, '') + '.json';
-  const html = '<p style="font:16px sans-serif">共 ' + data.list.length + ' 位學生。</p><p><a id="a" style="font:16px sans-serif">下載檔案</a></p><scr'+'ipt>const d=' + json + ';const a=document.getElementById("a");a.href=URL.createObjectURL(new Blob([d],{type:"application/json"}));a.download=' + JSON.stringify(name) + ';<\/script>';
-  ui.showModalDialog(HtmlService.createHtmlOutput(html).setWidth(340).setHeight(150), '匯出學習歷程');
+  logSheet_();
+  const want = r.getResponseText().trim(), a = report_(want, false);
+  if (!a.n) { ui.alert('找不到這個班級的資料。'); return; }
+  ui.showModalDialog(HtmlService.createHtmlOutput(exportHtml_(want, a, report_(want, true), collect_(want))).setWidth(460).setHeight(390), '匯出學習歷程');
+}
+
+function exportHtml_(want, a, b, data) {
+  const js = function (v) { return JSON.stringify(v).replace(/</g, '\\u003c'); }, nm = (want || '全部').replace(/[^\w\u4e00-\u9fff-]/g, '');
+  const files = [['看得懂的流水帳（.txt）', '有班級座號，給老師看。', '電路歷程_' + nm + '_流水帳.txt', a.text], ['給 AI 整理的版本（.txt）', '座號換成代號，開頭已經寫好要請 AI 做什麼。學生自己打的理由會保留，請先看過有沒有寫到姓名。', '電路歷程_' + nm + '_給AI.txt', b.text], ['全班分析用的檔案（.json）', '拿到電路實驗台的「設定 → 老師專區」讀取，不用打開看。', '電路歷程_' + nm + '.json', JSON.stringify(data)]];
+  return '<div style="font:15px/1.5 sans-serif"><p>共 ' + a.n + ' 位學生。</p><div id="o"></div><details><summary>代號對照表（不要交給 AI）</summary><p id="m"></p></details></div><scr'+'ipt>const F=' + js(files) + ';document.getElementById("m").textContent=' + js(b.map) + ';F.forEach(function(f){const p=document.createElement("p"),a=document.createElement("a"),s=document.createElement("div");a.textContent="下載 "+f[0];a.style.fontWeight="bold";a.href=URL.createObjectURL(new Blob([f[2].endsWith(".txt")?"\\ufeff"+f[3]:f[3]],{type:"text/plain"}));a.download=f[2];s.textContent=f[1];s.style.color="#555";p.append(a,s);document.getElementById("o").append(p);});<\/script>';
+}
+
+/** 原始紀錄一筆一筆讀出來 */
+function events_() {
+  const s = sheet_(EV), last = s.getLastRow();
+  return last < 2 ? [] : s.getRange(2, 1, last - 1, EV_HEAD.length).getValues().map(function (r) {
+    let rest = {};
+    try { rest = JSON.parse(un_(r[7])); } catch (e) {}
+    return { c: un_(r[2]), n: String(r[3]), sid: String(r[1]).split('.')[0], ev: Object.assign({ t: Math.round(new Date(r[4]).getTime() / 1000), lv: un_(r[5]), e: un_(r[6]) }, rest) };
+  });
 }
 
 function collect_(want) {
-  const s = sheet_(EV), last = s.getLastRow(), by = {};
-  if (last > 1) s.getRange(2, 1, last - 1, EV_HEAD.length).getValues().forEach(function (r) {
-    const un = un_, c = un(r[2]), n = String(r[3]);
-    if (want && c !== want) return;
-    const k = c + '-' + n;
-    by[k] = by[k] || { c: c, n: n, ev: [] };
-    let rest = {};
-    try { rest = JSON.parse(un(r[7])); } catch (e) {}
-    by[k].ev.push(Object.assign({ t: Math.round(new Date(r[4]).getTime() / 1000), lv: un(r[5]), e: un(r[6]) }, rest));
+  const by = {};
+  events_().forEach(function (x) {
+    if (want && cls_(x.c) !== cls_(want)) return;
+    const k = x.c + '-' + x.n;
+    (by[k] = by[k] || { c: x.c, n: x.n, ev: [] }).ev.push(x.ev);
   });
   const list = Object.keys(by).map(function (k) { by[k].ev.sort(function (a, b) { return a.t - b.t; }); return by[k]; });
   return { app: 'circuit-lab', v: 1, list: list };
@@ -1866,7 +1991,7 @@ const asLog=o=>({ev:Array.isArray(o?.ev)?o.ev.filter(evOk):[],pb:Array.isArray(o
 /* 換人：每位學生的進度和歷程分開放，同一台裝置可以輪流使用。k 是老師的試算表確認身分後給的憑證 */
 function setWho(c,n,k,done){if(inMode())backDesk();saveLog();WHO={c,n,t:CFG.t||'',k:k||''};const o=lsGet(uKey(WHO));LG=asLog(o);HP={done:{},w:{}};RP={done:{},st:{}};if(o){hLoad({...o.hp,v:2});rLoad(o.rp);}
   for(const id of done||[]){if(LV.some(L=>L.id===id))HP.done[id]=true;else if(rById(id))RP.done[id]=true;}   // 換裝置時，從老師的試算表接回已完成的關卡
-  skipWho=false;trimUsers();saveCfg();store();saveLog();whoBtn();flushSoon(1500);}
+  skipWho=false;log('in');trimUsers();saveCfg();store();saveLog();whoBtn();flushSoon(1500);}
 function dropWho(){if(inMode())backDesk();saveLog();WHO=null;LG=asLog();HP={done:{},w:{}};RP={done:{},st:{}};saveCfg();store();whoBtn();setTimeout(sweep,800);}
 const users=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(LK)).map(k=>[k,lsGet(k)]);}catch{return[];}};
 /* 最多保留 45 位；已經送出的最舊紀錄先清掉 */
@@ -1982,12 +2107,12 @@ function pdfFile(pages,data,title){const en=new TextEncoder(),out=[],pos=[];let 
 
 const hm=t=>new Date(t*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}),ymd=t=>new Date(t*1000).toLocaleDateString('zh-TW',{year:'numeric',month:'numeric',day:'numeric'});
 /* 事件翻成一句話 */
-function sayEv(x){const v=x.v&&typeof x.v==='object'&&!Array.isArray(x.v)?Object.entries(x.v).map(([k,v])=>`${k} ${v??'—'}`).join('、'):'';switch(x.e){
-  case'visit':return'打開電路實驗台';case'pre':return`打開範例電路「${x.n}」`;case'cir':return`接出電路：${x.c}${x.f?'，有電流通過':'，沒有電流'}`;case'mic':return`用微觀觀點觀察${x.n}`;case'bad':return`出現警告：${x.m}`;
+function sayEv(x,full){const v=x.v&&typeof x.v==='object'&&!Array.isArray(x.v)?Object.entries(x.v).map(([k,v])=>`${k} ${v??'—'}`).join('、'):'';switch(x.e){
+  case'in':return'登入';case'visit':return'打開電路實驗台';case'pre':return`打開範例電路「${x.n}」`;case'cir':return`接出電路：${x.c}${x.f?'，有電流通過':'，沒有電流'}`;case'mic':return`用微觀觀點觀察${x.n}`;case'bad':return`出現警告：${x.m}`;
   case'rec':return`記錄數據${v?'：'+v:''}`;case'open':return'開始這一關';case'leave':return'離開這一關';case'check':return`接好後開始檢查：${DIAG[x.d]||''}`;
   case'judge':{const b=(x.a||[]).filter((a,i)=>a!==x.r?.[i]).length;return b?`判斷檢查結果，有 ${b} 項和實際不同`:'判斷檢查結果，全部和實際相同';}
-  case'unsafe':return'發現開關裝在中性線上的危險';case'cloze':return`填空：${(x.k||[]).filter(Boolean).length} / ${(x.k||[]).length} 格正確`;case'done':return'完成這一關';case'hint':return'看了提示';case'sol':return'看了參考接法';case'reset':return'重新開始這一關';case'trip':return'跳電了';
-  case'step':return x.ok?`完成步驟 ${(x.i|0)+1}`:`步驟 ${(x.i|0)+1} 還沒通過：${x.m||''}`;case'sub':return`提出結論：${x.an||'（還沒選）'}`;}return'';}
+  case'unsafe':return'發現開關裝在中性線上的危險';case'cloze':{const w=(x.v||[]).filter((s,i)=>s&&!x.k?.[i]);return`填空：${(x.k||[]).filter(Boolean).length} / ${(x.k||[]).length} 格正確${full&&w.length?`，選錯的有「${w.join('」「')}」`:''}`;}case'done':return'完成這一關';case'hint':return'看了提示';case'sol':return'看了參考接法';case'reset':return'重新開始這一關';case'trip':return'跳電了';
+  case'step':return x.ok?`完成步驟 ${(x.i|0)+1}`:`步驟 ${(x.i|0)+1} 還沒通過：${x.m||''}`;case'sub':return`提出結論：${x.an||'（還沒選）'}${full&&x.why?`。理由：${x.why}`:''}`;}return'';}
 /* 把存下來的電路畫成圖 */
 function drawPack(p,w,h){const c=document.createElement('canvas'),k=2.4;c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.fillStyle='#1d5b49';g.fillRect(0,0,c.width,c.height);const keep=S;try{const o=JSON.parse(p);for(const e of o.c)e.p=Object.assign({},D[e.t].p,e.p);S=o;solve();for(const e of o.w)rewire(o,e);const q=bounds(o),s=Math.min((w-16)*k/q.w,(h-16)*k/q.h,1.5*k);g.setTransform(s,0,0,s,c.width/2-(q.x+q.w/2)*s,c.height/2-(q.y+q.h/2)*s);drawScene(g,o,{sym,label:true});}finally{S=keep;touch();}return c;}
 /* 關係圖：把樣式寫進 SVG 再轉成圖 */
@@ -2086,7 +2211,7 @@ $('tcClr').onclick=()=>{CL=[];renderT();$('tcIn').textContent='已清除。';};
 $('bTeach').onclick=()=>{$('dSet').close();tTab('a');$('dTeach').showModal();renderT();};
 const tTab=t=>{press('tbA',t==='a');press('tbB',t==='b');$('tcA').hidden=t!=='a';$('tcB').hidden=t!=='b';};$('tbA').onclick=()=>tTab('a');$('tbB').onclick=()=>tTab('b');
 /* ---- 架設試算表收件 ---- */
-const gasCode=()=>$('gas').textContent.trim().replace('__PAGE__',()=>JSON.stringify(own?location.href.split(/[?#]/)[0]:'https://jjpong.github.io/lab/circuitLab.html')).replace('__LEVELS__',()=>JSON.stringify(lvIds().map(i=>[i,pName(i)])));
+const gasCode=()=>$('gas').textContent.trim().replace('__PAGE__',()=>JSON.stringify(own?location.href.split(/[?#]/)[0]:'https://jjpong.github.io/lab/circuitLab.html')).replace('__SAY__',()=>`const DIAG = ${JSON.stringify(DIAG)};\n${sayEv.toString()}`).replace('__LEVELS__',()=>JSON.stringify(lvIds().map(i=>[i,pName(i)])));
 $('gsCopy').onclick=e=>{const b=e.currentTarget;copy(gasCode(),b,'已複製程式碼').then(()=>setTimeout(()=>b.textContent='複製程式碼',2500));};
 $('gsTest').onclick=async()=>{const id=gasId($('gsUrl').value),m=$('gsMsg');$('gsOut').hidden=true;if(!id){m.textContent='這不是網頁應用程式的網址。網址會以 https://script.google.com/macros/s/ 開頭，以 /exec 結尾。';return;}if(!own){m.textContent='在 Claude 裡無法連線。請到網站上的電路實驗台，再做這一步。';return;}
   m.textContent='測試連線中…';let nm='',J={};try{const r=await fetch(gasUrl(id),{signal:AbortSignal.timeout?.(30000)}),j=await r.json();if(!j.ok||j.app!=='circuit-lab')throw 0;J=j;nm=($('gsWho').value.trim()||String(j.name||'')).slice(0,30);}catch{m.textContent='連不上。請檢查部署時「誰可以存取」是不是選「所有人」，修改程式後也要重新部署。有些學校帳號不允許開放給所有人，可以改用個人帳號。';return;}
