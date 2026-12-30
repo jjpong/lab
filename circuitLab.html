@@ -221,6 +221,8 @@ dialog .go,header .go{background:var(--sun);color:#2b2200;font-weight:800}.tb{bo
 #dTeach{width:min(1080px,calc(100vw - 24px))}#dTeach h3{margin:20px 0 6px;font-size:calc(18px*var(--u))}#dTeach .scroll,#dSub .scroll{overflow-x:auto}.tall{max-height:46vh;overflow:auto!important}.mx td,.mx th{white-space:nowrap}.mx .on{background:light-dark(#cfe8dc,#24503f)}.mx .go2{background:light-dark(#ffe9a8,#574408)}.mx .name{position:sticky;left:0;background:var(--card);font-weight:700}
 .hd2{display:grid;gap:8px}.hd2>div{display:grid;grid-template-columns:minmax(0,1fr) 120px 6em;gap:12px;align-items:center}.hd2 b{display:block;font-size:calc(14px*var(--u));color:var(--mute)}.hd2 i{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}.hd2 u{display:block;height:100%;background:light-dark(#257de0,#338ced)}.hd2 output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .map{font-size:14px;line-height:2;overflow-wrap:anywhere}.setup{padding-left:1.4em}.setup li{margin:8px 0}.fileb{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--sun);color:#2b2200;font-weight:800;cursor:pointer}.fileb:focus-within{outline:3px solid var(--ink)}.fileb input{position:absolute;opacity:0;width:1px;height:1px}
+.teb{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}.teb .sp{flex:1}.teb label{font-size:calc(14px*var(--u));color:var(--mute)}.teb select{display:block;min-height:44px;min-width:7em;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);padding:6px 10px}#teM{margin:8px 0 0;color:var(--mute)}
+.stu{background:transparent;text-decoration:underline;font-weight:700;padding:0 4px;min-height:34px;text-align:left}.stb{margin-bottom:10px;align-items:center;justify-content:flex-start;margin-top:14px}.stb button{flex:none}#dTeach .stb h3{margin:0}.ses{border:1px solid var(--line);border-radius:10px;padding:4px 12px;margin:8px 0}.ses summary{min-height:40px;display:flex;align-items:center;font-weight:700;cursor:pointer}.ses ol{list-style:none;margin:0 0 8px;padding:0}.ses li{display:grid;grid-template-columns:3.4em 1fr;gap:8px;padding:2px 0;overflow-wrap:anywhere}.ses time{color:var(--mute);font-variant-numeric:tabular-nums}.ses .lv{display:block;font-weight:700;margin-top:8px;color:light-dark(#1d5b49,#8fd9bd)}
 #gsLink{margin-top:8px}@media(max-width:600px){.hd2>div{grid-template-columns:minmax(0,1fr) 5em}.hd2 i{display:none}}
 </style>
 <dialog id="dWho"><div class="hd"><h2 id="whH">先登記班級和座號</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><p id="whI" style="margin:0"></p>
@@ -229,13 +231,13 @@ dialog .go,header .go{background:var(--sun);color:#2b2200;font-weight:800}.tb{bo
 <dialog id="dNew" style="width:min(460px,calc(100vw - 24px))"><div class="hd"><h2>這台裝置有之前的紀錄</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><p id="nwT" style="margin:0 0 6px"></p><div class="row2"><button id="nwGo" class="go">是我，接著做</button><button id="nwNo">換人，重新開始</button></div><p class="fine">重新開始會清除之前的紀錄。</p></div></dialog>
 <dialog id="dSub"><div class="hd"><h2 id="suT"></h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><div id="suF" class="wf"><label>班級<input id="suC" maxlength="12" placeholder="例如 901" autocomplete="off"></label><label>座號<input id="suN" inputmode="numeric" maxlength="3" placeholder="例如 12" autocomplete="off"></label></div><p id="suM" role="status" style="font-weight:600"></p>
   <label id="suPL" class="wp" hidden>通行碼<input id="suP" inputmode="numeric" maxlength="20" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="輸入後才能送給老師"></label><div class="row2" style="flex-wrap:wrap"><button id="suSend" class="go">送出目前的學習歷程</button><button id="suDl" class="go">下載學習歷程 PDF</button></div><div class="row2"><button id="suOut">換下一位同學</button></div><div id="suW" role="alert" hidden><p id="suWT"></p><div class="row2"><button id="suNo">先不要</button><button id="suYes">確定清空，換下一位</button></div></div><div id="suB" style="margin-top:16px"></div></div></dialog>
-<dialog id="dTeach"><div class="hd"><h2>老師彙整學習歷程</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
-  <div class="seg2"><button id="tbA" aria-pressed="true"><b>看全班歷程</b><small>讀學生的 PDF 或試算表匯出檔</small></button><button id="tbB" aria-pressed="false"><b>自動收件（選用）</b><small>用自己的 Google 試算表</small></button></div>
-  <div id="tcA"><p>學生從右上角的「設定」下載學習歷程 PDF，交給您。把全班的 PDF 一次選起來，就能看到全班分析。資料只在您的瀏覽器裡計算，不會上傳。</p><div class="row2" style="flex-wrap:wrap;align-items:center"><label class="fileb">選擇歷程檔案（可多選）<input type="file" id="tcFile" multiple accept=".pdf,.json,application/pdf,application/json"></label><button id="tcClr" style="flex:none">清除</button></div>
-    <details hidden><summary>學生交的是代碼？貼在這裡</summary><textarea id="tcTxt" rows="3" placeholder="可以一次貼上很多段"></textarea><button id="tcPaste" style="margin-top:6px">讀入代碼</button></details><p id="tcIn" role="status" style="font-weight:600"></p><div id="tcOut"></div></div>
-  <div id="tcB" hidden><p><b>大家用同一個網頁，資料各自分開。</b>每位老師用自己的試算表收件，設定好會得到一條專屬連結。學生從哪一位老師的連結進來，歷程就只送進那位老師的試算表。</p><ol class="setup"><li>建立一份新的 Google 試算表，從「擴充功能」打開「Apps Script」。</li><li>刪掉原本的內容，貼上這段程式碼，然後存檔。<br><button id="gsCopy" class="go">複製程式碼</button></li><li>上方的函式選「setup」，按「執行」，依畫面同意授權。試算表會自動產生「開始使用」「名單」「進度」「歷程」四個工作表。</li><li>回到試算表，照「開始使用」的步驟部署、建立學生名單（可以直接貼上自己的名單和通行碼）。<b>要給學生的網址也會出現在那裡。</b><br><span class="fine">不建名單也能用，但學生可能填錯別人的座號。</span></li><li>想測試連線或產生 QR Code，把網頁應用程式的網址貼在這裡：<input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></li><li>學生看到的老師名稱：<input type="text" id="gsWho" maxlength="16" placeholder="例如 龍山國中 王老師" autocomplete="off"></li><li>要收哪些班？有建名單就不用填。<input type="text" id="gsCls" placeholder="例如 901, 902, 903" autocomplete="off"></li></ol>
+<dialog id="dTeach"><div class="hd"><h2 id="tcH">老師彙整學習歷程</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
+  <div class="seg2"><button id="tbA" aria-pressed="true"><b>看全班歷程</b><small id="tbAs">讀學生的 PDF 或試算表匯出檔</small></button><button id="tbB" aria-pressed="false"><b>自動收件（選用）</b><small>用自己的 Google 試算表</small></button></div>
+  <div id="tcA"><div id="tcT" hidden><div class="teb"><label>班級<select id="teC"></select></label><label>期間<select id="teD"><option value="0">全部</option><option value="1">今天</option><option value="7">最近 7 天</option></select></label><button id="teR">重新整理</button><span class="sp"></span><button id="teG" class="go">去操作電路和關卡</button><button id="teO">登出</button></div><p id="teM" role="status"></p></div><div id="tcF"><p>學生從右上角的「設定」下載學習歷程 PDF，交給您。把全班的 PDF 一次選起來，就能看到全班分析。資料只在您的瀏覽器裡計算，不會上傳。</p><div class="row2" style="flex-wrap:wrap;align-items:center"><label class="fileb">選擇歷程檔案（可多選）<input type="file" id="tcFile" multiple accept=".pdf,.json,application/pdf,application/json"></label><button id="tcClr" style="flex:none">清除</button></div>
+    <details hidden><summary>學生交的是代碼？貼在這裡</summary><textarea id="tcTxt" rows="3" placeholder="可以一次貼上很多段"></textarea><button id="tcPaste" style="margin-top:6px">讀入代碼</button></details><p id="tcIn" role="status" style="font-weight:600"></p></div><div id="tcOut"></div></div>
+  <div id="tcB" hidden><p><b>大家用同一個網頁，資料各自分開。</b>每位老師用自己的試算表收件，設定好會得到一條專屬連結。學生從哪一位老師的連結進來，歷程就只送進那位老師的試算表。</p><ol class="setup"><li>建立一份新的 Google 試算表，從「擴充功能」打開「Apps Script」。</li><li>刪掉原本的內容，貼上這段程式碼，然後存檔。<br><button id="gsCopy" class="go">複製程式碼</button></li><li>上方的函式選「setup」，按「執行」，依畫面同意授權。試算表會自動產生「開始使用」「名單」「進度」「歷程」四個工作表。</li><li>回到試算表，照「開始使用」的步驟部署、建立學生名單（可以直接貼上自己的名單和通行碼）。<b>要給學生的網址也會出現在那裡。</b></li><li><b>加一個老師帳號：</b>在「名單」加一列，班級隨意填（例如 900），座號填 0，通行碼至少 8 個字。用學生的網址登入，就會打開所有關卡、操作不記錄，還能直接看全班的學習歷程。<br><span class="fine">不建名單也能用，但學生可能填錯別人的座號。</span></li><li>想測試連線或產生 QR Code，把網頁應用程式的網址貼在這裡：<input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></li><li>學生看到的老師名稱：<input type="text" id="gsWho" maxlength="16" placeholder="例如 龍山國中 王老師" autocomplete="off"></li><li>要收哪些班？有建名單就不用填。<input type="text" id="gsCls" placeholder="例如 901, 902, 903" autocomplete="off"></li></ol>
     <button id="gsTest" class="go">測試連線，產生學生連結</button><p id="gsMsg" role="status" style="font-weight:600"></p><div id="gsOut" hidden><input type="text" id="gsLink" readonly aria-label="學生連結"><button id="gsCp" style="margin-top:8px">複製學生連結</button><p style="margin:14px 0 6px"><b>投影給學生掃描</b></p><canvas id="gsQR" role="img" aria-label="學生連結的 QR Code"></canvas></div>
-    <p class="fine">試算表裡的「進度」會列出每位學生的闖關情形，「歷程」是流水帳，每次登入一列，寫著幾點幾分做了什麼。從試算表選單「匯出學習歷程」，可以下載看得懂的文字檔、去掉座號給 AI 整理的版本，以及全班分析用的檔案。別人無法透過這個網址看到學生的紀錄。學生忘記通行碼，看「名單」就知道；要換掉，直接改那一格。學期結束後，請到「管理部署作業」封存。</p></div>
+    <p class="fine">試算表裡的「進度」會列出每位學生的闖關情形，「歷程」是流水帳，每次登入一列，寫著幾點幾分做了什麼。從試算表選單「匯出學習歷程」，可以下載看得懂的文字檔、去掉座號給 AI 整理的版本，以及全班分析用的檔案。學生的紀錄只有用老師帳號登入才看得到。學生忘記通行碼，看「名單」就知道；要換掉，直接改那一格。學期結束後，請到「管理部署作業」封存。</p></div>
 </div></dialog>
 <dialog id="dPick"><div class="hd"><h2 id="pkT"></h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd" id="pkL"></div></dialog>
 <dialog id="dCol" style="width:min(520px,calc(100vw - 24px))"><div class="hd"><h2>欄位設定</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
@@ -298,7 +300,7 @@ dialog .bd{padding:0 20px 20px}
 <dt>微觀</dt><dd>切到「微觀」後點任何元件或導線，放大鏡會顯示它的內部。</dd>
 <dt>影響電阻的因素</dt><dd>接上「導體棒」，換材料、長度、截面積和溫度。放兩支，微觀畫面會並排比較。</dd>
 <dt>實驗記錄簿</dt><dd>先用「操縱變因」「應變變因」設計表格，再按「紀錄」記下每一次的數值，下面會畫出關係圖。</dd>
-<dt>挑戰關卡</dt><dd>「家庭配線」幫房間拉電線；「科學研究」用實驗找出電學規律。過關才會打開下一關，老師可以在設定裡打開全部。</dd>
+<dt>挑戰關卡</dt><dd>「家庭配線」幫房間拉電線；「科學研究」用實驗找出電學規律。過關才會打開下一關，老師用老師帳號登入，或在設定裡，就能打開全部。</dd>
 <dt>學習歷程</dt><dd>打開網頁就會自動記錄。下課前到右上角「設定」按「下載學習歷程 PDF」，填好班級座號，交給老師。從老師的專屬連結進來時，登入後會自動送給老師。</dd>
 <dt>鍵盤</dt><dd>方向鍵移動、R 旋轉、空白鍵切換開關、Delete 刪除、Ctrl+Z 復原。</dd>
 </dl><p style="margin:16px 0 0"><button id="bVid2">看影片介紹</button> <button id="bModel2">微觀模型和真實世界差在哪裡？</button></p><p style="margin:14px 0 0"><a href="https://jjpong.github.io/lab/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">看更多實驗模擬（回到目錄）</a></p></div></dialog>
@@ -327,7 +329,7 @@ dialog .bd{padding:0 20px 20px}
 <script type="text/plain" id="gas">
 /**
  * 電路實驗台：學習歷程收件（Google 試算表 Apps Script）
- * 只能「寄進來」：網路上的人沒有辦法透過這個網址讀到學生的紀錄。
+ * 學生只能「寄進來」。要讀學生的紀錄，必須用「名單」裡的老師帳號（座號填 0）登入。
  * 有「名單」時，學生要輸入自己的通行碼才能登入和寄件，登入後只會得到自己完成了哪些關卡。
  */
 const LEVELS = __LEVELS__;
@@ -335,7 +337,7 @@ const PAGE = __PAGE__;
 const EV = '事件', PG = '進度', RO = '名單', HOW = '開始使用';
 const EV_HEAD = ['收件時間', '批號', '班級', '座號', '發生時間', '關卡', '事件', '內容'];
 const LG = '歷程', LG_HEAD = ['日期', '班級', '座號', '開始', '結束', '操作分鐘', '完成的關卡', '系統用', '操作內容'];
-const RO_HEAD = ['班級', '座號', '通行碼', '備註（不會傳到網頁）'];
+const RO_HEAD = ['班級', '座號', '通行碼', '備註（不會傳到網頁）', '狀態（自動更新）'];
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('電路實驗台')
@@ -345,10 +347,18 @@ function onOpen() {
     .addItem('匯出學習歷程', 'exportClass')
     .addItem('重新整理「歷程」', 'rebuildLog')
     .addToUi();
+  try { status_(); } catch (e) {}
+}
+
+/** 名單一改，就更新「狀態」欄，並讓網頁馬上讀到新的名單 */
+function onEdit(e) {
+  if (e && e.range && e.range.getSheet().getName() !== RO) return;
+  status_();
+  try { CacheService.getScriptCache().remove('roster'); } catch (err) {}
 }
 
 function setup() {
-  howTo_(); sheet_(RO); sheet_(PG); sheet_(EV); logSheet_();
+  howTo_(); sheet_(RO); status_(); sheet_(PG); sheet_(EV); logSheet_();
   try { onOpen(); } catch (e) {}
   SpreadsheetApp.getActive().toast('工作表都建好了。請看「開始使用」，照著步驟完成設定。');
 }
@@ -356,7 +366,13 @@ function setup() {
 /** 「開始使用」：貼上部署網址，就會自動算出要給學生的連結 */
 function howTo_() {
   const ss = SpreadsheetApp.getActive();
-  if (ss.getSheetByName(HOW)) return;
+  const TE = ['老師帳號', '在「名單」加一列：班級隨意填（例如 900），座號填 0，通行碼至少 8 個字。登入後所有關卡都會打開，操作不會記錄，還可以直接看全班的學習歷程。'];
+  const old = ss.getSheetByName(HOW);
+  if (old) {
+    const last = old.getLastRow();
+    if (old.getRange(1, 1, last, 1).getValues().every(function (x) { return x[0] !== TE[0]; })) old.getRange(last + 1, 1, 1, 2).setValues([TE]).setWrap(true).setVerticalAlignment('middle').setFontSize(12);
+    return;
+  }
   const s = ss.insertSheet(HOW, 0);
   const rows = [
     ['電路實驗台：開始使用', ''],
@@ -366,7 +382,8 @@ function howTo_() {
     ['4. 建立學生名單', '到「名單」直接貼上班級、座號和自訂的通行碼。只貼班級和座號也可以，再從選單「電路實驗台」選「補上空白的通行碼」。或選「自動產生學生名單和通行碼」，輸入 901:28, 902:30。'],
     ['5. 要給學生的網址', ''],
     ['', ''],
-    ['工作表「名單」', '一列一位學生，可以手動貼上、修改或刪除。通行碼可以用數字或英文，最多 20 個字。備註欄不會傳到網頁。'],
+    TE,
+    ['工作表「名單」', '一列一位學生，可以手動貼上、修改或刪除。通行碼可以用數字或英文，最多 20 個字。備註欄不會傳到網頁。右邊的「狀態」會告訴您這一列能不能登入。'],
     ['工作表「進度」', '每位學生一列、每一關一欄，自動更新。'],
     ['工作表「歷程」', '流水帳：學生每登入一次就有一列，寫著幾點幾分做了什麼。'],
     ['工作表「事件」', '已經隱藏。這是給程式用的原始紀錄，請不要刪除。'],
@@ -409,9 +426,9 @@ function out_(o) {
 
 /** 讓網頁知道要不要通行碼、有哪些班，不會回傳任何學生資料 */
 function doGet() {
-  const seen = {}, cls = [], L = roster_();
+  const seen = {}, cls = [], L = roster_(), stu = students_();
   L.forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; cls.push(x[0]); } });
-  return out_({ ok: true, app: 'circuit-lab', v: 2, name: SpreadsheetApp.getActive().getName(), auth: cls.length > 0, cls: cls, num: L.every(function (x) { return /^\d+$/.test(x[2]); }) });
+  return out_({ ok: true, app: 'circuit-lab', v: 3, name: SpreadsheetApp.getActive().getName(), auth: stu.length > 0, cls: cls, num: stu.every(function (x) { return /^\d+$/.test(x[2]); }) });
 }
 
 /** 選單：輸入「901:28, 902:30」，產生名單和 4 位數通行碼。已經在名單上的學生不會改變 */
@@ -436,6 +453,7 @@ function addRoster_(text) {
   });
   if (rows.length) room_(s, s.getLastRow() + rows.length, 4);
   if (rows.length) s.getRange(s.getLastRow() + 1, 1, rows.length, 4).setNumberFormat('@').setValues(rows);
+  status_();
   CacheService.getScriptCache().remove('roster');
   return rows.length;
 }
@@ -448,12 +466,48 @@ function roster_(fresh) {
   const ca = CacheService.getScriptCache(), hit = fresh ? null : ca.get('roster');
   if (hit) return JSON.parse(hit);
   const s = SpreadsheetApp.getActive().getSheetByName(RO), last = s ? s.getLastRow() : 0;
-  const L = last > 1 ? s.getRange(2, 1, last - 1, 3).getDisplayValues().map(function (x) {
-    return [cls_(x[0]), String(Number(String(x[1]).normalize('NFKC').replace(/\D/g, ''))), pin_(x[2])];
-  }).filter(function (x) { return x[0] && Number(x[1]) > 0 && Number(x[1]) < 1000 && x[2]; }) : [];
+  const L = last > 1 ? s.getRange(2, 1, last - 1, 3).getDisplayValues().map(row_).filter(function (x) { return !x.no; }).map(function (x) { return [x.c, x.n, x.p]; }) : [];
   const j = JSON.stringify(L);
   if (j.length < 90000) ca.put('roster', j, 30);
   return L;
+}
+
+/** 看懂名單的一列。no 是不能登入的原因，空白表示沒問題。座號 0（或「老師」）是老師帳號 */
+function row_(x) {
+  const c = cls_(x[0]), p = pin_(x[2]), t = String(x[1]).normalize('NFKC').trim(), d = t.replace(/\D/g, '');
+  const n = /^(老師|教師)$/.test(t) ? '0' : d ? String(Number(d)) : '';
+  let no = '';
+  if (!c && !t && !p) no = ' ';
+  else if (!c) no = '缺班級';
+  else if (!t) no = '缺座號';
+  else if (!n || Number(n) > 999) no = '座號要填 1 到 999（老師填 0）';
+  else if (!p) no = '缺通行碼';
+  else if (n === '0' && weak_(p)) no = '老師的通行碼至少要 8 個字，也不能太好猜';
+  return { c: c, n: n, p: p, no: no };
+}
+
+/** 老師的通行碼看得到全班紀錄，所以不能太短、重複或連號 */
+function weak_(p) {
+  const seq = '01234567890123456789', rev = seq.split('').reverse().join('');
+  return p.length < 8 || new Set(p.split('')).size < 4 || seq.indexOf(p) >= 0 || rev.indexOf(p) >= 0;
+}
+
+function students_() { return roster_().filter(function (x) { return x[1] !== '0'; }); }
+
+/** 「名單」的 E 欄。如果老師已經拿 E 欄做別的用途，就不更動 */
+function status_() {
+  const s = SpreadsheetApp.getActive().getSheetByName(RO), last = s ? s.getLastRow() : 0, H = RO_HEAD[4];
+  if (!last) return;
+  room_(s, last, 5);
+  const all = s.getRange(1, 1, last, 5).getDisplayValues(), mine = all[0][4] === H, seen = {};
+  if (!mine && all.some(function (x) { return x[4]; })) return;
+  const out = all.slice(1).map(function (x, i) {
+    const r = row_(x), k = r.c + '|' + r.n, dup = !r.no && seen[k];
+    if (!r.no && !dup) seen[k] = i + 2;
+    return [r.no === ' ' ? '' : r.no ? '✗ ' + r.no : '✓ 可以登入' + (r.n === '0' ? '（老師）' : '') + (dup ? '，但和第 ' + dup + ' 列重複' : '')];
+  });
+  if (!mine) { s.getRange(1, 5, 1, 1).setValues([[H]]).setFontWeight('bold'); s.setColumnWidth(5, 300); }
+  if (out.length) s.getRange(2, 5, out.length, 1).setValues(out);
 }
 
 function cls_(v) { return String(v || '').normalize('NFKC').replace(/[^\p{L}\p{N}-]/gu, '').slice(0, 12); }
@@ -469,10 +523,12 @@ function fillPins_() {
   const s = sheet_(RO), last = s.getLastRow();
   let n = 0;
   if (last > 1) s.getRange(2, 1, last - 1, 3).getDisplayValues().forEach(function (x, i) {
-    if (!cls_(x[0]) || !/\d/.test(String(x[1]).normalize('NFKC')) || pin_(x[2])) return;
-    s.getRange(i + 2, 3, 1, 1).setNumberFormat('@').setValues([[String(1000 + Math.floor(Math.random() * 9000))]]);
+    const r = row_(x);
+    if (r.no !== '缺通行碼') return;
+    s.getRange(i + 2, 3, 1, 1).setNumberFormat('@').setValues([[r.n === '0' ? Utilities.getUuid().replace(/-/g, '').slice(0, 10) : String(1000 + Math.floor(Math.random() * 9000))]]);
     n++;
   });
+  status_();
   CacheService.getScriptCache().remove('roster');
   return n;
 }
@@ -491,12 +547,29 @@ function find_(c, n) {
 }
 
 /** 登入：同一個座號 5 分鐘內最多試 10 次 */
-function signIn_(c, n, p) {
+function signIn_(c0, n, p) {
+  const c = cls_(c0); // 加空格或符號也算同一個帳號，不能多試幾次
   const ca = CacheService.getScriptCache(), f = 'try' + c + '-' + n, t = Number(ca.get(f) || 0);
   if (t >= 10) return { ok: false, err: 'lock' };
   const x = find_(c, n).filter(function (y) { return y[2] === pin_(p); })[0];
   if (!x) { ca.put(f, String(t + 1), 300); return { ok: false, err: 'auth' }; }
+  if (n === '0') { const till = Date.now() + 12 * 3600 * 1000; return { ok: true, te: true, k: till + '.' + key_(x.concat(till)) }; }
   return { ok: true, k: key_(x), done: done_(c, n) };
+}
+
+/** 老師的憑證 12 小時後失效；改掉通行碼也會立刻失效 */
+function teacher_(c, k) {
+  const till = Number(String(k || '').split('.')[0]);
+  return till > Date.now() && find_(c, '0').some(function (x) { return till + '.' + key_(x.concat(till)) === String(k); });
+}
+
+/** 老師登入後看的資料：有哪些班，以及其中一班的歷程。沒有指定班級時，給最近有紀錄的那一班 */
+function view_(want) {
+  const C = Object.create(null), at = function (c) { return C[c] = C[c] || { c: c, seat: [], last: 0 }; }, ev = events_().filter(function (x) { return x.n !== '0'; });
+  students_().forEach(function (x) { const q = at(x[0]); if (q.seat.indexOf(x[1]) < 0) q.seat.push(x[1]); });
+  ev.forEach(function (x) { const q = at(cls_(x.c)); q.last = Math.max(q.last, x.ev.t || 0); });
+  const K = Object.keys(C).sort(function (a, b) { return C[b].last - C[a].last || (a < b ? -1 : 1); }), w = C[cls_(want)] ? cls_(want) : K[0] || '';
+  return { ok: true, cls: K.slice().sort(), want: w, seat: w ? C[w].seat : [], list: w ? group_(ev, w).list : [] };
 }
 
 /** 這位學生已經完成的關卡，換一台裝置也能接著做 */
@@ -523,7 +596,9 @@ function doPost(e) {
     const c = String(d.c || '').slice(0, 12), n = String(d.n || '').slice(0, 4), b = String(d.b || '').slice(0, 60);
     if (d.app !== 'circuit-lab' || !c || !/^\d{1,3}$/.test(n)) return out_({ ok: false, err: 'format' });
     if (d.a === 'in') return out_(signIn_(c, String(Number(n)), d.p));
-    if (roster_().length) { if (!find_(c, n).some(function (x) { return key_(x) === String(d.k || ''); })) return out_({ ok: false, err: 'auth' }); }
+    if (d.a === 'view') return out_(teacher_(c, d.k) ? view_(d.want) : { ok: false, err: 'auth' });
+    if (Number(n) === 0) return out_({ ok: false, err: 'format' }); // 老師帳號不收操作紀錄
+    if (students_().length) { if (!find_(c, n).some(function (x) { return key_(x) === String(d.k || ''); })) return out_({ ok: false, err: 'auth' }); }
     if (!b || !Array.isArray(d.ev) || d.ev.length > 500) return out_({ ok: false, err: 'format' });
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(25000)) return out_({ ok: false, err: 'busy' });
@@ -703,9 +778,11 @@ function events_() {
   });
 }
 
-function collect_(want) {
+function collect_(want) { return group_(events_(), want); }
+
+function group_(L, want) {
   const by = {};
-  events_().forEach(function (x) {
+  L.forEach(function (x) {
     if (want && cls_(x.c) !== cls_(want)) return;
     const k = x.c + '-' + x.n;
     (by[k] = by[k] || { c: x.c, n: x.n, ev: [] }).ev.push(x.ev);
@@ -1741,7 +1818,7 @@ function hWireCol(a,b){if(wcol!=='auto')return wcol;for(const [i,n] of[a,b])if(b
 function keepDesk(){if(HM)saveLv();else if(RM)saveR();else stash={s:pack(),h:hist,hi,ask:askNow,no:NB.open,nb:nbDesign(),nr:NB.rows};}
 function backDesk(){if(!inMode())return;log('leave');if(HM)saveLv();else saveR();HM=RM=null;document.body.classList.remove('home','rsm','ropen');$('task').hidden=true;$('rs').hidden=true;probe=null;
   NB.cols=[];NB.rows=[];nbLoad(stash.nb||{cols:[]},stash.nr);unpack(stash.s);hist=stash.h;hi=stash.hi;setAsk(stash.ask);btns();const no=stash.no;stash=null;store();userView=false;layout();toggleNB(!!no);fit();hint();}
-const lvOpen=i=>OPT.unlock||i===0||!!HP.done[LV[i-1].id]||!!HP.done[LV[i].id];
+const lvOpen=i=>!!TCH||OPT.unlock||i===0||!!HP.done[LV[i-1].id]||!!HP.done[LV[i].id];
 function openLv(i,bt){if(!lvOpen(i)||!bt&&needWho(()=>openLv(i)))return;keepDesk();resume();if(RM){RM=null;document.body.classList.remove('rsm','ropen');$('rs').hidden=true;}HM=null;if(NB.open)toggleNB(false);
   HM={i,ph:'wire',hint:0,msg:'',A:{v:[],r:[]}};document.body.classList.add('home');$('task').hidden=false;setAsk('');probe=null;hist=[];hi=-1;
   const w=HP.w[LV[i].id];try{unpack(lvPack(i,w));if(!lvOk(i))throw 0;}catch{unpack(lvPack(i));}
@@ -1928,7 +2005,7 @@ const OL2=[
 
 /* ---- 進入關卡 ---- */
 const rAll=()=>[...BL,...OL2],rById=id=>rAll().find(L=>L.id===id),isB=L=>L.id[0]==='b';
-const rOpen=L=>OPT.unlock||!!RP.done[L.id]||(isB(L)?L===BL[0]||!!RP.done[BL[BL.indexOf(L)-1].id]:!!RP.done[L.pre]);
+const rOpen=L=>!!TCH||OPT.unlock||!!RP.done[L.id]||(isB(L)?L===BL[0]||!!RP.done[BL[BL.indexOf(L)-1].id]:!!RP.done[L.pre]);
 const mkPack=(c,w=[])=>{const n={};return JSON.stringify({c:c.map(([t,x,y,r=0,p={}],k)=>({id:k+1,no:n[t]=(n[t]||0)+1,t,x,y,r,p})),w:w.map(([a,b,c1,d],k)=>{const f=(i,j)=>{const t=c[i][0];return t==='battery'||t==='supply'?(j?'red':'black'):0;},p=[f(a,b),f(c1,d)].filter(Boolean);return{a:[a+1,b],b:[c1+1,d],col:p.length===1?p[0]:['yellow','blue','white','orange'][k%4]};})});};
 function rowTag(tag,V){const r=NB.rows.filter(r=>val(r,'K')===tag);if(!r.length)return'接好以後，記得按「紀錄」。';return r.some(q=>near2(num(val(q,'V')),V,.05))?'':tag==='串聯'?'電壓沒有變大。是不是兩顆電池的方向相反，互相抵消了？改好後再紀錄一次。':'這一筆的電壓不太對，檢查電路後再紀錄一次。';}
 function openR(id,bt){const L=rById(id);if(!L||!rOpen(L)||!bt&&needWho(()=>openR(id)))return;keepDesk();resume();if(HM){HM=null;document.body.classList.remove('home');$('task').hidden=true;}RM=null;probe=null;
@@ -1977,20 +2054,22 @@ function rLoad(o){if(!o||typeof o!=='object')return;for(const L of rAll()){if(o.
    只記有意義的事件（進入關卡、檢查、步驟、填空、結論…），不記滑鼠軌跡，也不記姓名。
    紀錄存在這台裝置；可以交出檔案，或在有老師專屬連結時自動送到該老師的試算表。 */
 let WHO=null,LG={ev:[],sent:0,seq:0},CFG={},skipWho=false,askThen=null;
+/* 老師帳號：關卡全開、操作不記錄。只放在這個分頁（關掉就登出），不和學生的紀錄混在一起 */
+let TCH=null;const TK='circuit-lab-te',saveTe=()=>{try{TCH?sessionStorage.setItem(TK,JSON.stringify(TCH)):sessionStorage.removeItem(TK);}catch{}};
 const LK='circuit-lab-u-',lsGet=k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
 const clsOk=s=>String(s||'').normalize('NFKC').replace(/[^\p{L}\p{N}-]/gu,'').slice(0,12),whoKey=w=>w.c+'-'+w.n;
 const curLv=()=>HM?LV[HM.i].id:RM?RM.id:'';
 /* 打開網頁就開始記錄。沒有登入老師的班級時，紀錄只留在這台裝置（AK），學生可以下載成 PDF */
-const AK='circuit-lab-anon',anonOn=()=>!WHO&&(skipWho||!canSendTo());
+const AK='circuit-lab-anon',anonOn=()=>!TCH&&!WHO&&(skipWho||!canSendTo());
 let logOn=false; // 啟動時要先讀回舊紀錄，才開始記
-function log(e,d){if(!logOn||!WHO&&!anonOn())return;const lv=d?.lv||curLv();LG.ev.push({t:Math.round(Date.now()/1000),lv,e,...d,lv});if(LG.ev.length>5000){LG.ev.splice(0,500);LG.sent=Math.max(0,LG.sent-500);LG.pb=null;}saveLog();whoBtn();if(e==='done'||e==='leave')flushSoon(Math.random()*8000);}
+function log(e,d){if(!logOn||TCH||!WHO&&!anonOn())return;const lv=d?.lv||curLv();LG.ev.push({t:Math.round(Date.now()/1000),lv,e,...d,lv});if(LG.ev.length>5000){LG.ev.splice(0,500);LG.sent=Math.max(0,LG.sent-500);LG.pb=null;}saveLog();whoBtn();if(e==='done'||e==='leave')flushSoon(Math.random()*8000);}
 /* 同一台裝置可能輪流給不同老師的班級使用，所以存檔依「老師＋班級＋座號」分開 */
 const uKey=w=>LK+(w.t?w.t.slice(-12)+'-':'')+whoKey(w);
 const saveLog=()=>{if(WHO)lsSet(uKey(WHO),{...LG,hp:HP,rp:RP,at:Date.now(),w:WHO});else if(anonOn())lsSet(AK,{...LG,hp:HP,rp:RP,at:Date.now()});};
 function anonLoad(){const o=lsGet(AK);LG=asLog(o);if(o){hLoad({...o.hp,v:2});rLoad(o.rp);}store();}
 const asLog=o=>({ev:Array.isArray(o?.ev)?o.ev.filter(evOk):[],pb:Array.isArray(o?.pb)?o.pb:null,sent:o?.sent|0,seq:0,sid:o?.sid||Math.random().toString(36).slice(2,10),sn:(Array.isArray(o?.sn)?o.sn:[]).filter(x=>x&&typeof x.p==='string'&&Number.isFinite(x.t)).slice(-6)});
 /* 換人：每位學生的進度和歷程分開放，同一台裝置可以輪流使用。k 是老師的試算表確認身分後給的憑證 */
-function setWho(c,n,k,done){if(inMode())backDesk();saveLog();WHO={c,n,t:CFG.t||'',k:k||''};const o=lsGet(uKey(WHO));LG=asLog(o);HP={done:{},w:{}};RP={done:{},st:{}};if(o){hLoad({...o.hp,v:2});rLoad(o.rp);}
+function setWho(c,n,k,done){if(TCH){TCH=TR=stuNow=null;CL=[];saveTe();}if(inMode())backDesk();saveLog();WHO={c,n,t:CFG.t||'',k:k||''};const o=lsGet(uKey(WHO));LG=asLog(o);HP={done:{},w:{}};RP={done:{},st:{}};if(o){hLoad({...o.hp,v:2});rLoad(o.rp);}
   for(const id of done||[]){if(LV.some(L=>L.id===id))HP.done[id]=true;else if(rById(id))RP.done[id]=true;}   // 換裝置時，從老師的試算表接回已完成的關卡
   skipWho=false;log('in');trimUsers();saveCfg();store();saveLog();whoBtn();flushSoon(1500);}
 /* 換人時把桌面整理乾淨：電路、記錄簿、關係圖，連「復原」也不能叫回前一位的東西 */
@@ -1999,11 +2078,11 @@ function dropWho(){if(inMode())backDesk();saveLog();WHO=null;LG=asLog();HP={done
 const users=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(LK)).map(k=>[k,lsGet(k)]);}catch{return[];}};
 /* 最多保留 45 位；已經送出的最舊紀錄先清掉 */
 function trimUsers(){const a=users().sort((x,y)=>(x[1]?.at||0)-(y[1]?.at||0));for(const [k,o] of a.slice(0,Math.max(0,a.length-45)))if(k!==uKey(WHO)&&(o?.sent||0)>=(o?.ev?.length||0))localStorage.removeItem(k);}
-const saveCfg=()=>lsSet('circuit-lab-cfg',{who:WHO,cfg:CFG});
+const saveCfg=()=>lsSet('circuit-lab-cfg',{who:WHO,cfg:CFG,te:!!TCH});
 
 /* ---- 摘要：每一關 [完成, 嘗試次數, 秒數, 提示數] ---- */
 const TRY=['judge','trip','step','sub','cloze'];
-function sumLv(ev){const o={};let p=null;for(const x of ev){if(!x.lv)continue;const s=o[x.lv]=o[x.lv]||[0,0,0,0];if(p&&p.lv===x.lv&&x.e!=='open')s[2]+=Math.min(Math.max(x.t-p.t,0),120);p=x;if(x.e==='done')s[0]=1;if(TRY.includes(x.e))s[1]++;if(x.e==='hint'||x.e==='sol')s[3]++;}return o;}
+function sumLv(ev){const o=Object.create(null);let p=null;for(const x of ev){if(!x.lv)continue;const s=o[x.lv]=o[x.lv]||[0,0,0,0];if(p&&p.lv===x.lv&&x.e!=='open')s[2]+=Math.min(Math.max(x.t-p.t,0),120);p=x;if(x.e==='done')s[0]=1;if(TRY.includes(x.e))s[1]++;if(x.e==='hint'||x.e==='sol')s[3]++;}return o;}
 
 /* ---- 自動送出（老師有自己架試算表時） ---- */
 let sending=false,fails=0,flT=0,lastErr='';
@@ -2024,35 +2103,39 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 
 /* ---- 登記與交出 ---- */
 /* 右上角的按鈕：登入後顯示座號；有老師的連結但還沒登入是「登入」；沒有連結就是「學習歷程」 */
-function whoBtn(){const b=$('bWho'),lk=!WHO&&canSendTo();b.hidden=false;b.classList.toggle('go',lk);if(WHO)b.textContent=`${WHO.c}-${WHO.n}`;else if(lk)b.textContent='登入';else b.innerHTML='<span>學習</span>歷程';b.title=WHO?'我的學習歷程、換下一位同學':lk?'登入老師的班級':'我的學習歷程';}
+function whoBtn(){const b=$('bWho'),lk=!WHO&&!TCH&&canSendTo();b.hidden=false;b.classList.toggle('go',lk);if(TCH)b.textContent='老師';else if(WHO)b.textContent=`${WHO.c}-${WHO.n}`;else if(lk)b.textContent='登入';else b.innerHTML='<span>學習</span>歷程';b.title=TCH?'看全班的學習歷程、登出':WHO?'我的學習歷程、換下一位同學':lk?'登入老師的班級':'我的學習歷程';}
 /* 進關卡前先登記；老師可以選擇不記錄 */
-function needWho(then){if(WHO||skipWho||!canSendTo())return false;askThen=then;openWho();return true;}
-function openWho(){$('whErr').textContent='';$('whN').value=$('whP').value=$('whL').value='';$('whOk').textContent='登入';whNet=false;$('whTB').hidden=true;whForm();if(!$('dWho').open)$('dWho').showModal();askGas();}
-let whNet=false,whBusy=false;
+function needWho(then){if(WHO||TCH||skipWho||!canSendTo())return false;askThen=then;openWho();return true;}
+function openWho(){$('whErr').textContent='';$('whN').value=$('whP').value=$('whL').value='';whNet=false;$('whTB').hidden=true;whForm();if(!$('dWho').open)$('dWho').showModal();askGas();}
+let whNet=false,whBusy=false,gasV=0;const WHI='系統會記錄你怎麼操作和闖關，幫助老師了解哪裡需要再說明。只記班級和座號，請不要輸入姓名。';
 /* 依老師的設定決定要不要選班級、要不要通行碼 */
-function whForm(){const ks=(CFG.k||'').split(',').filter(Boolean),c0=$('whS').value||$('whC').value||CFG.lc||'';$('whC').hidden=ks.length>0;$('whS').hidden=!ks.length;$('whS').innerHTML='<option value="">選擇班級</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');if(ks.includes(c0))$('whS').value=c0;$('whC').value=ks.length?'':c0;$('whPL').hidden=!(canSendTo()&&CFG.a);for(const i of['whP','suP'])$(i).inputMode=CFG.tx?'text':'numeric';const lk=canSendTo();$('whF').hidden=$('whB').hidden=!lk;$('whH').textContent=lk?'登入':'使用老師的連結';$('whI').textContent=lk?'系統會記錄你怎麼操作和闖關，幫助老師了解哪裡需要再說明。只記班級和座號，請不要輸入姓名。':'老師如果有給你專屬連結，貼上後，學習歷程就會自動送給老師。沒有連結也沒關係，下課前下載 PDF 交給老師就可以。';if(!lk)$('whTB').hidden=false;
-  $('whTo').innerHTML=canSendTo()?`學習歷程會送給：<b>${esc(CFG.nm||'老師的試算表')}</b>`:'';$('whT').hidden=!own||!lk;$('whT').textContent=canSendTo()?'老師不對？換成我的老師':'老師有給你連結嗎？';}
+function whForm(){const ks=(CFG.k||'').split(',').filter(Boolean),c0=$('whS').value||$('whC').value||CFG.lc||'';$('whC').hidden=ks.length>0;$('whS').hidden=!ks.length;$('whS').innerHTML='<option value="">選擇班級</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');if(ks.includes(c0))$('whS').value=c0;$('whC').value=ks.length?'':c0;$('suP').inputMode=CFG.tx?'text':'numeric';const lk=canSendTo();$('whF').hidden=$('whB').hidden=!lk;$('whH').textContent=lk?'登入':'使用老師的連結';$('whI').textContent=lk?WHI:'老師如果有給你專屬連結，貼上後，學習歷程就會自動送給老師。沒有連結也沒關係，下課前下載 PDF 交給老師就可以。';if(!lk)$('whTB').hidden=false;
+  $('whTo').innerHTML=canSendTo()?`學習歷程會送給：<b>${esc(CFG.nm||'老師的試算表')}</b>`:'';$('whT').hidden=!own||!lk;$('whT').textContent=canSendTo()?'老師不對？換成我的老師':'老師有給你連結嗎？';whPin();}
+/* 座號 0 是老師，一定要通行碼，而且可能有英文字 */
+const whTe=()=>canSendTo()&&/^\s*0+\s*$/.test($('whN').value.normalize('NFKC'));
+function whPin(){const t=whTe();$('whPL').hidden=!(canSendTo()&&(CFG.a||t));const m=CFG.tx||t?'text':'numeric';if($('whP').inputMode!==m)$('whP').inputMode=m;$('whOk').textContent=t?'老師登入':whNet?'先開始，晚點再送':'登入';if(canSendTo()){$('whI').textContent=t?'老師帳號會打開所有關卡，操作不會記錄，還可以看全班的學習歷程。':WHI;$('whTo').hidden=$('whSkip').hidden=$('whB').querySelector('.fine').hidden=t;}}
+$('whN').addEventListener('input',whPin);
 /* 問老師的試算表：有沒有建名單、有哪些班。只會得到班級名稱，不會得到學生資料 */
-async function askGas(){if(!canSendTo())return;const t=CFG.t;try{const r=await fetch(gasUrl(t),{signal:AbortSignal.timeout?.(30000)}),j=await r.json();if(CFG.t!==t||!j?.ok)return;CFG.a=j.auth===true;CFG.tx=j.num===false;if(CFG.a&&Array.isArray(j.cls))CFG.k=j.cls.map(clsOk).filter(Boolean).slice(0,60).join(',');saveCfg();if($('dWho').open)whForm();whoBtn();}catch{}}
+async function askGas(){if(!canSendTo())return;const t=CFG.t;try{const r=await fetch(gasUrl(t),{signal:AbortSignal.timeout?.(30000)}),j=await r.json();if(CFG.t!==t||!j?.ok)return;CFG.a=j.auth===true;CFG.tx=j.num===false;gasV=j.v|0;if(CFG.a&&Array.isArray(j.cls))CFG.k=j.cls.map(clsOk).filter(Boolean).slice(0,60).join(',');saveCfg();if($('dWho').open)whForm();whoBtn();}catch{}}
 const canSendTo=()=>own&&!!CFG.t;
 const signIn=(c,n,p)=>post(CFG.t,{a:'in',c,n,p:String(p).normalize('NFKC').trim()});
 const SAY={auth:'班級、座號或通行碼不對，再檢查一次。',lock:'試太多次了，請等 5 分鐘，或請老師幫忙。',net:'連不上老師的試算表。檢查網路後再按一次；也可以先開始闖關，等一下再送。',busy:'現在很多人同時登入，請再按一次。'};
-$('whOk').onclick=async()=>{if(whBusy)return;const c=clsOk($('whS').hidden?$('whC').value:$('whS').value),n=parseInt(String($('whN').value).normalize('NFKC'),10);if(!c||!(n>0&&n<1000)){$('whErr').textContent='請填班級，以及數字的座號。';return;}
+$('whOk').onclick=async()=>{if(whBusy)return;const c=clsOk($('whS').hidden?$('whC').value:$('whS').value),n=parseInt(String($('whN').value).normalize('NFKC'),10);if(whTe()){teIn(c);return;}if(!c||!(n>0&&n<1000)){$('whErr').textContent='請填班級，以及數字的座號。';return;}
   let k='',done=[];if(canSendTo()&&CFG.a&&!whNet){if(!$('whP').value.trim()){$('whErr').textContent='請輸入老師給你的通行碼。';return;}whBusy=true;$('whErr').textContent='';$('whOk').textContent='確認中…';const j=await signIn(c,n,$('whP').value);whBusy=false;$('whOk').textContent='登入';
     if(!j?.ok){$('whErr').textContent=SAY[j?.err]||SAY.busy;if(j?.err==='net'){whNet=true;$('whOk').textContent='先開始，晚點再送';}return;}k=String(j.k||'');done=Array.isArray(j.done)?j.done:[];}
   CFG.lc=c;setWho(c,String(n),k,done);const f=askThen;askThen=null;$('dWho').close();if($('dLv').open)lvMenu();f?.();};
-for(const i of['whC','whS','whN','whP'])$(i).addEventListener('input',()=>{if(whNet){whNet=false;$('whOk').textContent='登入';}});
+for(const i of['whC','whS','whN','whP'])$(i).addEventListener('input',()=>{if(whNet){whNet=false;whPin();}});
 $('whT').onclick=()=>{$('whTB').hidden=!$('whTB').hidden;if(!$('whTB').hidden)$('whL').focus();};
 $('whLO').onclick=()=>{const h=$('whL').value.match(/#t=\S+/);if(!h||!readLink(h[0])){$('whErr').textContent='這不是老師的連結。請把老師給的整段網址貼上來。';return;}try{history.replaceState(null,'',h[0]);}catch{}$('whErr').textContent='';$('whTB').hidden=true;$('whS').value=$('whC').value='';whForm();askGas();};
 $('whSkip').onclick=()=>{if(!WHO){skipWho=true;anonLoad();if($('dLv').open)lvMenu();}const f=askThen;askThen=null;$('dWho').close();f?.();};
 for(const i of['whN','whP'])$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('whOk').click();});
 const pName=id=>{const L=LV.find(L=>L.id===id);if(L)return`配線 ${L.g} ${L.n}`;const R=rById(id);return R?(isB(R)?`研究基礎 ${BL.indexOf(R)+1} `:'研究開放 ')+R.n:id;};
-function openSub(){const s=sumLv(LG.ev),k=lvIds().filter(i=>s[i]),nf=LG.ev.filter(x=>!x.lv&&x.e!=='visit').length;$('suT').textContent=WHO?`${whoT(WHO.c,WHO.n)}的學習歷程`:'我的學習歷程';
+function openSub(){if(TCH){openTe();return;}const s=sumLv(LG.ev),k=lvIds().filter(i=>s[i]),nf=LG.ev.filter(x=>!x.lv&&x.e!=='visit').length;$('suT').textContent=WHO?`${whoT(WHO.c,WHO.n)}的學習歷程`:'我的學習歷程';
   $('suB').innerHTML=(LG.ev.length?`<p style="margin:0 0 8px">從 ${ymd(LG.ev[0].t)} ${hm(LG.ev[0].t)} 開始記錄${nf?`，自由探索有 ${nf} 筆紀錄`:''}。</p>`:'')+(k.length?'<div class="scroll"><table class="tb"><tr><th>關卡</th><th>結果</th><th>嘗試</th><th>時間</th><th>提示</th></tr>'+k.map(i=>`<tr><td>${esc(pName(i))}</td><td>${s[i][0]?'完成':'進行中'}</td><td>${s[i][1]} 次</td><td>${Math.max(1,Math.round(s[i][2]/60))} 分</td><td>${s[i][3]||'—'}</td></tr>`).join('')+'</table></div>':'<p>還沒有關卡紀錄。</p>');
   $('suF').hidden=!!WHO;$('suC').value=CFG.lc||'';$('suN').value=CFG.ln||'';$('suW').hidden=true;$('suOut').textContent=WHO?'換下一位同學（登出）':'換下一位同學';
   const need=own&&!!WHO?.t&&CFG.a&&!WHO.k;$('suPL').hidden=!need;$('suP').value='';$('suSend').hidden=!canSend()&&!need;$('suM').textContent=need?'還沒有確認身分。輸入通行碼，就能把歷程送給老師。':canSend()?(pend2()<=0?'全部都送到老師那裡了。':`還有 ${pend2()} 筆等待送出。`):'';if(!$('dSub').open)$('dSub').showModal();}
 $('bPdf').onclick=()=>{$('dSet').close();openSub();};$('bLk').onclick=()=>{$('dSet').close();askThen=null;openWho();};
-$('bWho').onclick=()=>{if(!WHO&&canSendTo()){askThen=null;openWho();}else openSub();};
+$('bWho').onclick=()=>{if(TCH)openTe();else if(!WHO&&canSendTo()){askThen=null;openWho();}else openSub();};
 const fname=s=>s.replace(/[^\w\u4e00-\u9fff.-]/g,'');
 function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(text instanceof Blob?text:new Blob([text],{type:'application/json'}));a.download=fname(name);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
 /* 壓縮成一段文字，方便貼到作業裡 */
@@ -2189,10 +2272,13 @@ function analyse(){const ids=lvIds().filter(id=>CL.some(s=>s.ev.some(x=>x.lv===i
   hard.sort((a,b)=>b.n-a.n||b.n/b.of-a.n/a.of);
   const help=CL.map((s,i)=>{const r=[];for(const id of ids){const q=sums[i][id];if(!q)continue;if(!q[0]&&q[1]>=4)r.push(`${pName(id)}：試了 ${q[1]} 次還沒完成`);else if(q[1]>=8)r.push(`${pName(id)}：試了 ${q[1]} 次才完成`);if(s.ev.some(x=>x.lv===id&&x.e==='sol'))r.push(`${pName(id)}：看了參考接法`);}return{s,r};}).filter(x=>x.r.length).sort((a,b)=>b.r.length-a.r.length);
   return{ids,sums,hard,help};}
-function renderT(){const box=$('tcOut');if(!CL.length){box.innerHTML='<p class="fine">還沒有資料。</p>';return;}const A=analyse(),nm=s=>esc(s.c+'-'+s.n);
-  box.innerHTML=`<h3>${CL.length} 位學生的進度</h3><div class="scroll tall"><table class="tb mx"><tr><th class="name">學生</th>${A.ids.map(i=>`<th title="${esc(pName(i))}">${esc(LV.find(L=>L.id===i)?.g||(i[0]==='b'?'基礎'+i.slice(1):'開放'+i.slice(1)))}</th>`).join('')}</tr>${CL.map((s,k)=>`<tr><td class="name">${nm(s)}</td>${A.ids.map(i=>{const q=A.sums[k][i];return q?`<td class="${q[0]?'on':'go2'}" title="${esc(pName(i))}：${q[1]} 次、${Math.round(q[2]/60)} 分、提示 ${q[3]}">${q[0]?'✓':'…'} ${q[1]}</td>`:'<td></td>';}).join('')}</tr>`).join('')}</table></div><p class="fine">✓ 已完成，… 進行中，數字是嘗試次數。</p>
+let stuNow=null;
+const mdhm=t=>{const d=new Date(t*1000);return`${d.getMonth()+1}/${d.getDate()} ${hm(t)}`;};
+function renderT(){const box=$('tcOut'),no=TCH&&TR?TR.seat.filter(n=>!CL.some(s=>s.n===n)).sort((a,b)=>a-b):[],noT=no.length?`<p>${TR.d?'這段時間':'目前'}沒有紀錄的座號：${no.map(esc).join('、')}</p>`:'';if(stuNow){const s=CL.find(s=>s.c+'-'+s.n===stuNow);if(s){renderStu(s);return;}stuNow=null;}
+  if(!CL.length){box.innerHTML=TCH?(TR?'<p>這一班'+(TR.d?'在這段時間':'')+'還沒有學習歷程。</p>'+noT:''):'<p class="fine">還沒有資料。</p>';return;}const A=analyse(),nm=s=>esc(s.c+'-'+s.n),btn=s=>`<button class="stu" data-s="${nm(s)}">${nm(s)}</button>`;
+  box.innerHTML=`<h3>${CL.length} 位學生的進度</h3><div class="scroll tall"><table class="tb mx"><tr><th class="name">學生</th><th>最後操作</th>${A.ids.map(i=>`<th title="${esc(pName(i))}">${esc(LV.find(L=>L.id===i)?.g||(i[0]==='b'?'基礎'+i.slice(1):'開放'+i.slice(1)))}</th>`).join('')}</tr>${CL.map((s,k)=>`<tr><td class="name">${btn(s)}</td><td>${s.ev.length?mdhm(s.ev[s.ev.length-1].t):''}</td>${A.ids.map(i=>{const q=A.sums[k][i];return q?`<td class="${q[0]?'on':'go2'}" title="${esc(pName(i))}：${q[1]} 次、${Math.round(q[2]/60)} 分、提示 ${q[3]}">${q[0]?'✓':'…'} ${q[1]}</td>`:'<td></td>';}).join('')}</tr>`).join('')}</table></div><p class="fine">✓ 已完成，… 進行中，數字是嘗試次數。按座號可以看這位學生做了什麼。</p>${noT}
   <h3>全班共同的困難</h3>${A.hard.length?'<div class="hd2">'+A.hard.slice(0,25).map(h=>`<div><span><b>${esc(pName(h.id))}</b>${esc(h.t)}</span><i><u style="width:${h.n/h.of*100}%"></u></i><output>${h.n} / ${h.of} 人</output></div>`).join('')+'</div>':'<p>目前沒有明顯的困難。</p>'}
-  <h3>可以多關心的學生</h3>${A.help.length?'<ul>'+A.help.slice(0,15).map(x=>`<li><b>${nm(x.s)}</b>　${x.r.slice(0,4).map(esc).join('；')}</li>`).join('')+'</ul>':'<p>目前沒有。</p>'}
+  <h3>可以多關心的學生</h3>${A.help.length?'<ul>'+A.help.slice(0,15).map(x=>`<li>${btn(x.s)}　${x.r.slice(0,4).map(esc).join('；')}</li>`).join('')+'</ul>':'<p>目前沒有。</p>'}
   <h3>請 AI 幫忙診斷</h3><p class="fine">會先把班級座號換成代號，再產生給 AI 看的摘要。學生在「證據和理由」自己打的字會保留，請先看過，確認沒有寫到姓名。</p><div class="row2" style="flex-wrap:wrap"><button id="tcAI" class="go">複製去識別化摘要</button>${own?'<button id="tcMd">下載摘要</button><button id="tcAll">下載全班合併檔</button>':''}</div><p id="tcMsg" class="fine" role="status"></p><details><summary>代號對照表（只有您看得到，不要交給 AI）</summary><p id="tcMap" class="map"></p></details>`;
   codes();$('tcMap').textContent=CL.map(s=>`${s.id}＝${s.c}-${s.n}`).sort().join('　');
   $('tcAI').onclick=()=>copy(aiText(),$('tcMsg'),'已複製。貼給 AI，就會依全班的歷程做診斷。');if(own){$('tcMd').onclick=()=>dl('電路歷程_去識別化摘要.md',aiText());$('tcAll').onclick=()=>dl('電路歷程_全班合併.json',JSON.stringify({app:'circuit-lab',v:1,list:CL.map(({c,n,ev})=>({c,n,ev}))}));}}
@@ -2219,7 +2305,28 @@ ${A.hard.map(h=>`- ${P1(h.id)}｜${h.t}｜${h.n}/${h.of}`).join('\n')||'- 沒有
 $('tcFile').onchange=async e=>{let ok=0,bad=[];for(const f of e.target.files){try{ok+=addData(/\.pdf$/i.test(f.name)||f.type==='application/pdf'?await pdfData(f):JSON.parse(await f.text()));}catch{bad.push(f.name);}}e.target.value='';renderT();$('tcIn').textContent=`讀入 ${ok} 份歷程。${bad.length?'讀不出來：'+bad.slice(0,5).join('、'):''}`;};
 $('tcPaste').onclick=async()=>{let ok=0,bad=0;for(const t of $('tcTxt').value.match(/CL1[zt]\.[\w-]+/g)||[]){try{ok+=addData(JSON.parse(await unzip(t)));}catch{bad++;}}if(ok){$('tcTxt').value='';renderT();}$('tcIn').textContent=ok||bad?`讀入 ${ok} 份歷程。${bad?`${bad} 段代碼不完整。`:''}`:'找不到歷程代碼，代碼的開頭是 CL1。';};
 $('tcClr').onclick=()=>{CL=[];renderT();$('tcIn').textContent='已清除。';};
-$('bTeach').onclick=()=>{$('dSet').close();tTab('a');$('dTeach').showModal();renderT();};
+$('bTeach').onclick=()=>{$('dSet').close();openTe();};
+/* ---- 一位學生的流水帳：重新登入或停了 40 分鐘以上，就算另一次 ---- */
+function renderStu(s){const box=$('tcOut'),m=sumLv(s.ev),ids=lvIds().filter(i=>m[i]),say=x=>{try{return String(sayEv(x,true)||'');}catch{return'';}},G=[];let g=null,p=0;
+  for(const x of s.ev){const t=say(x);if(!t)continue;if(!g||x.e==='in'||x.t-p>2400)G.push(g={t0:x.t,t1:x.t,a:0,L:[]});g.a+=Math.min(Math.max(x.t-p,0),120)*(g.L.length?1:0);p=g.t1=x.t;const l=g.L[g.L.length-1];if(l&&l.s===t&&l.lv===x.lv&&x.t-l.t<600){l.k++;continue;}g.L.push({t:x.t,lv:x.lv,s:t,k:1});}
+  const bad=ids.map(i=>[i,trouble(s.ev,i)]).filter(x=>x[1].length);
+  box.innerHTML=`<div class="row2 stb"><button id="stBk">回到全班</button><h3>${esc(whoT(s.c,s.n))}</h3></div>${ids.length?'<div class="scroll"><table class="tb"><tr><th>關卡</th><th>結果</th><th>嘗試</th><th>時間</th><th>提示</th></tr>'+ids.map(i=>`<tr><td>${esc(pName(i))}</td><td>${m[i][0]?'完成':'進行中'}</td><td>${m[i][1]} 次</td><td>${Math.max(1,Math.round(m[i][2]/60))} 分</td><td>${m[i][3]||'—'}</td></tr>`).join('')+'</table></div>':'<p>還沒有關卡紀錄。</p>'}
+  ${bad.length?'<h3>遇到的困難</h3><ul>'+bad.map(([i,L])=>`<li><b>${esc(pName(i))}</b>　${L.map(esc).join('；')}</li>`).join('')+'</ul>':''}<h3>操作過程</h3>${G.reverse().map((g,i)=>{let lv=null;return`<details class="ses"${i?'':' open'}><summary>${ymd(g.t0)} ${hm(g.t0)} 到 ${hm(g.t1)}，操作大約 ${Math.max(1,Math.round(g.a/60))} 分鐘</summary><ol>${g.L.map(l=>{const h=l.lv!==lv?`<li class="lv">${l.lv?esc(pName(l.lv)):'自由探索'}</li>`:'';lv=l.lv;return h+`<li><time>${hm(l.t)}</time><span>${esc(l.s)}${l.k>1?`（${l.k} 次）`:''}</span></li>`;}).join('')}</ol></details>`;}).join('')}`;
+  $('stBk').onclick=()=>{const k=stuNow;stuNow=null;renderT();[...$('tcOut').querySelectorAll('.stu')].find(b=>b.dataset.s===k)?.focus();};}
+$('tcOut').addEventListener('click',e=>{const b=e.target.closest('.stu');if(b){stuNow=b.dataset.s;renderT();$('stBk')?.focus({preventScroll:true});$('dTeach').scrollTop=0;}});
+/* ---- 老師帳號：從自己的試算表直接讀全班紀錄 ---- */
+let TR=null,teN=0;
+async function teIn(c){const e=$('whErr'),b=$('whOk'),p=$('whP').value;if(whBusy)return;if(!c){e.textContent='請選擇班級。';return;}if(!p.trim()){e.textContent='請輸入老師的通行碼。';return;}whBusy=true;e.textContent='';b.textContent='確認中…';const t=CFG.t,j=await signIn(c,'0',p);whBusy=false;whPin();if(CFG.t!==t||!$('dWho').open)return;
+  if(!j?.ok||!j.te){e.textContent=j?.err==='net'?'連不上試算表。檢查網路後再按一次。':j?.err==='lock'?SAY.lock:gasV&&gasV<3?'這份試算表還在用舊版程式，沒有老師帳號。請重新貼上程式碼，並部署新版本。':'通行碼不對，或這個老師帳號還不能用。請看試算表「名單」右邊的「狀態」欄。';return;}
+  saveLog();if(inMode())backDesk();WHO=null;skipWho=false;LG=asLog();HP={done:{},w:{}};RP={done:{},st:{}};TCH={c,t,k:String(j.k)};CL=[];TR=null;stuNow=null;$('whP').value='';saveTe();saveCfg();store();whoBtn();const f=askThen;askThen=null;$('dWho').close();if($('dLv').open)lvMenu();if(f)f();else openTe();tip('老師登入了：所有關卡都打開了，操作不會記錄。',5000);}
+/* 登出：清掉闖關進度和讀進來的學生資料，桌面上的電路留著 */
+function teOut(msg){if(inMode())backDesk();TCH=null;CL=[];TR=null;stuNow=null;teN++;HP={done:{},w:{}};RP={done:{},st:{}};saveTe();saveCfg();store();renderT();$('dTeach').close();if($('dLv').open)$('dLv').close();whoBtn();tip(msg||'老師已經登出。',4000);}
+function openTe(){const on=!!TCH;tTab('a');$('tcT').hidden=!on;$('tcF').hidden=on;$('tcH').textContent=on?'全班學習歷程':'老師彙整學習歷程';$('tbAs').textContent=on?'直接讀您的試算表':'讀學生的 PDF 或試算表匯出檔';if(!$('dTeach').open)$('dTeach').showModal();teShow();if(on)teLoad(TR?.want||'');}
+function teShow(){const d=+$('teD').value;if(TCH&&TR){TR.d=d;const t0=d?(d===1?new Date().setHours(0,0,0,0):Date.now()-d*864e5)/1000:0,ids=new Map(CL.map(s=>[s.c+'-'+s.n,s.id]));CL=[];addData({app:'circuit-lab',list:t0?TR.list.map(s=>({...s,ev:s.ev.filter(x=>x.t>=t0)})).filter(s=>s.ev.length):TR.list});if(CL.every(s=>ids.has(s.c+'-'+s.n)))for(const s of CL)s.id=ids.get(s.c+'-'+s.n);$('teC').innerHTML=TR.cls.map(c=>`<option${c===TR.want?' selected':''}>${esc(c)}</option>`).join('');}renderT();}
+async function teLoad(want){const me=++teN,k=TCH;$('teM').textContent='讀取中…';$('teR').disabled=true;const j=await post(k.t,{a:'view',c:k.c,n:'0',k:k.k,want});if(me!==teN||TCH!==k)return;$('teR').disabled=false;
+  if(j?.err==='auth'){teOut('老師的登入已經過期，或通行碼換過了，請重新登入。');return;}if(!j?.ok||!Array.isArray(j.list)){$('teM').textContent=(TR?'這次沒有更新成功，下面是之前的資料。':'讀不到試算表。')+'請檢查網路，再按「重新整理」。';return;}
+  TR={want:clsOk(j.want),cls:(j.cls||[]).map(clsOk),seat:(j.seat||[]).map(String),list:j.list};$('teM').textContent=TR.want?`${hm(Date.now()/1000)} 更新`:'名單上還沒有學生。';teShow();}
+$('teC').onchange=e=>{stuNow=null;teLoad(e.target.value);};$('teD').onchange=teShow;$('teR').onclick=()=>teLoad(TR?.want||'');$('teO').onclick=()=>teOut();$('teG').onclick=()=>$('dTeach').close();
 const tTab=t=>{press('tbA',t==='a');press('tbB',t==='b');$('tcA').hidden=t!=='a';$('tcB').hidden=t!=='b';};$('tbA').onclick=()=>tTab('a');$('tbB').onclick=()=>tTab('b');
 /* ---- 架設試算表收件 ---- */
 const gasCode=()=>$('gas').textContent.trim().replace('__PAGE__',()=>JSON.stringify(own?location.href.split(/[?#]/)[0]:'https://jjpong.github.io/lab/circuitLab.html')).replace('__SAY__',()=>`const DIAG = ${JSON.stringify(DIAG)};\n${sayEv.toString()}`).replace('__LEVELS__',()=>JSON.stringify(lvIds().map(i=>[i,pName(i)])));
@@ -2298,8 +2405,11 @@ if(!boot)loadPre(0);const h0=LV.findIndex(L=>L.id===hv);
 let again=false,late=false;if(cf?.cfg)CFG.ln=String(parseInt(cf.cfg.ln,10)||'');
 if(!CFG.t){const o=cf?.who?.c&&!cf.who.t?lsGet(uKey({c:clsOk(cf.who.c),n:String(cf.who.n)})):lsGet(AK);if(cf?.who){CFG.lc=clsOk(cf.who.c);CFG.ln=String(cf.who.n);cf.who=null;}LG=asLog(o);late=LG.ev.filter(x=>x.e!=='visit').length>2&&Date.now()-(o?.at||0)>24e5;}
 if(cf?.who?.c&&cf.who.n){const w={c:clsOk(cf.who.c),n:String(parseInt(cf.who.n,10)||1),t:gasId(cf.who.t||''),k:String(cf.who.k||'').slice(0,80)},o=lsGet(uKey(w));if(w.t===(CFG.t||'')&&Date.now()-(o?.at||0)<24e5){WHO=w;LG=asLog(o);}else{HP={done:{},w:{}};RP={done:{},st:{}};hv=rv=null;again=true;saveCfg();store();}}
-const fresh=(viaLink||again)&&!WHO;if(fresh){HP={done:{},w:{}};RP={done:{},st:{}};cleanDesk();store();}
-logOn=true;$('bLk').hidden=!own;whoBtn();if(h0>=0&&!fresh)openLv(h0,1);else if(!fresh&&typeof rv==='string'&&rById(rv))openR(rv,1);whoBtn();flushSoon(3000+Math.random()*6000);if((viaLink||again)&&!WHO)setTimeout(openWho,300);else askGas();
+/* 老師：同一個分頁重新整理後不用再登入。分頁關掉就等於登出 */
+if(CFG.t)try{const o=JSON.parse(sessionStorage.getItem(TK));if(o?.t===CFG.t&&parseInt(o.k,10)>Date.now()){TCH={c:clsOk(o.c),t:o.t,k:String(o.k).slice(0,90)};WHO=null;LG=asLog();again=false;}}catch{}
+if(cf?.te&&!TCH&&!WHO)again=true;saveTe();saveCfg();
+const fresh=(viaLink||again)&&!WHO&&!TCH;if(fresh){HP={done:{},w:{}};RP={done:{},st:{}};cleanDesk();store();}
+logOn=true;$('bLk').hidden=!own;whoBtn();if(h0>=0&&!fresh)openLv(h0,1);else if(!fresh&&typeof rv==='string'&&rById(rv))openR(rv,1);whoBtn();flushSoon(3000+Math.random()*6000);if(fresh)setTimeout(openWho,300);else askGas();
 if(!LG.ev.length||Date.now()/1000-LG.ev[LG.ev.length-1].t>600)log('visit');
 /* 隔了一節課以上：可能換人用了，問一下再繼續 */
 if(late){const d=Object.keys(HP.done).length+Object.keys(RP.done).length,x=LG.ev.filter(x=>x.e!=='visit').pop();$('nwT').textContent=`上次使用是 ${ymd(x.t)} ${hm(x.t)}${d?`，完成了 ${d} 關`:''}${CFG.ln?`（${whoT(CFG.lc,CFG.ln)}）`:''}。`;setTimeout(()=>$('dNew').showModal(),300);}
