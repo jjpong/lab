@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>電路實驗台</title>
-<meta name="claude:search" content="國中理化用的互動電路模擬器。在綠色桌墊上拖放電池、開關、燈泡、導體棒等元件接成電路，用安培計和伏特計測量，切換微觀觀點看自由電子和碳鋅電池剖面，並用可自訂變因欄位的實驗記錄簿記錄數據、畫關係圖。circuit simulator, electricity lab, data table and scatter chart, Ohm's law.">
-<meta name="description" content="拖拉元件、接線組成電路，用安培計和伏特計測量；可切換微觀觀點看自由電子，用導體棒探究材料、長度、截面積、溫度對電阻的影響，並用實驗記錄簿設計表格、記錄數據和畫關係圖。">
+<meta name="claude:search" content="國中理化用的互動電路模擬器。在綠色桌墊上拖放電池、開關、燈泡、導體棒等元件接成電路，用安培計和伏特計測量，切換微觀觀點看自由電子和碳鋅電池剖面，用可自訂變因欄位的實驗記錄簿記錄數據、畫關係圖，並有八關家庭配線挑戰。circuit simulator, electricity lab, data table and scatter chart, Ohm's law.">
+<meta name="description" content="拖拉元件、接線組成電路，用安培計和伏特計測量；可切換微觀觀點看自由電子，用導體棒探究影響電阻的因素，用實驗記錄簿記錄數據和畫關係圖，還有家庭配線挑戰關卡。">
 <meta name="category" content="熱、電與磁">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -41,6 +41,7 @@ header .sp{flex:1}
   <h1>電路實驗台</h1>
   <span class="sp"></span>
   <button id="bPreset">範例電路</button>
+  <button id="bHome">配線挑戰</button>
   <button id="bNote" aria-pressed="false" aria-controls="nb">實驗記錄簿</button>
   <button id="bSet" class="ic" aria-label="設定" title="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
   <button id="bHelp" class="ic" aria-label="操作說明" title="操作說明"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3"/><path d="M12 18.2v.1"/></svg></button>
@@ -105,6 +106,7 @@ body.low #pal .tile{grid-row:2}
 </style>
 <main id="lab">
   <nav id="pal" aria-label="元件盤"></nav>
+  <aside id="task" hidden aria-label="配線任務"><div class="th"><h2 id="tkT"></h2><button id="tkL">選關卡</button><button id="tkX">離開</button></div><div id="tkBody"></div></aside>
   <div id="board">
     <canvas id="cv" tabindex="0" aria-label="電路桌面。選取元件後可用方向鍵移動、R 旋轉、Delete 刪除。"></canvas>
     <div id="top">
@@ -178,6 +180,20 @@ body.low #lab{display:grid;grid-template:'b' minmax(0,1fr) 'n' auto 'p' auto/min
 body.nbtight #ask{display:none}
 @media(max-width:600px){.calc{grid-template-columns:minmax(0,1fr) 64px}}
 </style>
+<style>
+#task{flex:none;width:calc(330px*var(--u));background:var(--card);color:var(--ink);overflow-y:auto;padding:10px 14px 18px}
+#task .th{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#task h2{flex:1 1 100%;margin:0;font-size:calc(20px*var(--u));line-height:1.3}#task .th button{min-height:calc(38px*var(--u));flex:1}
+.ms{margin:10px 0}.row2{display:flex;gap:8px;margin-top:10px}.row2 button{flex:1;padding:0 8px}#tkGo{background:var(--sun);color:#2b2200;font-weight:800;font-size:calc(18px*var(--u))}#tkNx{background:light-dark(#1d5b49,#5fd0a8);color:light-dark(#fff,#0b2a21);font-weight:800}
+.rs{list-style:none;padding:0;margin:0;display:grid;gap:6px}.rs li{display:flex;gap:10px;padding:7px 10px;border-radius:10px;background:var(--soft)}.rs .x{background:light-dark(#fde3df,#55221d)}.rs .y b{color:light-dark(#16704a,#6fe0b0)}.rs .x b{color:light-dark(#b3231a,#ff9d94)}
+.win{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--sun);color:#2b2200}.win b{display:block;font-size:calc(18px*var(--u))}
+#task details{margin-top:8px}#task summary{cursor:pointer;min-height:32px}#task .scroll{overflow-x:auto}#task table{border-collapse:collapse;width:100%;font-size:calc(14px*var(--u));text-align:center}#task th,#task td{border:1px solid var(--line);padding:4px 5px}#task th{background:var(--soft);font-weight:600}#task td.on{background:#ffe27a;color:#2b2200;font-weight:700}#task td.bad{background:light-dark(#fde3df,#55221d)}
+.hs{margin:10px 0 0;padding:8px 12px 8px 30px;background:var(--soft);border-radius:10px}.hs li+li{margin-top:6px}.fine{font-size:calc(14px*var(--u));color:var(--mute);margin:8px 0 0;line-height:1.5}.warn2{border-top:1px solid var(--line);padding-top:8px}
+body.home #top{bottom:0}body.home #alarm{margin:auto auto 14px;pointer-events:none}body.home #bOhm,body.home #pal,body.home #bNote,body.home #nb{display:none}body.low #task{grid-area:p;width:auto;max-height:42vh}
+@media(min-width:1000px) and (min-aspect-ratio:6/5){body.low.home #lab{grid-template:'p b' minmax(0,1fr)/auto minmax(0,1fr)}body.low #task{width:calc(330px*var(--u));max-height:none}}
+@media(max-width:480px){#bFull{display:none!important}header button{padding:0 8px}}
+#lvL{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(210px*var(--u)),1fr));gap:12px}#lvL button{padding:0 0 10px;text-align:left;overflow:hidden;display:block;font-weight:700}#lvL canvas{width:100%;aspect-ratio:16/9;display:block;margin-bottom:8px}#lvL span,#lvL small{display:block;padding:0 12px}#lvL small{font-weight:400;font-size:calc(14px*var(--u));color:var(--mute)}#lvL .dn{outline:3px solid light-dark(#1d7a5f,#5fd0a8);outline-offset:-3px}
+</style>
+<dialog id="dLv"><div class="hd"><h2>家庭配線挑戰</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><p style="margin:0 0 12px">燈、開關和電源線都裝好了，由你來拉電線。拉好後按「檢查配線」，會把每一種開關的按法都試一遍。</p><div id="lvL"></div></div></dialog>
 <dialog id="dPick"><div class="hd"><h2 id="pkT"></h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd" id="pkL"></div></dialog>
 <dialog id="dCol" style="width:min(520px,calc(100vw - 24px))"><div class="hd"><h2>欄位設定</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
   <div class="f"><label for="ceN">欄位名稱</label><input id="ceN" maxlength="40"></div><div class="f"><label for="ceU">單位</label><input id="ceU" maxlength="12"></div>
@@ -221,6 +237,7 @@ dialog .bd{padding:0 20px 20px}
 <dt>微觀</dt><dd>切到「微觀」後點任何元件或導線，放大鏡會顯示它的內部。</dd>
 <dt>影響電阻的因素</dt><dd>接上「導體棒」，換材料、長度、截面積和溫度。放兩支，微觀畫面會並排比較。</dd>
 <dt>實驗記錄簿</dt><dd>先用「操縱變因」「應變變因」設計表格，再按「紀錄」記下每一次的數值，下面會畫出關係圖。</dd>
+<dt>配線挑戰</dt><dd>在房間裡幫燈、開關和插座拉電線，共八關。</dd>
 <dt>鍵盤</dt><dd>方向鍵移動、R 旋轉、空白鍵切換開關、Delete 刪除、Ctrl+Z 復原。</dd>
 </dl><p style="margin:16px 0 0"><button id="bModel2">微觀模型和真實世界差在哪裡？</button></p></div></dialog>
 <dialog id="dModel"><div class="hd"><h2>微觀模型說明</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
@@ -237,6 +254,7 @@ dialog .bd{padding:0 20px 20px}
 <li>鎳鉻絲和石墨：真實的電阻率是銅的幾十倍到幾百倍，畫面裡的碰撞頻率只畫到十五倍左右；電流和電阻仍照電阻率計算。石墨的數值會因成分差很多，這裡取一個代表值。</li>
 <li>換材料時，兩支導體棒的動畫會一起調整快慢，所以同一畫面裡的兩支可以互相比較。</li>
 <li>乾電池：畫的是碳鋅電池。碳棒本身不參加反應，只負責導電，真正得到電子的是它周圍的二氧化錳。畫面省略了銨根離子參與的步驟，也把反應的速度放慢、粒子放大。</li>
+<li>配線挑戰：家用交流電以 110 V 有效值計算，微觀動畫放慢成大約每 2.5 秒來回一次。沒有畫出接地線，也沒有考慮電線粗細和容許電流。</li>
 <li>簡化的元件：燈泡的電阻不隨溫度改變、食鹽水當成固定電阻、電容兩側多出來的電子數被放大。</li></ul>
 <h3>參考資料</h3><ul>
 <li><a href="https://openstax.org/books/university-physics-volume-2/pages/9-2-model-of-conduction-in-metals">OpenStax University Physics Vol. 2，9.2 金屬導電模型</a></li>
@@ -308,7 +326,7 @@ let S={c:[],w:[]}, nid=1, time=0;
 const byId=id=>S.c.find(c=>c.id===id);
 /* 每種元件各自編號（安培計 1、安培計 2…），記錄簿靠這個編號找到元件 */
 const newNo=(L,t)=>{let n=1;while(L.some(c=>c.t===t&&c.no===n))n++;return n;};
-const cname=c=>D[c.t].n+(c.no>1||S.c.filter(o=>o.t===c.t).length>1?' '+c.no:'');
+const cname=c=>hname(c)||D[c.t].n+(c.no>1||S.c.filter(o=>o.t===c.t).length>1?' '+c.no:'');
 const mk=(t,x,y,r=0,p={})=>({id:nid++,no:newNo(S.c,t),t,x,y,r,p:Object.assign({},D[t].p,p)});
 /* term0：接線柱原本的位置；term：目前位置（接腳可以拉長，偏移量存在 c.q，以元件自己的方向計） */
 function term0(c,i){const t=D[c.t].T[i],f=ROT[c.r],[x,y]=f(t[0],t[1]),[dx,dy]=f(t[2],t[3]);return{x:c.x+x,y:c.y+y,dx,dy};}
@@ -361,6 +379,7 @@ function advance(dt){
   let again=false;time+=dt;
   for(const c of S.c){
     if(c.t==='cap')c._vc=(c._vc||0)+c.I*dt/c.p.C;
+    if(c.t==='mains'&&!c.p.trip&&Math.abs(c.I||0)>20){c._tr=(c._tr||0)+dt;if(c._tr>.12){c.p.trip=true;c._tr=0;again=true;clack();}}
     let over=false;
     if(OPT.burn&&!c.p.burn){
       if(c.t==='bulb')over=c.P>6.5; else if(c.t==='led')over=c.I>.035; else if(c.t==='fuse')over=Math.abs(c.I)>c.p.A*1.001;
@@ -506,7 +525,7 @@ const eDot=(g,x,y,r=7)=>{r=Math.round(r*4)/4;const c=sprite('e'+r,r,q=>{ci(q,0,0
 const E0=26;
 function dots(g,path,len,phase){const n=Math.max(1,Math.round(len/E0));if(len<6)return;const s=len/n,f=((phase%1)+1)%1;for(let i=0;i<n;i++){const [x,y]=at(path,(i+f)*s);eDot(g,x,y);}}
 const brPath=(c,b)=>{const a=leadPath(S,c,b.a),z=leadPath(S,c,b.b),m=brIn(c,b);return[...(a?[...a].reverse().slice(0,-1):[]),...m,...(z?z.slice(1):[])];};
-const brIn=(c,b)=>{const p=term0(c,b.a),q=term0(c,b.b);if(c.t==='spdt'||c.t==='dpdt'){const f=ROT[c.r],T=D[c.t].T,A=T[b.a],B=T[b.b],m=c.t==='spdt'?[[-26,0],[28,B[1]]]:[[0,A[1]<0?-40:40]];return[[p.x,p.y],...m.map(v=>{const[x,y]=f(...v);return[c.x+x,c.y+y];}),[q.x,q.y]];}return[[p.x,p.y],[q.x,q.y]];};
+const brIn=(c,b)=>{const p=term0(c,b.a),q=term0(c,b.b);if(HSW.includes(c.t)){const T=D[c.t].T;return[[p.x,p.y],...[b.a,b.b].map(i=>[c.x+24*Math.sign(T[i][0]),c.y+T[i][1]]),[q.x,q.y]];}if(c.t==='spdt'||c.t==='dpdt'){const f=ROT[c.r],T=D[c.t].T,A=T[b.a],B=T[b.b],m=c.t==='spdt'?[[-26,0],[28,B[1]]]:[[0,A[1]<0?-40:40]];return[[p.x,p.y],...m.map(v=>{const[x,y]=f(...v);return[c.x+x,c.y+y];}),[q.x,q.y]];}return[[p.x,p.y],[q.x,q.y]];};
 const plen=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l;};
 
 const solid=(c,o)=>D[c.t].meter||D[c.t].src||c.t==='cap'||(o.sym&&c.t==='motor'); // 微觀時仍維持不透明，讓讀數看得清楚
@@ -516,7 +535,7 @@ function drawScene(g,S,o){ // o:{sym,micro,arrows,sel,label,vals}
     if(o.sel===w){tracePath(g,w.path);g.strokeStyle='#ffd23f';g.lineWidth=o.sym?12:17;g.stroke();}
     tracePath(g,w.path);
     if(o.micro){g.strokeStyle='#0b2a21';g.lineWidth=20;g.stroke();g.strokeStyle='#a8683c';g.lineWidth=17;g.stroke();g.strokeStyle='#c98a58';g.lineWidth=11;g.stroke();}
-    else if(o.sym){g.strokeStyle=CH;g.lineWidth=3;g.stroke();}
+    else if(o.sym){g.strokeStyle=HM?'#10231c':CH;g.lineWidth=3;g.stroke();}
     else{g.strokeStyle='#0004';g.lineWidth=9;g.save();g.translate(2,4);g.stroke();g.restore();g.strokeStyle=w.col==='black'?'#5b666a':'#0b2a2199';g.lineWidth=9;g.stroke();g.strokeStyle=WCOL[w.col]||WCOL.yellow;g.lineWidth=6;g.stroke();}
   }
   for(const c of S.c)for(const i in c.q||{}){const p=leadPath(S,c,+i);tracePath(g,p);if(o.sym){g.strokeStyle=CH;g.lineWidth=3;g.stroke();}else{g.strokeStyle='#0b2a21';g.lineWidth=8;g.stroke();g.strokeStyle=LEAD;g.lineWidth=5;g.stroke();}}
@@ -526,10 +545,10 @@ function drawScene(g,S,o){ // o:{sym,micro,arrows,sel,label,vals}
     if(c._hot>0||(D[c.t].src&&Math.abs(c.I||0)>25))smoke(g,c.x,c.y-14);
   }
   if(o.micro){for(const w of S.w)dots(g,w.path,w.len,w._ph||0);for(const c of S.c)(c._b||[]).forEach((b,i)=>{if(b.g<1e-6||solid(c,o)||c.p.k==='salt')return;const p=brPath(c,b);dots(g,p,plen(p),(c._ph||[])[i]||0);});}
-  if(o.arrows)for(const w of S.w)if(Math.abs(w.I||0)>1e-6&&w.len>34){const n=Math.max(1,Math.round(w.len/110));for(let i=0;i<n;i++){const [x,y,a]=at(w.path,(i+.5)*w.len/n);chev(g,x,y,w.I>0?a:a+Math.PI);}}
+  if(o.arrows)for(const w of S.w)if(Math.abs(w.I||0)>1e-6&&w.len>34){const n=Math.max(1,Math.round(w.len/110));for(let i=0;i<n;i++){const [x,y,a]=at(w.path,(i+.5)*w.len/n);chev(g,x,y,w.I*acs()>0?a:a+Math.PI);}}
   for(const c of S.c)D[c.t].T.forEach((_,i)=>{const t=term(c,i),nd=c.t==='node';
     if(nd&&o.sel===c)ci(g,t.x,t.y,15,null,'#ffd23f',4);
-    if(o.sym&&!nd)ci(g,t.x,t.y,5,'#1d5b49',CH,2.5);else if(o.sym)ci(g,t.x,t.y,6,CH);else{ci(g,t.x,t.y,8,'#e6c36a','#6b4d12',2);ci(g,t.x-2,t.y-2,2.5,'#fff9');}});
+    if(o.sym&&!nd)ci(g,t.x,t.y,5,HM?'#fff':'#1d5b49',HM?'#10231c':CH,2.5);else if(o.sym)ci(g,t.x,t.y,6,HM?'#10231c':CH);else{ci(g,t.x,t.y,8,'#e6c36a','#6b4d12',2);ci(g,t.x-2,t.y-2,2.5,'#fff9');}});
   CUT=false;
   if(o.names)for(const c of S.c){if(!o.names(c))continue;const b=boxOf(c),t=cname(c);g.font=`700 14px ${FONT}`;const w=g.measureText(t).width+14,odd=c.r%2,x=odd?b.x-w-8:c.x-w/2,y=odd?c.y-11:b.y-27;rr(g,x,y,w,22,6,'#f3f7f1','#0b2a21',1);tx(g,t,x+w/2,y+11.5,14,'#10231c');}
   for(const c of S.c){const d=D[c.t],L=[];
@@ -548,12 +567,12 @@ let kI=6.5,imax=0,overT=0;
 const toW=(x,y)=>[(x-V.x)/V.s,(y-V.y)/V.s];
 const isC=o=>!!(o&&o.t), touch=()=>need=dirty=true;
 function size(){const r=board.getBoundingClientRect();if(!r.width)return;dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;if(!userView)fit();need=true;}
-function fit(){document.body.classList.toggle('nbtight',NB.open&&(micro||H<440));const b=bounds(S),t=Math.min($('top').offsetHeight+18,H*.4),low=W<620,L=$('lens'),lw=micro?L.offsetWidth:0,side=lw&&!low&&W-lw>470,l=side?lw+16:0,pb=lw&&!side?Math.min(L.offsetHeight+14,H*.62):W<620?40:56;
-  const w=W-l-32,h=Math.max(H-t-pb,60);V.s=clamp(Math.min(w/b.w,h/b.h),.25,OPT.big?1.9:1.35);V.x=l+16+(w-b.w*V.s)/2-b.x*V.s;V.y=t+(h-b.h*V.s)/2-b.y*V.s;need=true;}
+function fit(){document.body.classList.toggle('nbtight',NB.open&&(micro||H<440));const b=HM?houseBox():bounds(S),t=Math.min((HM?document.querySelector('#top .bar').offsetHeight+10:$('top').offsetHeight)+18,H*.4),low=W<620,L=$('lens'),lw=micro?L.offsetWidth:0,side=lw&&!low&&W-lw>470,l=side?lw+16:0,pb=lw&&!side?Math.min(L.offsetHeight+14,H*.62):W<620?40:56;
+  const w=W-l-32,h=Math.max(H-t-pb,60);V.s=clamp(Math.min(w/b.w,h/b.h),.25,OPT.big||HM?1.9:1.35);V.x=l+16+(w-b.w*V.s)/2-b.x*V.s;V.y=t+(h-b.h*V.s)/2-b.y*V.s;need=true;}
 const pack=()=>JSON.stringify({c:S.c.map(({id,no,t,x,y,r,p,q})=>({id,no,t,x,y,r,p,q})),w:S.w.map(({a,b,col,via})=>({a,b,col,via}))});
 function unpack(j,keep){const o=JSON.parse(j);
   const cs=[],num=v=>Number.isFinite(+v)?+v:0;
-  for(const k of(o.c||[]).slice(0,200)){if(!Object.hasOwn(D,k.t))continue;const p={};for(const q of['V','r','f','on','pos','burn','R','max','k','m','L','A','Tc','col','C','lx','hide']){const v=k.p?.[q];if(v===undefined)continue;
+  for(const k of(o.c||[]).slice(0,200)){if(!Object.hasOwn(D,k.t))continue;const p={};for(const q of['V','r','f','on','pos','burn','trip','R','max','k','m','L','A','Tc','col','C','lx','hide']){const v=k.p?.[q];if(v===undefined)continue;
       if(typeof v==='boolean')p[q]=v;else if(q==='m'){if(Object.hasOwn(MAT,v))p.m=v;}else if(q==='col'){if(Object.hasOwn(LEDC,v))p.col=v;}else if(q==='k'&&k.t==='item'){if(Object.hasOwn(ITEMS,v))p.k=v;}else if(Number.isFinite(v))p[q]=['V','r','lx','k','pos'].includes(q)?clamp(v,0,q==='pos'||q==='k'?1:100):q==='Tc'?clamp(v,-50,1000):clamp(v,1e-3,1e6);}
     const c={id:num(k.id),no:Number.isInteger(k.no)&&k.no>0&&k.no<1000&&!cs.some(o=>o.t===k.t&&o.no===k.no)?k.no:newNo(cs,k.t),t:k.t,x:snap(num(k.x)),y:snap(num(k.y)),r:num(k.r)&3,p:Object.assign({},D[k.t].p,p)},old=keep&&byId(c.id);
     if(k.q&&typeof k.q==='object')for(const i in k.q)if(D[k.t].T[i]&&k.t!=='node'&&Array.isArray(k.q[i])){const v=k.q[i].map(n=>snap(num(n)));if(v[0]||v[1])(c.q=c.q||{})[i]=[v[0],v[1]||0];}if(old){c._vc=old._vc;c._ang=old._ang;}cs.push(c);}
@@ -561,16 +580,17 @@ function unpack(j,keep){const o=JSON.parse(j);
   S={c:cs,w:(o.w||[]).slice(0,400).filter(w=>Array.isArray(w.a)&&Array.isArray(w.b)&&ok(w.a)&&ok(w.b)).map(w=>({a:w.a,b:w.b,col:Object.hasOwn(WCOL,w.col)?w.col:'yellow',via:Array.isArray(w.via)?w.via.map(num):undefined}))};
   nid=Math.max(0,...S.c.map(c=>c.id))+1;for(const w of S.w)rewire(S,w);sel=null;inspect();resetPh();touch();}
 let hist=[],hi=-1;
-function commit(){const j=pack();if(j===hist[hi])return;hist=hist.slice(0,hi+1);hist.push(j);if(hist.length>120)hist.shift();hi=hist.length-1;store();btns();}
-function store(){try{localStorage.setItem('circuit-lab-v1',JSON.stringify({s:pack(),o:OPT,ask:askNow,nb:nbDesign(),nr:NB.rows,no:NB.open}));}catch{}}
+const wireHook=()=>{if(!HM)return;saveLv();if(HM.res&&HM.sig!==JSON.stringify(S.w.map(w=>[w.a,w.b]))){HM.res=null;task();}};
+function commit(){const j=pack();if(j===hist[hi])return;wireHook();hist=hist.slice(0,hi+1);hist.push(j);if(hist.length>120)hist.shift();hi=hist.length-1;store();btns();}
+function store(){try{localStorage.setItem('circuit-lab-v1',JSON.stringify({s:HM?stash.s:pack(),o:OPT,ask:HM?stash.ask:askNow,hp:HP,hv:HM?HM.i:null,nb:nbDesign(),nr:NB.rows,no:NB.open}));}catch{}}
 function btns(){$('bUndo').disabled=hi<=0;$('bRedo').disabled=hi>=hist.length-1;}
-function go(d){if(hist[hi+d]===undefined)return;hi+=d;unpack(hist[hi],true);store();btns();}
+function go(d){if(hist[hi+d]===undefined)return;hi+=d;unpack(hist[hi],true);wireHook();store();btns();}
 const resetPh=()=>{for(const w of S.w)w._ph=0;for(const c of S.c)c._ph=[];imax=0;};
 
 /* ========== 8. 編輯動作 ========== */
 const COLS=['yellow','blue','white','orange'];let coli=0;
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
-function addWire(a,b,col){if(same(a,b))return;if(S.w.some(w=>same(w.a,a)&&same(w.b,b)||same(w.a,b)&&same(w.b,a)))return;
+function addWire(a,b,col){if(same(a,b))return;if(!col&&HM)col=hWireCol(a,b);if(S.w.some(w=>same(w.a,a)&&same(w.b,b)||same(w.a,b)&&same(w.b,a)))return;
   if(!col){const pol=[a,b].map(([i,n])=>{const t=byId(i).t;return t==='battery'||t==='supply'?(n?'red':'black'):0;}).filter(Boolean);col=pol.length===1?pol[0]:COLS[coli++%4];}
   const w={a,b,col};S.w.push(w);rewire(S,w);resetPh();touch();tipDone('wire');return w;}
 function splitWire(w,x,y){let best=[0,0],bd=1e9;for(let i=1;i<w.path.length;i++){const [a,b]=[w.path[i-1],w.path[i]];const q=[clamp(snap(x),Math.min(a[0],b[0]),Math.max(a[0],b[0])),clamp(snap(y),Math.min(a[1],b[1]),Math.max(a[1],b[1]))],d=Math.hypot(q[0]-x,q[1]-y)+segDist([x,y],a,b);if(d<bd){bd=d;best=q;}}
@@ -586,14 +606,14 @@ function join(c,i){const p=term(c,i),me=[c.id,i];let hitT=false;
   for(const w of [...S.w]){if(same(w.a,me)||same(w.b,me))continue;if(w.path.some((z,n)=>n&&segDist([p.x,p.y],w.path[n-1],z)<6)){S.w.splice(S.w.indexOf(w),1);addWire(w.a,me,w.col);addWire(me,w.b,w.col);}}}
 const wired=(c,i)=>S.w.some(w=>same(w.a,[c.id,i])||same(w.b,[c.id,i]));
 const group=(c,i)=>{const p=term(c,i),r=[];for(const o of S.c)D[o.t].T.forEach((_,k)=>{const q=term(o,k);if(q.x===p.x&&q.y===p.y)r.push([o,k]);});return r;};
-function remove(o){if(!o||OPT.lock)return;if(isC(o)){
+function remove(o){if(!o||OPT.lock||HM&&isC(o)&&o.t!=='node')return;if(isC(o)){
     const ws=S.w.filter(w=>w.a[0]===o.id||w.b[0]===o.id);
     if(o.t==='node'&&ws.length===2){const e=ws.map(w=>w.a[0]===o.id?w.b:w.a);S.w=S.w.filter(w=>!ws.includes(w));S.c.splice(S.c.indexOf(o),1);addWire(e[0],e[1],ws[0].col);}
     else{S.c.splice(S.c.indexOf(o),1);S.w=S.w.filter(w=>!ws.includes(w));}
   }else S.w.splice(S.w.indexOf(o),1);
   if(sel===o)select(null);if(probe===o)probe=null;resetPh();touch();commit();}
 const near=c=>{for(const w of S.w)if(w.a[0]===c.id||w.b[0]===c.id)rewire(S,w);};
-function rotate(c){if(OPT.lock)return;c.r=(c.r+1)%4;near(c);touch();commit();}
+function rotate(c){if(OPT.lock||HM)return;c.r=(c.r+1)%4;near(c);touch();commit();}
 function select(o){sel=o;if(o&&micro)setProbe(o);inspect();need=true;}
 function freeSpot(t){const [cx,cy]=toW(W/2,H/2);for(let r=0;r<14;r++)for(let k=0;k<Math.max(1,r*6);k++){const a=k/Math.max(1,r*6)*TAU,x=snap(cx+Math.cos(a)*r*70),y=snap(cy+Math.sin(a)*r*50);const b=boxOf({t,x,y,r:0});b.x-=34;b.w+=68;b.y-=14;b.h+=28;if(!S.c.some(c=>{const o=boxOf(c);return b.x<o.x+o.w&&b.x+b.w>o.x&&b.y<o.y+o.h&&b.y+b.h>o.y;})&&!S.w.some(w=>w.path.some((p,i)=>i&&segBox(w.path[i-1],p,b))))return[x,y];}return[snap(cx),snap(cy)];}
 
@@ -613,16 +633,16 @@ cv.addEventListener('pointerdown',e=>{if(e.button>0&&e.pointerType==='mouse')ret
   if(!h){q.vx=V.x;q.vy=V.y;pinch();return;}
   if(h.k==='term'){q.m=OPT.lock?'none':'wire';q.from=[h.c.id,h.i];q.c=h.c;q.wx=x;q.wy=y;
     // 已經接了線的接點：拖曳＝移動；還沒接線的接線柱：拖曳＝拉出導線。兩種都可以「點一下再點另一個」來接線
-    if(!OPT.lock&&(h.c.t==='node'||wired(h.c,h.i))){const t=term(h.c,h.i);q.m='joint';q.grp=group(h.c,h.i);q.ox=t.x-x;q.oy=t.y-y;}}
+    if(!OPT.lock&&(h.c.t==='node'||!HM&&wired(h.c,h.i))){const t=term(h.c,h.i);q.m='joint';q.grp=group(h.c,h.i);q.ox=t.x-x;q.oy=t.y-y;}}
   else if(h.k==='comp'){q.c=h.c;q.m='drag';q.ox=h.c.x-x;q.oy=h.c.y-y;const [lx,ly]=localOf(h.c,x,y);
     if(h.c.t==='push'&&Math.abs(lx)<24){h.c._press=e.pointerId;touch();}
     if(h.c.t==='vr'&&ly<-2&&Math.abs(lx+36-72*h.c.p.k)<22/Math.min(V.s,1)){q.m='knob';}
-    if(OPT.lock&&q.m==='drag')q.m='tap';}
+    if((OPT.lock||HM)&&q.m==='drag')q.m='tap';}
   else{q.m=OPT.lock?'tap':'bend';q.w=h.w;}
   need=true;});
 function pinch(){const a=[...P.values()].filter(q=>q.m==='pan'||q.m==='pinch');if(a.length>=2){const [p,q]=a;p.m=q.m='pinch';pin={d:Math.hypot(p.sx-q.sx,p.sy-q.sy),s:V.s,w:toW((p.sx+q.sx)/2,(p.sy+q.sy)/2)};}}
 let pin=null;
-addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q){if(e.target===cv&&e.pointerType==='mouse'&&!e.buttons){const h=hit(...toW(...loc(e)),false);cv.style.cursor=!h?'grab':h.k==='term'?(h.c.t==='node'||wired(h.c,h.i)?'move':'crosshair'):h.k==='comp'?'pointer':'move';}return;}
+addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q){if(e.target===cv&&e.pointerType==='mouse'&&!e.buttons){const h=hit(...toW(...loc(e)),false);cv.style.cursor=!h?'grab':h.k==='term'?(h.c.t==='node'||!HM&&wired(h.c,h.i)?'move':'crosshair'):h.k==='comp'?'pointer':'move';}return;}
   [q.sx,q.sy]=loc(e);const [x,y]=toW(q.sx,q.sy);if(!q.moved&&Math.hypot(q.sx-q.x0,q.sy-q.y0)>(q.coarse?9:4))q.moved=true;if(!q.moved)return;
   if(q.m==='pan'){V.x=q.vx+q.sx-q.x0;V.y=q.vy+q.sy-q.y0;userView=true;}
   else if(q.m==='pinch'&&pin){const a=[...P.values()].filter(q=>q.m==='pinch');if(a.length>1){const mx=(a[0].sx+a[1].sx)/2,my=(a[0].sy+a[1].sy)/2;V.s=clamp(pin.s*Math.hypot(a[0].sx-a[1].sx,a[0].sy-a[1].sy)/Math.max(pin.d,20),.25,4);V.x=mx-pin.w[0]*V.s;V.y=my-pin.w[1]*V.s;userView=true;}}
@@ -654,7 +674,7 @@ function endPtr(e,cancel){const q=P.get(e.pointerId);if(!q)return;P.delete(e.poi
   if(q.moved){if(q.m==='drag'){const r=$('pal').getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)return remove(q.c);drop(q.c);touch();}
     if(q.m==='bend'||q.m==='drag')commit();if(q.isNew)select(q.c);return;}
   if(cancel)return;
-  if(q.c){const f=D[q.c.t].tap;if(f){f(q.c);dirty=true;commit();clack();}if(OPT.lock){if(micro)setProbe(q.c);}else select(q.c);}
+  if(q.c){const f=D[q.c.t].tap;if(f){f(q.c);dirty=true;commit();clack();}if(OPT.lock||HM){if(micro)setProbe(q.c);select(null);}else select(q.c);}
   else if(q.w){if(OPT.lock){if(micro)setProbe(q.w);}else select(q.w);}
   else{pend=null;select(null);}
 }
@@ -717,7 +737,7 @@ insp.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel
 
 /* ========== 12. 上方工具列、提示、警告 ========== */
 const press=(id,v)=>$(id).setAttribute('aria-pressed',v);
-function setMicro(m){micro=m;press('vMac',!m);press('vMic',m);$('lens').hidden=!m;if(m&&!alive(probe))setProbe(isC(sel)||sel?sel:S.c.find(c=>['rw','bulb','res','vr'].includes(c.t))||S.w[0]);if(m)lensFrame(0);if(!userView)fit();need=true;}
+function setMicro(m){micro=m;press('vMac',!m);press('vMic',m);$('lens').hidden=!m;if(m&&!alive(probe))setProbe(isC(sel)||sel?sel:S.c.find(c=>['rw','hl','bulb','res','vr'].includes(c.t))||S.w[0]);if(m)lensFrame(0);if(!userView)fit();need=true;}
 $('vMac').onclick=()=>setMicro(false);$('vMic').onclick=()=>setMicro(true);
 const setSym=v=>{sym=v;press('dReal',!v);press('dSym',v);drawTiles();need=true;};
 $('dReal').onclick=()=>setSym(false);$('dSym').onclick=()=>setSym(true);
@@ -727,13 +747,14 @@ $('bUndo').onclick=()=>go(-1);$('bRedo').onclick=()=>go(1);
 const showPause=()=>{press('bPause',paused);$('bPause').innerHTML=paused?'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>';const l=paused?'讓時間繼續':'暫停時間';$('bPause').title=l;$('bPause').setAttribute('aria-label',l);};
 $('bPause').onclick=()=>{paused=!paused;showPause();need=true;};
 $('bFit').onclick=()=>{userView=false;fit();};
-$('bClear').onclick=()=>{if(OPT.lock||!S.c.length)return;S={c:[],w:[]};select(null);probe=null;setAsk('');resetPh();touch();commit();userView=false;fit();tip('桌面清空了，按「復原」可以救回來。',4000);};
+$('bClear').onclick=()=>{if(HM){$('tkR')?.click();return;}if(OPT.lock||!S.c.length)return;S={c:[],w:[]};select(null);probe=null;setAsk('');resetPh();touch();commit();userView=false;fit();tip('桌面清空了，按「復原」可以救回來。',4000);};
 let askNow='';function setAsk(q){askNow=q;$('ask').hidden=!q;$('ask').firstChild.textContent=q;}
 $('ask').querySelector('button').onclick=()=>{setAsk('');store();};
 let tipT=0;const did={};function tip(s,ms){$('tip').textContent=s;$('tip').hidden=!s;clearTimeout(tipT);if(ms)tipT=setTimeout(hint,ms);}
-function hint(){if(!S.c.length)tip('從元件盤拖一個元件到桌面上');else if(!did.wire&&!S.w.length&&S.c.length>1)tip('按住金屬接線柱，拖到另一個接線柱，就能接線');else tip('');}
+function hint(){if(HM){tip(did.wire||S.w.length?'':'按住接線柱，拖到另一個接線柱就能拉線；點一下開關可以切換');return;}if(!S.c.length)tip('從元件盤拖一個元件到桌面上');else if(!did.wire&&!S.w.length&&S.c.length>1)tip('按住金屬接線柱，拖到另一個接線柱，就能接線');else tip('');}
 function tipDone(k){did[k]=1;hint();}
-function alarmText(){const src=S.c.find(c=>D[c.t].src&&Math.abs(c.I||0)>25);if(src){const am=S.c.find(c=>c.t==='am'&&Math.abs(c.I)>25&&!OPT.real);const only=am&&S.c.every(c=>!['bulb','res'].includes(c.t)||Math.abs(c.V)<.05*Math.abs(src.p.V)||Math.abs(c.I)<1);return '短路！電流太大，電源會發燙。'+(only?'檢查一下：安培計電阻很小，是不是和元件並聯了？':'找找看哪裡有一條沒有經過用電器的路。');}
+function alarmText(){if(HM){if(S.c.some(c=>c.p.trip))return '跳電了！火線沒有經過電器就碰到中性線。找出接錯的線，改好之後點電源箱恢復供電。';return '';}
+  const src=S.c.find(c=>D[c.t].src&&Math.abs(c.I||0)>25);if(src){const am=S.c.find(c=>c.t==='am'&&Math.abs(c.I)>25&&!OPT.real);const only=am&&S.c.every(c=>!['bulb','res'].includes(c.t)||Math.abs(c.V)<.05*Math.abs(src.p.V)||Math.abs(c.I)<1);return '短路！電流太大，電源會發燙。'+(only?'檢查一下：安培計電阻很小，是不是和元件並聯了？':'找找看哪裡有一條沒有經過用電器的路。');}
   const h=S.c.find(c=>c._hot>0);if(h)return D[h.t].n+'的電流太大，快要燒壞了！';return '';}
 
 /* 蜂鳴器與開關音 */
@@ -747,25 +768,27 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.
   const dyn=!paused&&dynamic();if(dirty||dyn){solve(dt||1/60);dirty=false;need=true;}
   if(!paused&&advance(dt)){dirty=true;resetPh();commit();if(sel)inspect();}
   let bz=0,mv=false;
-  if(!paused)for(const c of S.c){if(c.t==='motor'&&Math.abs(c.I||0)+Math.abs(c._w||0)>1e-3){c._w=(c._w||0)+((c.V||0)*3.2-(c._w||0))*Math.min(1,dt*3);c._ang=((c._ang||0)+c._w*dt)%TAU;mv=true;}
+  if(!paused)for(const c of S.c){if((c.t==='motor'||c.t==='hf')&&Math.abs(c.I||0)+Math.abs(c._w||0)>1e-3){c._w=(c._w||0)+((c.V||0)*(c.t==='hf'?-.13:3.2)-(c._w||0))*Math.min(1,dt*3);c._ang=((c._ang||0)+c._w*dt)%TAU;mv=true;}
     if(c.t==='buzzer'){c._bz=c.I>.008?clamp(c.I/.03,.2,1):0;bz=Math.max(bz,c._bz);if(c._bz)mv=true;}if(c._hot>0||D[c.t].src&&Math.abs(c.I||0)>25)mv=true;}
   buzz(paused?0:bz);
   // 電子移動的快慢和電流成正比；全部電流都很小時才整體放大 10 倍
   const m=Math.max(0,...S.w.map(w=>Math.abs(w.I||0)));imax=Math.max(imax*(1-dt*.3),m);const slow=imax>1e-6&&(kI>10?imax<.09:imax<.03);kI=slow?65:6.5;
-  if(micro&&!paused&&m>1e-7){mv=true;const ph=(p,I)=>((p||0)-clamp(kI*I,-13,13)*dt)%1000;for(const w of S.w)w._ph=ph(w._ph,w.I);for(const c of S.c){c._ph=c._ph||[];(c._b||[]).forEach((b,i)=>c._ph[i]=ph(c._ph[i],b.I));}}
+  if(micro&&!paused&&m>1e-7){mv=true;const A=acs(),ph=(p,I)=>((p||0)-clamp(kI*I*A,-13,13)*dt)%1000;for(const w of S.w)w._ph=ph(w._ph,w.I);for(const c of S.c){c._ph=c._ph||[];(c._b||[]).forEach((b,i)=>c._ph[i]=ph(c._ph[i],b.I));}}
   const s=alarmText();if(s!==alarmS){alarmS=s;$('alarm').textContent=s;$('alarm').hidden=!s;}
   if(micro)lensFrame(paused?0:dt);
   slowTag();if(need||mv||P.size){need=false;paint();}}
 function paint(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#1d5b49';g.fillRect(0,0,W,H);
   // 桌墊格線
   let st=G*V.s;while(st<16)st*=2;g.lineWidth=1;for(let k=0;k<2;k++){const q=k?st*5:st;g.strokeStyle=k?'#ffffff1c':'#ffffff0c';g.beginPath();for(let x=((V.x%q)+q)%q;x<W;x+=q){g.moveTo(x,0);g.lineTo(x,H);}for(let y=((V.y%q)+q)%q;y<H;y+=q){g.moveTo(0,y);g.lineTo(W,y);}g.stroke();}
+  if(HM){g.setTransform(dpr*V.s,0,0,dpr*V.s,dpr*V.x,dpr*V.y);drawHouse(g);}
   if(micro)leader();
-  g.setTransform(dpr*V.s,0,0,dpr*V.s,dpr*V.x,dpr*V.y);drawScene(g,S,{sym,micro,arrows,sel,label:OPT.label,vals:OPT.vals,names:NB.open?c=>c.t!=='node'&&(D[c.t].meter||PNUM[c.t]):micro&&S.c.filter(c=>c.t==='rw').length>1?c=>c.t==='rw':null});
+  g.setTransform(dpr*V.s,0,0,dpr*V.s,dpr*V.x,dpr*V.y);drawScene(g,S,{sym,micro,arrows,sel,label:OPT.label,vals:OPT.vals,names:HM?c=>c.t!=='node'&&c.t!=='mains':NB.open?c=>c.t!=='node'&&(D[c.t].meter||PNUM[c.t]):micro&&S.c.filter(c=>c.t==='rw').length>1?c=>c.t==='rw':null});
+  if(HM)hTerms(g);
   for(const q of P.values())if(q.m==='wire'&&q.moved){const f=term(byId(q.from[0]),q.from[1]);let x=q.wx,y=q.wy;if(q.to?.k==='term'){const t=term(q.to.c,q.to.i);x=t.x;y=t.y;ci(g,x,y,18,'#ffd23f55','#ffd23f',3);}else if(q.to?.k==='wire')ci(g,x,y,14,null,'#ffd23f',3);ln(g,'#ffd23f',6,f.x,f.y,x,y);ci(g,x,y,7,'#ffd23f');}
   for(const q of P.values())if(q.m==='joint'){const t=term(...q.grp[0]);ci(g,t.x,t.y,q.to?20:15,'#ffd23f44','#ffd23f',3);}
   if(pend&&byId(pend[0])){const t=term(byId(pend[0]),pend[1]);ci(g,t.x,t.y,18,'#ffd23f55','#ffd23f',3);}
 }
-const slowTag=()=>{const v=micro&&kI>10&&imax>1e-6;if(v!==slowTag.v){slowTag.v=v;$('lensSlow').hidden=!v;}};
+const slowTag=()=>{const v=micro&&!HM&&kI>10&&imax>1e-6;if(v!==slowTag.v){slowTag.v=v;$('lensSlow').hidden=!v;}};
 /* ========== 13.5 自由電子模型（放大鏡各畫面共用） ==========
    依據 Drude 圖像，並修正成符合現代理解的樣子：
    1. 沒有外加電壓時，自由電子仍以很快的速率往四面八方跑，可以跑很遠（擴散），只是平均位移為零。
@@ -799,17 +822,19 @@ function leader(){if(!alive(probe)||lensBig)return;const [x,y]=samplePt(probe),s
   g.fillStyle='#f3f7f122';g.beginPath();g.moveTo(...p[0]);g.lineTo(sx+k*Math.cos(a+1.57),sy+k*Math.sin(a+1.57));g.lineTo(sx+k*Math.cos(a-1.57),sy+k*Math.sin(a-1.57));g.lineTo(...p[1]);g.fill();ci(g,sx,sy,k,'#f3f7f122',CH,2.5);}
 /* 每種元件的微觀樣貌：H=導體半高, hit=碰撞頻率, kind=畫法 */
 function info(o){
-  const I=o.I||0,flow=Math.abs(I)>1e-6,mv=flow?'電子照樣到處亂跑，同時整體慢慢往同一邊移動，方向和電流相反。':'沒有電流：自由電子還是到處快跑，可以跑得很遠，但往每個方向的機會一樣，平均起來沒有移動。';
+  const I=(o.I||0)*acs(),flow=Math.abs(o.I||0)>1e-6,mv=flow&&HM?'家用電是交流電，電子整體來回移動，並不會一路流到底。':flow?'電子照樣到處亂跑，同時整體慢慢往同一邊移動，方向和電流相反。':'沒有電流：自由電子還是到處快跑，可以跑得很遠，但往每個方向的機會一樣，平均起來沒有移動。';
   const M=(n,H,hit,col,t,ex)=>Object.assign({kind:'metal',n,H,hit,col,I,t},ex);
   if(!isC(o))return M('導線',64,1,'#d98a4e','圓球是在原地振動的銅離子，藍點是自由電子。'+mv);
   const P=o.P||0,heat=clamp(Math.sqrt(P/3),0,1);
   if(o.p.burn)return{kind:'gap',n:D[o.t].n+'（燒壞了）',H:40,I:0,col:'#8f979c',t:'裡面斷開了，電子過不去，整條路都沒有電流。'};
   switch(o.t){
     case'battery':return{kind:'cell',n:'乾電池（碳鋅電池）的剖面',I,t:cellText(o)};
+    case'mains':return M('電源線',64,1,'#d98a4e','火線的電壓一直在正負之間變化，推著電子來回移動；中性線的電壓接近零。');
+    case'ho':return{kind:'gap',n:'插座（沒有插電器）',H:64,I:0,col:'#d9b35e',t:'兩個插孔之間是空氣，電子過不去。插上電器，路才會接通。'};
     case'supply':case'ac':return M(D[o.t].n+'裡的導線',64,1,'#d98a4e',o.t==='ac'?'電源輪流往兩邊推，電子整體跟著來回移動。家裡的交流電每秒來回 60 次，電子整體來回的距離比頭髮的粗細還小得多。':'電源推動電子，讓電子從負極流出、從正極流回。');
-    case'sw':case'push':case'spdt':case'dpdt':{const on=o._b?.length&&(o.t!=='sw'&&o.t!=='push'||o.p.on||o._press);return on?M(D[o.t].n+'（接通）',64,1.6,'#d9b35e','金屬片接觸在一起，電子可以通過。'+mv):{kind:'gap',n:D[o.t].n+'（斷開）',H:64,I:0,col:'#d9b35e',t:'中間是空氣，電子過不去。兩邊金屬裡的自由電子仍然到處亂跑，只是跑不出金屬。'};}
-    case'bulb':return M('燈絲（鎢）',30,3.3*(1+heat*1.5),'#b9a18a',flow?'燈絲很細，電子整體要移動得比較快，又常常被離子撞偏，把能量交給離子。離子振動越來越劇烈，熱到發光。':mv,{heat});
-    case'motor':return M('馬達線圈',52,1,'#d98a4e','電子流過線圈，線圈變成電磁鐵，和磁鐵互相推拉而轉動。');
+    case'sw':case'push':case'spdt':case'dpdt':case'h1':case'h3':case'h3m':case'h4':{const on=o._b?.length&&(o.t!=='sw'&&o.t!=='push'||o.p.on||o._press);return on?M(D[o.t].n+'（接通）',64,1.6,'#d9b35e','金屬片接觸在一起，電子可以通過。'+mv):{kind:'gap',n:D[o.t].n+'（斷開）',H:64,I:0,col:'#d9b35e',t:'中間是空氣，電子過不去。兩邊金屬裡的自由電子仍然到處亂跑，只是跑不出金屬。'};}
+    case'hl':case'bulb':return M('燈絲（鎢）',30,3.3*(1+heat*1.5),'#b9a18a',flow?'燈絲很細，電子整體要移動得比較快，又常常被離子撞偏，把能量交給離子。離子振動越來越劇烈，熱到發光。':mv,{heat});
+    case'hf':case'motor':return M('馬達線圈',52,1,'#d98a4e','電子流過線圈，線圈變成電磁鐵，和磁鐵互相推拉而轉動。');
     case'buzzer':return M('蜂鳴器線圈',52,1,'#d98a4e',mv);
     case'res':return M('電阻器',clamp(56-8*Math.log10(o.p.hide?20:o.p.R),24,56),o.p.hide?6:clamp(3+Math.log10(o.p.R)*2,3,10),'#a99a86',flow?'材料裡的原子排列不整齊，電子很常被撞偏，把能量交給離子，所以電阻器會發熱。':mv,{heat,mix:'#8c8f98'});
     case'vr':return M('可變電阻的線圈',40,9,'#b9b08c','移動滑鈕，電流要經過的線圈長度就改變：越長，一路上被撞偏的次數越多，電阻越大。',{heat,mix:'#8c8f98'});
@@ -1099,6 +1124,149 @@ function nbLoad(o,rows){if(!o||!Array.isArray(o.cols))return;const str=(v,n=40)=
     if(q)C.push({id:c.id,role:c.role,name:str(c.name)||'欄位',unit:str(c.unit,12),src:q});}
   NB.cols=C;ncid=Math.max(0,...C.map(c=>c.id))+1;for(const k of['x','y','g'])NB[k]=Number.isInteger(o[k])?o[k]:'';NB.fit=o.fit===true;
   NB.rows=(Array.isArray(rows)?rows:[]).slice(0,300).filter(r=>r&&typeof r.v==='object'&&r.v).map(r=>({v:Object.fromEntries(Object.entries(r.v).filter(([,v])=>typeof v==='number'||typeof v==='string').map(([k,v])=>[k,typeof v==='string'?v.slice(0,80):v])),s:r.s&&typeof r.s==='object'?r.s:{}}));renderNB();}
+/* ========== 18. 家庭配線挑戰 ==========
+   燈、電器、開關和電源線都已經裝在牆上，學生只負責拉線。
+   家用電是 110 V 交流電：電路用有效值計算，微觀動畫則畫成來回移動。 */
+const TH=[[-60,20,-1,0],[60,0,1,0],[60,40,1,0]],TM=[[60,20,1,0],[-60,0,-1,0],[-60,40,-1,0]];
+Object.assign(D,{
+  mains:{n:'電源線',T:[[60,20,1,0],[60,-20,1,0]],h:46,p:{trip:false},br:c=>c.p.trip?[]:[{a:0,b:1,g:50,e:110}],lb:()=>'',src:1,tap:c=>{c.p.trip=false;}},
+  hl:{n:'電燈',T:T2,h:40,p:{},br:()=>one(1/300),lb:()=>''},
+  hf:{n:'電風扇',T:T2,h:40,p:{},br:()=>one(1/250),lb:()=>''},
+  ho:{n:'插座',T:T2,h:40,p:{},br:()=>one(1e-7),lb:()=>''},
+  h1:{n:'單切開關',T:[[-60,20,-1,0],[60,20,1,0]],h:52,p:{on:false},br:c=>c.p.on?one(ON):[],lb:()=>'',tap:c=>{c.p.on=!c.p.on;}},
+  h3:{n:'雙切開關（三路開關）',T:TH,h:52,p:{pos:0},br:c=>[{a:0,b:1+c.p.pos,g:ON,e:0}],lb:()=>'',tap:c=>{c.p.pos^=1;}},
+  h3m:{n:'雙切開關（三路開關）',T:TM,h:52,p:{pos:0},br:c=>[{a:0,b:1+c.p.pos,g:ON,e:0}],lb:()=>'',tap:c=>{c.p.pos^=1;}},
+  h4:{n:'四路開關',T:[[-60,0,-1,0],[-60,40,-1,0],[60,0,1,0],[60,40,1,0]],h:52,p:{pos:0},br:c=>c.p.pos?[{a:0,b:3,g:ON,e:0},{a:1,b:2,g:ON,e:0}]:[{a:0,b:2,g:ON,e:0},{a:1,b:3,g:ON,e:0}],lb:()=>'',tap:c=>{c.p.pos^=1;}}});
+const HLOAD=['hl','hf','ho'],HSW=['h1','h3','h3m','h4'];
+
+/* ---- 畫牆上的裝置 ---- */
+const plate=(g,up1)=>{shade(g,-44,-50,88,100,8);rr(g,-44,-50,88,100,8,lin(g,0,-50,0,50,'#ffffff','#e3e6e4'),'#9aa5a0',1.5);rr(g,-18,-43,36,34,5,'#cfd6d3','#8a9691',1.2);rr(g,-15,up1?-41:-26,30,15,4,lin(g,0,up1?-41:-26,0,up1?-26:-11,'#ffffff','#dfe5e2'),'#7d8984',1);rr(g,-15,up1?-26:-41,30,15,4,'#b8c2bd');rr(g,-38,-6,76,52,6,'#f4efe0','#b5ab8f',1);};
+const post2=(g,x,y,x2)=>{ln(g,'#8c7a4a',3.5,x,y,x2,y);ci(g,x2,y,4.5,'#c8963c','#6b4d12',1.2);};
+const blade=(g,a,b,c,d)=>ln(g,'#c8281e',5,a,b,c,d);
+const mir=c=>c.t==='h3m'?-1:1;
+Object.assign(REAL,{
+  mains(g,c){shade(g,-46,-44,70,88,6);rr(g,-46,-44,70,88,6,lin(g,0,-44,0,44,'#e9eeec','#bcc7c2'),'#7d8984',1.5);rr(g,-34,-32,46,46,4,'#2c3532');rr(g,-20,c.p.trip?-8:-28,18,20,3,c.p.trip?'#ffb03a':'#f3f7f1','#111',1);tx(g,c.p.trip?'跳電':'通電',-11,28,14,c.p.trip?'#b3231a':'#1d5b49');
+    for(const [y,k,k2] of[[-20,'#15191b','#5b666a'],[20,'#ffffff','#8f9a95']]){ln(g,k2,9,20,y,44,y);ln(g,k,6,20,y,44,y);ln(g,'#d98a4e',4,44,y,58,y);}},
+  hl(g,c){const b=c.V?clamp(Math.pow((c.P||0)/40,.6),0,1):0;ln(g,'#7d8984',4,-60,0,-20,0);ln(g,'#7d8984',4,20,0,60,0);if(b>.02){const q=g.createRadialGradient(0,8,8,0,8,60+130*b);q.addColorStop(0,`rgba(255,232,140,${.2+.75*b})`);q.addColorStop(1,'rgba(255,225,110,0)');g.fillStyle=q;g.beginPath();g.arc(0,8,60+130*b,0,TAU);g.fill();}
+    rr(g,-22,-40,44,12,4,'#8a9691','#5f6b66',1);rr(g,-10,-30,20,16,3,'#b9c3bf');ci(g,0,8,25,b>.02?`rgb(255,${225+25*b|0},${120+100*b|0})`:'#d9dfdc','#7d8984',1.5);ln(g,'#ffffffcc',3,-14,0,-8,-9);},
+  hf(g,c){ln(g,'#7d8984',4,-60,0,-20,0);ln(g,'#7d8984',4,20,0,60,0);ci(g,3,5,38,'#0002');ci(g,0,0,38,'#e8f0f4','#6f7f88',2.5);g.save();g.rotate(c._ang||0);for(let i=0;i<3;i++){g.rotate(TAU/3);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(10,-14,24,-28,4,-33);g.bezierCurveTo(-10,-28,-6,-12,0,0);g.fillStyle='#4f9bd8';g.fill();}g.restore();for(const r of[14,26])ci(g,0,0,r,null,'#8b9aa277',1.2);ci(g,0,0,7,'#33434c');},
+  ho(g,c){const on=Math.abs(c.V||0)>100;ln(g,'#7d8984',4,-60,0,-40,0);ln(g,'#7d8984',4,40,0,60,0);shade(g,-42,-34,84,68,8);rr(g,-42,-34,84,68,8,lin(g,0,-34,0,34,'#ffffff','#e3e6e4'),'#9aa5a0',1.5);rr(g,-12,-17,5,17,1.5,'#33403a');rr(g,8,-15,5,13,1.5,'#33403a');ci(g,0,9,4.5,'#33403a');ci(g,29,-22,4.5,on?'#2fd05c':'#c3ccc7','#7d8984',1);tx(g,on?'有電':'沒電',0,24,12,on?'#1a7a3a':'#6b7872');},
+  h1(g,c){plate(g,c.p.on);post2(g,-60,20,-24);post2(g,60,20,24);blade(g,-24,20,c.p.on?22:14,c.p.on?20:4);},
+  h3(g,c){const m=mir(c);plate(g,c.p.pos===0);post2(g,-60*m,20,-24*m);post2(g,60*m,0,24*m);post2(g,60*m,40,24*m);blade(g,-24*m,20,22*m,c.p.pos?39:1);tx(g,'COM',-24*m,34,9.5,'#6b4d12');},
+  h4(g,c){plate(g,c.p.pos===0);for(const y of[0,40]){post2(g,-60,y,-24);post2(g,60,y,24);}if(c.p.pos){blade(g,-22,1,22,39);blade(g,-22,39,22,1);}else{blade(g,-22,0,22,0);blade(g,-22,40,22,40);}}});
+REAL.h3m=REAL.h3;
+const K2='#10231c',box=(g,h=52)=>rr(g,-44,-h+4,88,2*h-8,6,'#f3f7f1','#10231c',1.5),sp2=(g,x,y,x2)=>{ln(g,K2,3,x,y,x2,y);ci(g,x2,y,4,K2);};
+Object.assign(SYM,{
+  mains(g,c){rr(g,-46,-44,92,88,6,'#f3f7f1','#10231c',1.5);ci(g,-16,0,20,null,K2,3);tx(g,'110V',-16,0,12,K2);ln(g,K2,3,-16,-20,-16,-20,60,-20);ln(g,K2,3,-16,20,-16,20,60,20);if(c.p.trip)tx(g,'跳電',-16,34,12,'#b3231a');},
+  hl(g,c){REAL.hl(g,c);rr(g,-46,-44,92,88,6,'#f3f7f1d0','#10231c',1.5);ln(g,K2,3,-60,0,-22,0);ln(g,K2,3,22,0,60,0);ci(g,0,0,22,Math.abs(c.V||0)>80?'#ffe27a':null,K2,3);ln(g,K2,3,-15.5,-15.5,15.5,15.5);ln(g,K2,3,15.5,-15.5,-15.5,15.5);},
+  hf(g,c){box(g,44);ln(g,K2,3,-60,0,-22,0);ln(g,K2,3,22,0,60,0);ci(g,0,0,22,null,K2,3);tx(g,'M',0,1,20,K2);if(c._ang){ci(g,28*Math.cos(c._ang),28*Math.sin(c._ang),4,'#2f7fd0');}},
+  ho(g,c){box(g,44);ln(g,K2,3,-60,0,-20,0);ln(g,K2,3,20,0,60,0);ci(g,0,0,20,null,K2,3);ln(g,K2,3,-6,-8,-6,8);ln(g,K2,3,6,-8,6,8);},
+  h1(g,c){box(g);sp2(g,-60,20,-26);sp2(g,60,20,26);ln(g,K2,3,-26,20,c.p.on?26:20,c.p.on?20:-4);},
+  h3(g,c){const m=mir(c);box(g);sp2(g,-60*m,20,-26*m);sp2(g,60*m,0,26*m);sp2(g,60*m,40,26*m);ln(g,K2,3,-26*m,20,26*m,c.p.pos?40:0);},
+  h4(g,c){box(g);for(const y of[0,40]){sp2(g,-60,y,-26);sp2(g,60,y,26);}if(c.p.pos){ln(g,K2,3,-26,0,26,40);ln(g,K2,3,-26,40,26,0);}else{ln(g,K2,3,-26,0,26,0);ln(g,K2,3,-26,40,26,40);}}});
+SYM.h3m=SYM.h3;
+
+/* ---- 房間背景 ---- */
+const rect=(g,x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h);};
+const door=(g,x,y)=>{rect(g,x-6,y-206,102,206,'#7a4b28');rect(g,x,y-200,90,200,'#a9713f');for(const [a,b] of[[-186,76],[-98,84]])rr(g,x+13,y+a,64,b,3,'#9a6335','#7a4b28',1.5);ci(g,x+78,y-98,5,'#e6c36a','#6b4d12',1);};
+const wind=(g,x,y,w=130,h=110)=>{rect(g,x-7,y-7,w+14,h+14,'#fff');g.fillStyle=lin(g,0,y,0,y+h,'#1c3358','#46618e');g.fillRect(x,y,w,h);ci(g,x+w*.72,y+h*.3,11,'#fff3c4');ln(g,'#fff',5,x+w/2,y,x+w/2,y+h);ln(g,'#fff',5,x,y+h/2,x+w,y+h/2);};
+const bed=(g,x,y)=>{rect(g,x+206,y-120,14,120,'#7a4b28');rr(g,x,y-52,212,34,5,'#fff','#c9cfcb',1);rr(g,x,y-58,140,40,6,'#5f86b8');rr(g,x+148,y-72,54,22,8,'#fff','#c9cfcb',1);rect(g,x,y-20,212,12,'#8a5a36');rect(g,x+4,y-8,10,8,'#5d3a20');rect(g,x+196,y-8,10,8,'#5d3a20');};
+const sofa=(g,x,y)=>{rr(g,x,y-96,220,70,14,'#b8654f');rr(g,x-14,y-66,34,60,10,'#a45541');rr(g,x+200,y-66,34,60,10,'#a45541');rr(g,x+16,y-56,188,34,8,'#cf7b63');};
+const desk=(g,x,y)=>{rect(g,x,y-90,190,12,'#8a5a36');rect(g,x+8,y-78,10,78,'#6d4427');rect(g,x+172,y-78,10,78,'#6d4427');rr(g,x+56,y-150,84,52,4,'#2c3532');rr(g,x+61,y-145,74,42,2,'#7fb6d8');rect(g,x+93,y-98,10,8,'#2c3532');};
+const table=(g,x,y)=>{rr(g,x,y-86,230,12,4,'#8a5a36');rect(g,x+16,y-74,10,74,'#6d4427');rect(g,x+204,y-74,10,74,'#6d4427');for(const d of[56,174]){g.beginPath();g.ellipse(x+d,y-89,24,4,0,0,TAU);g.fillStyle='#fff';g.fill();}rr(g,x+96,y-118,30,32,5,'#7fb6a0');};
+const room=(g,wall)=>{rect(g,-480,-280,960,540,wall);rect(g,-480,-280,960,12,'#fff8');rect(g,-480,232,960,10,'#fff9');rect(g,-480,242,960,38,'#8a5a36');for(let x=-480;x<480;x+=120)ln(g,'#6d4427',1.5,x,242,x-22,280);};
+const stair3=g=>{const F=[[240,'#e9dcc0','一樓'],[40,'#e3ddcb','二樓'],[-160,'#dfe0d2','三樓']];for(const [y,k,t] of F){rect(g,-480,y-200,960,200,k);rect(g,-480,y,960,14,'#8a5a36');tx(g,t,-444,y-176,22,'#6d5a36');}
+  for(const [x,y] of[[-60,240],[140,40]])for(let i=0;i<8;i++)rect(g,x+i*25,y-(i+1)*25,200-i*25+(i?0:0),25,i%2?'#c9b48a':'#d4c19a');
+  door(g,-300,240);door(g,-140,40);door(g,60,-160);};
+
+/* ---- 關卡：c=[種類,x,y,名稱]；w=預先接好的線；sol=參考接法；want=每個電器怎麼被控制 ---- */
+const P0=['mains',-400,-180,'電源線'];
+const LV=[
+ {n:'臥室的一盞燈',t:'一個開關、一盞燈',m:'天花板的燈和牆上的開關都裝好了，電源線也拉到房間裡了。把電線接好，讓開關控制這盞燈。',s:g=>{room(g,'#e8dcc3');wind(g,-150,-90);bed(g,-80,242);door(g,360,242);},
+  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0]],
+  h:['電要能流動，必須有一條完整的路：從火線出發，經過燈，再回到中性線。','開關裝在火線這一邊：火線 → 開關 → 燈 → 中性線。'],ok:'從開關接到燈的這條線，師傅叫它「控制線」：開關按下去，它才有電。'},
+ {n:'餐廳的兩盞燈',t:'一個開關、兩盞燈',m:'一個開關要同時控制兩盞燈，而且兩盞都要和平常一樣亮。',s:g=>{room(g,'#e6dfd0');wind(g,-330,-60,110,100);table(g,-110,242);door(g,360,242);},
+  c:[P0,['hl',-60,-220,'左邊的燈'],['hl',180,-220,'右邊的燈'],['h1',260,20,'開關']],want:[[1,3],[2,3]],sol:[[0,1,3,0],[3,1,2,1],[2,1,1,1],[1,0,0,0],[2,0,0,0]],
+  h:['如果兩盞燈都變暗，想一想：它們是不是串聯了，把 110 V 分掉了？','兩盞燈要並聯：控制線分別接到每一盞燈，每一盞燈也都要接回中性線。'],ok:'家裡的電器都是並聯的，每一個都得到 110 V，也不會因為其中一個壞掉就全部不能用。'},
+ {n:'客廳的燈和電風扇',t:'兩個開關、兩個電器',m:'左邊的開關管電燈，右邊的開關管電風扇，兩個互不影響。',s:g=>{room(g,'#e2ddd0');door(g,-400,242);wind(g,-240,-70);sofa(g,-230,242);},
+  c:[P0,['hl',-80,-220,'燈'],['hf',200,-200,'電風扇'],['h1',100,60,'左開關'],['h1',320,60,'右開關']],want:[[1,3],[2,4]],sol:[[0,1,3,0],[3,0,4,0],[3,1,1,1],[4,1,2,1],[1,0,0,0],[2,0,0,0]],
+  h:['先只接好電燈和左開關，再用同樣的方法接電風扇和右開關。','火線要分給兩個開關，中性線要分給兩個電器。同一個接點可以接好幾條線。'],ok:'每一個開關加電器是一條支路，全部並聯在火線和中性線之間。'},
+ {n:'書房的插座',t:'插座一直有電，燈由開關控制',m:'插座不管開關有沒有按，都要有電；燈則由開關控制。',s:g=>{room(g,'#dfe0d3');wind(g,-60,-90);desk(g,-70,242);door(g,360,242);},
+  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關'],['ho',-260,120,'插座']],want:[[1,2],[3,'on']],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0],[0,1,3,1],[0,0,3,0]],
+  h:['插座不受開關控制，所以它的線不能從開關後面拉。','插座的兩端，一端直接接火線，一端直接接中性線。'],ok:'所以關掉電燈之後，插座仍然有電。清潔或修理插座時，要關的是電源箱裡的開關。'},
+ {n:'搶修：一開燈就跳電',t:'找出接錯的線',m:'屋主說：「開關一按就跳電。」請找出哪一條線接錯了，把它拆掉，讓燈恢復正常。',s:g=>{room(g,'#e8dcc3');wind(g,-150,-90);bed(g,-80,242);door(g,360,242);},fix:1,
+  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關']],w:[[0,1,2,0,'black'],[2,1,1,1,'red'],[1,0,0,0,'white'],[2,1,0,0,'blue']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0]],
+  h:['跳電是因為電流太大。有沒有哪條路，可以從火線直接走到中性線，完全不經過電燈？','點一下導線就能選取，再按刪除。看看藍色那條線接到哪裡。'],ok:'火線沒有經過電器就接到中性線，叫做短路。無熔絲開關會自動跳開，避免電線過熱起火。'},
+ {n:'搶修：換燈泡會觸電',t:'開關能用，但不安全',m:'燈可以正常開關，可是關了燈去換燈泡，還是有觸電的危險。問題出在哪裡？請把它改安全。',s:g=>{room(g,'#e6dfd0');wind(g,-330,-60,110,100);table(g,-110,242);door(g,360,242);},fix:1,
+  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關']],w:[[0,1,1,0,'black'],[1,1,2,1,'red'],[2,0,0,0,'white']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0]],
+  h:['把開關關掉，再從火線沿著電線走走看：燈的接線柱還和火線連在一起嗎？','開關要切斷的是火線，不是中性線。火線應該先接到開關，再接到燈。'],ok:'開關裝在中性線上，燈雖然會熄，燈座卻還連著火線。所以開關一定要裝在火線這一邊。'},
+ {n:'門口和床頭',t:'兩個開關控制同一盞燈',m:'進房間時在門口開燈，躺上床後在床頭關燈。兩個開關都能隨時改變燈的狀態。',s:g=>{room(g,'#dfe0d3');door(g,-420,242);wind(g,40,-90);bed(g,230,242);},
+  c:[P0,['hl',-60,-220,'燈'],['h3',-180,40,'門口開關'],['h3m',160,40,'床頭開關']],want:[[1,'any']],sol:[[0,1,2,0],[2,1,3,1],[2,2,3,2],[3,0,1,1],[1,0,0,0]],
+  h:['這種開關有三個接點，COM 不是接到上面，就是接到下面。按一按開關，看看裡面怎麼切換。','兩個開關之間要拉兩條線，上接上、下接下。','火線接一個開關的 COM，另一個開關的 COM 接到燈。'],ok:'這種開關叫雙切開關，也叫三路開關，其實就是單刀雙擲開關。兩個開關選到同一條線時，燈就會亮。'},
+ {n:'三層樓的樓梯間',t:'三個開關控制同一盞燈',m:'一樓、二樓、三樓的住戶，都要能在自己那一層開關樓梯間的燈。二樓用的是有四個接點的四路開關。',s:stair3,big:1,
+  c:[['mains',-400,160,'電源線'],['hl',-120,-280,'樓梯燈'],['h3',-140,140,'一樓開關'],['h4',60,-60,'二樓開關'],['h3m',260,-260,'三樓開關']],want:[[1,'any']],sol:[[0,1,2,0],[2,1,3,0],[2,2,3,1],[3,2,4,1],[3,3,4,2],[4,0,1,1],[1,0,0,0]],
+  h:['先想「門口和床頭」那一關：兩個雙切開關之間有兩條線。二樓的開關要插在這兩條線中間。','四路開關按一下，會在「直直通過」和「交叉通過」之間切換。','一樓開關的兩條線接到二樓開關左邊，二樓開關右邊的兩條線接到三樓開關。'],ok:'四路開關每按一次就把兩條線對調，燈的狀態就改變一次。想要四個、五個開關，只要在中間多加幾個四路開關就行了。'}];
+
+let HM=null,HP={done:{},w:{}},stash=null;           // HM：目前關卡；HP：完成紀錄與每關拉好的線
+const hname=c=>HM&&LV[HM.i].c[c.id-1]?.[3];
+const acs=()=>HM?Math.cos(2*Math.PI*.4*time):1;     // 交流電：動畫中的電流方向來回改變
+const lvComps=L=>L.c.map(([t,x,y],k)=>({id:k+1,t,x,y,r:0,p:{}}));
+const lvWires=W=>W.map(([a,b,c,d,col])=>({a:[a+1,b],b:[c+1,d],col:col||'yellow'}));
+const lvPack=(i,w)=>{const L=LV[i];return w||JSON.stringify({c:lvComps(L),w:lvWires(L.w||[])});};
+let wcol='auto';
+function hWireCol(a,b){if(wcol!=='auto')return wcol;for(const [i,n] of[a,b])if(byId(i)?.t==='mains')return n?'black':'white';
+  const live=S.w.find(w=>same(w.a,a)||same(w.b,a)||same(w.a,b)||same(w.b,b));if(live&&(live.col==='black'||live.col==='white'))return live.col;return['red','blue','yellow'][S.w.length%3];}
+function openLv(i){if(!HM)stash={s:pack(),h:hist,hi,ask:askNow,no:NB.open};else saveLv();if(NB.open)toggleNB(false);
+  HM={i,hint:0,res:null};document.body.classList.add('home');$('task').hidden=false;setAsk('');probe=null;hist=[];hi=-1;
+  let w=HP.w[i];try{unpack(lvPack(i,w));if(!lvOk(i))throw 0;}catch{unpack(lvPack(i));}
+  S.c.forEach(c=>{if(c.t==='mains')c.p.trip=false;});commit();userView=false;layout();fit();task();$('dLv').close();hint();}
+/* 存檔裡的裝置必須和關卡設計一致，只有電線和接點可以不同 */
+const lvOk=i=>LV[i].c.every(([t,x,y],k)=>{const c=byId(k+1);return c&&c.t===t&&c.x===x&&c.y===y;})&&S.c.every(c=>c.id<=LV[i].c.length||c.t==='node');
+const saveLv=()=>{if(HM)HP.w[HM.i]=pack();};
+function closeLv(){if(!HM)return;saveLv();HM=null;document.body.classList.remove('home');$('task').hidden=true;probe=null;unpack(stash.s);hist=stash.h;hi=stash.hi;setAsk(stash.ask);btns();store();userView=false;layout();fit();if(stash.no)toggleNB(true);stash=null;}
+
+/* ---- 檢查：把所有開關的按法都試一遍 ---- */
+function checkLv(){const L=LV[HM.i],sw=L.c.map((c,k)=>[c,k]).filter(([c])=>HSW.includes(c[0])).map(([,k])=>byId(k+1)),loads=L.want.map(([k])=>byId(k+1)),M=byId(1),keep=[sw.map(c=>({...c.p})),M.p.trip];M.p.trip=false;
+  const st=[];for(let m=0;m<1<<sw.length;m++){const b=sw.map((c,k)=>m>>k&1);sw.forEach((c,k)=>{if(c.t==='h1')c.p.on=!!b[k];else c.p.pos=b[k];});solve(1/60);
+    // 從火線出發，只經過導線和接通的開關，能走到哪些接線柱
+    const live=new Set([M._n+1]);for(let g=1;g;){g=0;const go=(a,z)=>{if(live.has(a)!==live.has(z)){live.add(a);live.add(z);g=1;}};for(const w of S.w)go(w._b.a,w._b.b);for(const c of sw)for(const q of c._b)go(q.na,q.nb);}
+    st.push({b,short:live.has(M._n),V:loads.map(c=>Math.abs(c.V)),hot:loads.map(c=>live.has(c._n)||live.has(c._n+1))});}
+  sw.forEach((c,k)=>Object.assign(c.p,keep[0][k]));M.p.trip=keep[1];solve(1/60);
+  const nm=k=>L.c[k][3],on=v=>v>100,say=(s,k)=>sw.map((c,j)=>nm(c.id-1)+(c.t==='h1'?(s.b[j]?'開':'關'):(s.b[j]?'按下面':'按上面'))).join('、'),R=[];
+  const sh=st.find(s=>s.short);R.push([!sh,sh?'短路了：'+say(sh)+'時，火線沒有經過電器就接到中性線。':'不會短路']);
+  if(!sh)L.want.forEach(([k,how],q)=>{const V=st.map(s=>s.V[q]),name=nm(k),any=V.some(on),dim=V.some(v=>v>5&&v<=100);let ok,msg;
+      if(!any){ok=false;msg=dim?`「${name}」只分到 ${Math.round(Math.max(...V))} V，太暗了。是不是和別的電器串聯了？`:`「${name}」怎麼按都沒有電，火線到中性線的路還沒有接通。`;}
+      else if(how==='on'){ok=V.every(on);msg=ok?`「${name}」一直有電`:`「${name}」會跟著開關斷電，它應該一直有電。`;}
+      else if(how==='any'){const bad=sw.find((c,j)=>st.some((s,m)=>on(V[m])===on(V[m^(1<<j)])));ok=!bad;msg=ok?'每一個開關都能隨時改變燈的狀態':`有些情況下，按「${nm(bad.id-1)}」燈不會改變。`;}
+      else{const j=sw.findIndex(c=>c.id===how+1);const w=st.find((s,m)=>on(V[m])!==!!s.b[j]);ok=!w;msg=ok?`「${nm(how)}」能控制「${name}」`:`${say(w)}時，「${name}」${on(w.V[q])?'還有電，不應該有電':dim&&w.V[q]>5?'太暗，可能串聯了':'沒有電，應該要有電'}。`;}
+      R.push([ok,msg]);});
+  if(R.every(r=>r[0])){const q=L.want.findIndex(([,h],q)=>h!=='on'&&st.some(s=>!on(s.V[q])&&s.hot[q]));R.push([q<0,q<0?'關掉後，電器和火線是分開的，很安全':`關掉後，「${nm(L.want[q][0])}」還連著火線，換燈泡時可能觸電。開關要裝在火線這一邊。`]);}
+  const ok=R.every(r=>r[0]);HM.res={R,ok,tab:{h:[...sw.map(c=>nm(c.id-1)),...L.want.map(([k])=>nm(k))],r:st.map(s=>[...sw.map((c,j)=>c.t==='h1'?(s.b[j]?'開':'關'):(s.b[j]?'下':'上')),...s.V.map((v,q)=>s.short?'跳電':v>100?(loads[q].t==='hl'?'亮':loads[q].t==='hf'?'轉動':'有電'):v>5?'太弱':(loads[q].t==='hl'?'不亮':loads[q].t==='hf'?'不轉':'沒電'))])}};
+  HM.sig=JSON.stringify(S.w.map(w=>[w.a,w.b]));if(ok)HP.done[HM.i]=true;saveLv();store();task();need=true;return HM.res;}
+
+/* ---- 任務面板 ---- */
+function task(){const L=LV[HM.i],r=HM.res,e=$('tkBody');$('tkT').textContent=`第 ${HM.i+1} 關　${L.n}`;
+  let h=`<p class="ms">${esc(L.m)}</p>`;
+  h+=`<div class="row2"><button id="tkGo">檢查配線</button>${r?.ok&&HM.i<LV.length-1?'<button id="tkNx">下一關</button>':''}</div>`;
+  if(r)h+=`<ul class="rs" style="margin-top:10px">${r.R.map(([ok,t])=>`<li class="${ok?'y':'x'}"><b>${ok?'✓':'✗'}</b><span>${esc(t)}</span></li>`).join('')}</ul>`+(r.ok?`<div class="win"><b>配線完成！</b>${esc(L.ok)}</div>`:'')+`<details${r.ok?' open':''}><summary>每一種按法的結果</summary><div class="scroll"><table><tr>${r.tab.h.map(t=>`<th>${esc(t)}</th>`).join('')}</tr>${r.tab.r.map(a=>`<tr>${a.map(t=>`<td class="${/^(亮|轉動|有電)$/.test(t)?'on':/跳電|太弱/.test(t)?'bad':''}">${t}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+  if(HM.hint)h+='<ol class="hs">'+L.h.slice(0,HM.hint).map(t=>`<li>${esc(t)}</li>`).join('')+'</ol>';
+  h+=`<div class="row2 sm">${HM.hint<L.h.length?`<button id="tkH">${HM.hint?'再給一個提示':'給我提示'}</button>`:`<button id="tkS">看參考接法</button>`}<button id="tkR">${L.fix?'恢復原狀':'電線全部拆掉'}</button></div>`;
+  h+=`<div class="lab" style="margin-top:10px">電線顏色</div><div class="chips cw2">${[['auto','自動'],['black','黑'],['red','紅'],['white','白'],['blue','藍'],['yellow','黃']].map(([k,n])=>`<button data-w="${k}" aria-pressed="${wcol===k}">${n}</button>`).join('')}</div><p class="fine">台灣常見的習慣：黑色或紅色是火線，白色是中性線。</p>
+  <p class="fine warn2">真的電線不能自己拉。家庭配線要先關閉電源，並請合格的電匠施工，這裡只在電腦上練習。</p>`;e.innerHTML=h;}
+$('task').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!HM)return;const L=LV[HM.i];
+  if(b.dataset.w){wcol=b.dataset.w;task();}
+  else if(b.id==='tkGo'){const r=checkLv();if(r.ok)chime();$('tkBody').scrollTop=0;}
+  else if(b.id==='tkNx')openLv(HM.i+1);else if(b.id==='tkH'){HM.hint++;task();}
+  else if(b.id==='tkR'||b.id==='tkS'){const o={c:lvComps(L),w:b.id==='tkS'?lvWires(L.sol).map(w=>({...w,col:null})):lvWires(L.w||[])};unpack(JSON.stringify({c:o.c,w:[]}));S.w=[];for(const w of o.w){const z={a:w.a,b:w.b};if(w.col)z.col=w.col;else{const k=wcol;wcol='auto';z.col=hWireCol(w.a,w.b);wcol=k;}S.w.push(z);rewire(S,z);}HM.res=null;resetPh();touch();commit();task();userView=false;fit();}
+  else if(b.id==='tkX')closeLv();else if(b.id==='tkL')lvMenu();});
+const chime=()=>{if(!ac||!OPT.sound)return;[523,659,784].forEach((f,i)=>{const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.07,t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+.4);});};
+function drawHouse(g){if(!HM)return;g.save();LV[HM.i].s(g);const b=LV[HM.i].big?[-480,-360,960,614]:[-480,-280,960,560];g.strokeStyle='#5d3a20';g.lineWidth=10;g.lineJoin='miter';g.strokeRect(...b);g.restore();}
+const houseBox=()=>LV[HM.i].big?{x:-490,y:-370,w:980,h:634}:{x:-490,y:-290,w:980,h:580};
+function hTerms(g){for(const c of S.c)if(c.t==='mains'){for(const [y,t] of[[-20,'火線'],[20,'中性線']]){const x=c.x+74,yy=c.y+y+(y<0?-17:17);g.font=`700 14px ${FONT}`;g.textAlign='left';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='#fffc';g.strokeText(t,x-22,yy);tx(g,t,x-22,yy,14,'#10231c','left');}}}
+function lvMenu(){const box=$('lvL');box.innerHTML='';const keepH=HM,keepS=S;LV.forEach((L,i)=>{const b=document.createElement('button');b.innerHTML='<canvas width="480" height="270"></canvas><span></span><small></small>';b.children[1].textContent=(HP.done[i]?'✓ ':'')+`${i+1}. ${L.n}`;b.children[2].textContent=L.t;if(HP.done[i])b.className='dn';b.onclick=()=>openLv(i);box.append(b);
+    const k=b.firstChild.getContext('2d');HM={i};S={c:lvComps(L).map(c=>({...c,no:1,p:Object.assign({},D[c.t].p,c.p)})),w:[]};const q=houseBox(),s=Math.min(480/q.w,270/q.h);k.fillStyle='#1d5b49';k.fillRect(0,0,480,270);k.setTransform(s,0,0,s,240-(q.x+q.w/2)*s,135-(q.y+q.h/2)*s);drawHouse(k);S.w=[];drawScene(k,S,{sym:false});});HM=keepH;S=keepS;touch();if(!$('dLv').open)$('dLv').showModal();}
+$('bHome').onclick=lvMenu;
+function hLoad(o){if(!o||typeof o!=='object')return;for(const i in o.done||{})if(LV[i]&&o.done[i]===true)HP.done[i]=true;for(const i in o.w||{})if(LV[i]&&typeof o.w[i]==='string'&&o.w[i].length<60000)HP.w[i]=o.w[i];}
 /* ========== 16. 範例電路 ========== */
 const BU='bulb',BA='battery';
 const PRE=[
@@ -1120,7 +1288,7 @@ const PRE=[
  ['交流電','切到「微觀」，電子的移動和接電池時有什麼不同？',[['ac',100,200,2,{V:4,f:.25}],['am',0,0],[BU,200,0]],[[0,1,1,0],[1,1,2,0],[2,1,0,0]]]];
 const buildPre=i=>{const [,,cs,ws]=PRE[i],o={c:cs.map(([t,x,y,r=0,p={}],k)=>({id:k+1,t,x,y,r,p})),w:[]};
   const cols=['yellow','blue','white','orange'];let n=0;o.w=ws.map(([a,b,c,d])=>{const f=k=>{const t=cs[k[0]][0];return t===BA||t==='supply'?(k[1]?'red':'black'):0;},p=[f([a,b]),f([c,d])].filter(Boolean);return{a:[a+1,b],b:[c+1,d],col:p.length===1?p[0]:p.length?'white':cols[n++%4]};});return JSON.stringify(o);};
-function loadPre(i){unpack(buildPre(i));setAsk(PRE[i][1]);probe=null;did.wire=1;userView=false;hint();fit();if(micro)setMicro(true);commit();}
+function loadPre(i){if(HM)closeLv();unpack(buildPre(i));setAsk(PRE[i][1]);probe=null;did.wire=1;userView=false;hint();fit();if(micro)setMicro(true);commit();}
 let thumbs=false;$('bPreset').onclick=()=>{$('dPre').showModal();if(!thumbs){thumbs=true;const keep=S;PRE.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML='<canvas width="400" height="232"></canvas><span></span>';b.lastChild.textContent=p[0];b.onclick=()=>{$('dPre').close();loadPre(i);};$('pres').append(b);
     const o=JSON.parse(buildPre(i));for(const c of o.c)c.p=Object.assign({},D[c.t].p,c.p);S=o;solve();for(const w of o.w)rewire(o,w);const k=b.firstChild.getContext('2d'),q=bounds(o),s=Math.min(376/q.w,212/q.h);k.setTransform(s,0,0,s,200-(q.x+q.w/2)*s,116-(q.y+q.h/2)*s);drawScene(k,o,{sym:false});});S=keep;touch();}};
 
@@ -1133,8 +1301,8 @@ for(const [k] of OL)$('opt_'+k).onchange=e=>{OPT[k]=e.target.checked;applyOpt();
 const setR=v=>{OPT.showR=v;applyOpt();store();};
 const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 const own=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname); // 放在自己的網站上時，直接產生網址
-$('cMake').onclick=async()=>{const c=enc(JSON.stringify({...JSON.parse(pack()),q:askNow,nb:nbDesign()}));$('code').value=own?location.href.split('#')[0]+'#c='+c:c;let ok=true;try{await navigator.clipboard.writeText($('code').value);}catch{ok=false;$('code').select();}$('cMsg').textContent=ok?'已複製':'請自行複製上面的文字';};
-function loadCode(t){const s=t.trim().replace(/^.*#c=/s,'');const j=dec(s),o=JSON.parse(j);if(!Array.isArray(o.c))throw 0;unpack(j);setAsk(typeof o.q==='string'?o.q.slice(0,200):'');did.wire=1;if(o.nb){nbLoad(o.nb,[]);if(!NB.open)toggleNB(true);}userView=false;fit();commit();}
+$('cMake').onclick=async()=>{if(HM){$('cMsg').textContent='配線挑戰是內建關卡，不需要代碼。';return;}const c=enc(JSON.stringify({...JSON.parse(pack()),q:askNow,nb:nbDesign()}));$('code').value=own?location.href.split('#')[0]+'#c='+c:c;let ok=true;try{await navigator.clipboard.writeText($('code').value);}catch{ok=false;$('code').select();}$('cMsg').textContent=ok?'已複製':'請自行複製上面的文字';};
+function loadCode(t){if(HM)closeLv();const s=t.trim().replace(/^.*#c=/s,'');const j=dec(s),o=JSON.parse(j);if(!Array.isArray(o.c))throw 0;unpack(j);setAsk(typeof o.q==='string'?o.q.slice(0,200):'');did.wire=1;if(o.nb){nbLoad(o.nb,[]);if(!NB.open)toggleNB(true);}userView=false;fit();commit();}
 $('cLoad').onclick=()=>{try{loadCode($('code').value);$('cMsg').textContent='';$('dSet').close();}catch{$('cMsg').textContent='這段代碼讀不出來，請確認有完整貼上。';}};
 $('bSet').onclick=()=>{$('cMsg').textContent='';$('dSet').showModal();};$('bHelp').onclick=()=>$('dHelp').showModal();
 for(const d of document.querySelectorAll('dialog')){d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});}
@@ -1142,9 +1310,9 @@ $('bFull').onclick=async()=>{try{document.fullscreenElement?await document.exitF
 $('bModel2').onclick=()=>$('dModel').showModal();
 drawTiles();showPause();
 const roB=new ResizeObserver(()=>size());roB.observe(board);const roD=new ResizeObserver(()=>layout());roD.observe(document.body);
-let boot=false;
+let boot=false,hv=null;
 try{const h=location.hash.match(/#c=(.+)/);if(h){loadCode(h[1]);boot=true;}}catch{}
-if(!boot)try{const o=JSON.parse(localStorage.getItem('circuit-lab-v1'));if(o){for(const [k] of OL)if(typeof o.o?.[k]==='boolean')OPT[k]=o.o[k];nbLoad(o.nb,o.nr);if(o.no)toggleNB(true);const j=JSON.parse(o.s);if(j.c?.length){unpack(o.s);setAsk(typeof o.ask==='string'?o.ask:'');did.wire=1;commit();boot=true;}}}catch{}
-if(!boot)loadPre(0);
+if(!boot)try{const o=JSON.parse(localStorage.getItem('circuit-lab-v1'));if(o){for(const [k] of OL)if(typeof o.o?.[k]==='boolean')OPT[k]=o.o[k];nbLoad(o.nb,o.nr);if(o.no)toggleNB(true);const j=JSON.parse(o.s);if(j.c?.length){unpack(o.s);setAsk(typeof o.ask==='string'?o.ask:'');did.wire=1;commit();boot=true;}hLoad(o.hp);hv=o.hv;}}catch{}
+if(!boot)loadPre(0);if(LV[hv])openLv(hv);
 applyOpt();hint();userView=false;fit();btns();requestAnimationFrame(frame);
 </script></body></html>
