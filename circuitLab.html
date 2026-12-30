@@ -182,7 +182,7 @@ body.low #pal .tile{grid-row:2}
 .mk:hover,.mk:focus-visible{stroke:var(--ink)}#nbChart .ln{stroke-width:2;fill:none;stroke-dasharray:7 5}.ln.s0{stroke:light-dark(#257de0,#338ced)}.ln.s1{stroke:light-dark(#f47230,#e76624)}.ln.s2{stroke:light-dark(#00b894,#00a888)}.ln.s3{stroke:var(--mute)}
 #nbTip{pointer-events:none}#nbTip rect{fill:var(--ink)}#nbChart #nbTip text{fill:var(--card);font-weight:600}
 #nbLeg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:calc(14px*var(--u))}#nbLeg span{display:flex;align-items:center;gap:6px}
-#dPick h3{margin:14px 0 6px;font-size:calc(17px*var(--u))}.calc{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr) auto;gap:8px}
+#dPick h3{margin:14px 0 6px;font-size:calc(17px*var(--u))}.pk{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;padding:5px 0}.pk+.pk{border-top:1px solid var(--line)}.pk>b{width:8.5em;flex:none;font-weight:600}.pk .chips{flex:1 1 240px}.calc{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr) auto;gap:8px}
 #dCol .f{margin:10px 0}#dCol label{display:block;margin-bottom:4px}.bt{display:flex;flex-wrap:wrap;gap:8px}
 body.low #lab{display:grid;grid-template:'b' minmax(0,1fr) 'n' auto 'p' auto/minmax(0,1fr)}body.low #board{grid-area:b}body.low #nb{grid-area:n;width:auto;height:44vh}body.low #pal{grid-area:p}
 @media(min-width:1000px) and (min-aspect-ratio:6/5){body.low #lab{grid-template:'b n' minmax(0,1fr) 'p p' auto/minmax(0,1fr) auto}body.low #nb{width:clamp(420px,36vw,900px);height:auto}}
@@ -305,7 +305,7 @@ dialog .bd{padding:0 20px 20px}
 <dt>看大一點</dt><dd>兩指縮放或滾動滑鼠滾輪；拖空白處可以平移。</dd>
 <dt>微觀</dt><dd>切到「微觀」後點任何元件或導線，放大鏡會顯示它的內部。</dd>
 <dt>影響電阻的因素</dt><dd>接上「導體棒」，換材料、長度、截面積和溫度。放兩支，微觀畫面會並排比較。</dd>
-<dt>實驗記錄簿</dt><dd>先用「操縱變因」「應變變因」設計表格，再按「紀錄」記下每一次的數值，下面會畫出關係圖。</dd>
+<dt>實驗記錄簿</dt><dd>先用「操縱變因」「應變變因」設計表格，再按「紀錄」記下每一次的數值，下面會畫出關係圖。可以選的變因會跟著桌面上的東西改變，例如接上伏特計，才能選它量到的電壓。</dd>
 <dt>挑戰關卡</dt><dd>「家庭配線」幫房間拉電線；「科學研究」用實驗找出電學規律。過關才會打開下一關，老師用老師帳號登入，或在設定裡，就能打開全部。</dd>
 <dt>學習歷程</dt><dd>打開網頁就會自動記錄。下課前到右上角「設定」按「下載學習歷程 PDF」，填好班級座號，交給老師。從老師的專屬連結進來時，登入後會自動送給老師。</dd>
 <dt>鍵盤</dt><dd>方向鍵移動、R 旋轉、空白鍵切換開關、Delete 刪除、Ctrl+Z 復原。</dd>
@@ -1385,7 +1385,7 @@ function paint(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#1d5b49';g.fillRec
   let st=G*V.s;while(st<16)st*=2;g.lineWidth=1;for(let k=0;k<2;k++){const q=k?st*5:st;g.strokeStyle=k?'#ffffff1c':'#ffffff0c';g.beginPath();for(let x=((V.x%q)+q)%q;x<W;x+=q){g.moveTo(x,0);g.lineTo(x,H);}for(let y=((V.y%q)+q)%q;y<H;y+=q){g.moveTo(0,y);g.lineTo(W,y);}g.stroke();}
   if(HM){g.setTransform(dpr*V.s,0,0,dpr*V.s,dpr*V.x,dpr*V.y);drawHouse(g);drawHot(g);}
   if(micro)leader();
-  g.setTransform(dpr*V.s,0,0,dpr*V.s,dpr*V.x,dpr*V.y);drawScene(g,S,{sym,micro,arrows,sel,label:OPT.label,vals:OPT.vals,names:HM?c=>c.t!=='node'&&c.t!=='mains':NB.open?c=>c.t!=='node'&&(D[c.t].meter||PNUM[c.t]):micro&&S.c.filter(c=>c.t==='rw').length>1?c=>c.t==='rw':null});
+  g.setTransform(dpr*V.s,0,0,dpr*V.s,dpr*V.x,dpr*V.y);drawScene(g,S,{sym,micro,arrows,sel,label:OPT.label,vals:OPT.vals,names:HM?c=>c.t!=='node'&&c.t!=='mains':NB.open?c=>c.t!=='node'&&(D[c.t].meter||PNUM[c.t]||OBS[c.t]):micro&&S.c.filter(c=>c.t==='rw').length>1?c=>c.t==='rw':null});
   if(HM)hTerms(g);
   for(const q of P.values())if(q.m==='wire'&&q.moved){const f=term(byId(q.from[0]),q.from[1]);let x=q.wx,y=q.wy;if(q.to?.k==='term'){const t=term(q.to.c,q.to.i);x=t.x;y=t.y;ci(g,x,y,18,'#ffd23f55','#ffd23f',3);}else if(q.to?.k==='wire')ci(g,x,y,14,null,'#ffd23f',3);ln(g,'#ffd23f',6,f.x,f.y,x,y);ci(g,x,y,7,'#ffd23f');}
   for(const q of P.values())if(q.m==='joint'){const t=term(...q.grp[0]);ci(g,t.x,t.y,q.to?20:15,'#ffd23f44','#ffd23f',3);}
@@ -1624,13 +1624,18 @@ function drawRod(k,w,h,c,dt,ref,clock){
 let NB={cols:[],rows:[],x:'',y:'',g:'',fit:false,open:false},ncid=1;
 const ROLE={x:['操縱變因','我要改變的'],y:['應變變因','我要測量的'],c:['控制變因','保持不變的'],n:['其他','備註或計算']};
 /* 可以寫進表格的設定：[名稱,單位,倍率] */
-const PNUM={battery:{},supply:{V:['電壓','V',1]},ac:{V:['最大電壓','V',1],f:['每秒來回次數','次',1]},bulb:{R:['燈絲電阻','Ω',1]},res:{R:['電阻','Ω',1]},vr:{k:['滑鈕位置','%',100],max:['最大電阻','Ω',1]},
+const PNUM={battery:{r:['內電阻','Ω',1]},sw:{on:['狀態','',0]},spdt:{pos:['位置','',0]},dpdt:{pos:['位置','',0]},supply:{V:['電壓','V',1]},ac:{V:['最大電壓','V',1],f:['每秒來回次數','次',1]},bulb:{R:['燈絲電阻','Ω',1]},res:{R:['電阻','Ω',1]},vr:{k:['滑鈕位置','%',100],max:['最大電阻','Ω',1]},
   rw:{m:['材料','',0],L:['長度','cm',100],A:['截面積','mm²',1],Tc:['溫度','°C',1]},led:{col:['顏色','',0]},cap:{C:['電容量','F',1]},ldr:{lx:['光的強弱','%',1]},ntc:{Tc:['溫度','°C',1]},fuse:{A:['額定電流','A',1]},item:{k:['物品','',0]}};
+/* 可以數數量的元件，以及不用電表、用看的或聽的就知道的現象 */
+const CNT=['battery','bulb','motor','buzzer','res','rw','led','cap'];
+const OBS={bulb:{lit:['亮度',c=>{if(c.p.burn)return'燒壞';const b=bright(c);return b<.06?'不亮':b<.36?'微亮':b<.7?'亮':'很亮';}],T:['燈絲溫度',c=>{const T=c._T||T0K,k=T>600?50:10;return Math.max(20,Math.round((T-273)/k)*k);},'°C']},
+  motor:{dir:['轉動方向',c=>Math.abs(c.I||0)<1e-3?'不轉':c.V>0?'順時針':'逆時針']},buzzer:{on:['有沒有叫',c=>c.I>.008?'有叫':'沒叫']},led:{lit:['有沒有亮',c=>c.p.burn?'燒壞':c.I>2e-4?'有亮':'不亮']},fuse:{ok:['有沒有熔斷',c=>c.p.burn?'熔斷了':'沒有']}};
+const isTx=c=>c.src.k==='o'&&!c.unit||c.src.k==='p'&&PNUM[c.src.t]?.[c.src.p]?.[2]===0;   // 內容是文字的欄位
 const showP=(c,k)=>PNUM[c.t]?.[k]&&(PNUM[c.t][k][1]!=='Ω'||vR()&&!c.p.hide);
-const propV=(c,k)=>{const f=PNUM[c.t][k][2],v=c.p[k];return f?+(v*f).toFixed(4):k==='m'?MAT[v].r:k==='col'?LEDC[v][0]:ITEMS[v][0];};
+const propV=(c,k)=>{const f=PNUM[c.t][k][2],v=c.p[k];return f?+(v*f).toFixed(4):k==='on'?v?'接通':'斷開':k==='pos'?'位置 '+(v+1):k==='m'?MAT[v].r:k==='col'?LEDC[v][0]:ITEMS[v][0];};
 const find=s=>S.c.find(c=>c.t===s.t&&c.no===s.no);
 const rA=(i,u)=>{const a=Math.abs(i);return a>20?'超載':u==='mA'?+(i*1e3).toFixed(1):+i.toFixed(a<.1?4:3);};
-function readCol(c){const s=c.src,o=s.t&&s.k!=='n'?find(s):null;switch(s.k){case'I':return o?rA(o.I||0,c.unit==='mA'?'mA':'A'):null;case'V':return o?+(o.V||0).toFixed(2):null;case'p':return o?propV(o,s.p):null;case'n':return S.c.filter(c=>c.t===s.t).length;case't':return+time.toFixed(1);default:return'';}}
+function readCol(c){const s=c.src,o=s.t&&s.k!=='n'?find(s):null;switch(s.k){case'I':return o?rA(o.I||0,c.unit==='mA'?'mA':'A'):null;case'V':return o?+(o.V||0).toFixed(2):null;case'p':return o?propV(o,s.p):null;case'o':return o?OBS[s.t][s.p][1](o):null;case'n':return S.c.filter(c=>c.t===s.t).length;case't':return+time.toFixed(1);default:return'';}}
 function cell(r,c,dep=0){const s=c.src;if(s.k==='t'){const t0=NB.rows[0]?.v[c.id];return typeof r.v[c.id]==='number'&&typeof t0==='number'?+(r.v[c.id]-t0).toFixed(1):null;}
   if(s.k==='calc'){if(dep>6)return null;const g=id=>{const q=NB.cols.find(z=>z.id===id);return q?num(cell(r,q,dep+1)):NaN;},a=g(s.a),b=g(s.b),v=s.op==='/'?a/b:a*b;return Number.isFinite(v)?+v.toPrecision(3):null;}return r.v[c.id]??null;}
 /* 顯示位數和電表一致，例如 0.170 A、1.50 V */
@@ -1639,13 +1644,26 @@ const num=v=>typeof v==='number'?v:typeof v==='string'&&v.trim()!==''?Number(v):
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const head=c=>c.name+(c.unit?`（${c.unit}）`:'');
 /* 每一列另外記下所有元件的設定，用來提醒有沒有不小心改到別的變因 */
-const settings=()=>{const o={};for(const c of S.c)for(const k in PNUM[c.t]||{})o[c.t+'|'+c.no+'|'+k]=propV(c,k);for(const t of['battery','bulb'])o['n|'+t]=S.c.filter(c=>c.t===t).length;for(const c of S.c)if(c.t==='sw')o['sw|'+c.no]=c.p.on?'接通':'斷開';return o;};
-function changed(){const R=NB.rows;if(R.length<2)return[];const out=[],own=new Set(NB.cols.filter(c=>c.role==='x').map(c=>c.src.k==='p'?c.src.t+'|'+c.src.no+'|'+c.src.p:c.src.k==='n'?'n|'+c.src.t:''));
-  for(const k of new Set(R.flatMap(r=>Object.keys(r.s||{})))){if(own.has(k))continue;if(new Set(R.map(r=>String(r.s?.[k]))).size>1){const [t,n,p]=k.split('|');
-      if(t==='n'){if(!R.some(r=>r.s?.[k]===undefined))out.push(D[n].n+'的數量');}else if(t==='sw')out.push('開關');else if(R.every(r=>r.s?.[k]!==undefined))out.push(D[t].n+(S.c.filter(c=>c.t===t).length>1?' '+n:'')+'的'+PNUM[t][p][0]);}}
+const settings=()=>{const o={};for(const c of S.c)for(const k in PNUM[c.t]||{})o[c.t+'|'+c.no+'|'+k]=propV(c,k);for(const t of CNT)o['n|'+t]=S.c.filter(c=>c.t===t).length;return o;};
+/* 除了操縱變因，還有哪些設定改變過：[代號,名稱] */
+function changedK(){const R=NB.rows;if(R.length<2)return[];const out=[],own=new Set(NB.cols.filter(c=>c.role==='x').map(c=>c.src.k==='p'?c.src.t+'|'+c.src.no+'|'+c.src.p:c.src.k==='n'?'n|'+c.src.t:''));
+  for(const k of new Set(R.flatMap(r=>Object.keys(r.s||{})))){if(own.has(k)||R.some(r=>r.s?.[k]===undefined)||new Set(R.map(r=>String(r.s[k]))).size<2)continue;const [t,n,p]=k.split('|');
+    if(t==='n')out.push([k,D[n].n+'的數量']);else if(!p)out.push([k,'開關']);else if(PNUM[t]?.[p])out.push([k,D[t].n+(S.c.filter(c=>c.t===t).length>1?' '+n:'')+'的'+PNUM[t][p][0]]);}
   return out;}
+const vary=c=>new Set(NB.rows.map(r=>String(cell(r,c)))).size>1,isM=c=>['I','V','o'].includes(c.src.k);
+/* 操縱變因可以是電表的讀數（例如伏特計的電壓），這時一定要去調電源、電池數量或可變電阻，讀數才會變：
+   只調了一個地方，就當成改變它的方法，不算不公平。自己填寫的變因也一樣 */
+const DRIVE=/^(supply\|\d+\|V|ac\|\d+\|V|vr\|\d+\|k|n\|battery)$/;
+function fair(){const x=NB.cols.filter(c=>c.role==='x'&&vary(c)),set=x.filter(c=>!isM(c)),ch=changedK(),own=set.some(c=>c.src.k==='p'||c.src.k==='n');let via=null;
+  if(ch.length===1&&!own&&x.length&&(set.some(c=>c.src.k==='m')||DRIVE.test(ch[0][0])&&x.some(isM)))via=[ch.pop()[1],x[0].name];
+  const drift=NB.cols.filter(c=>c.role==='c'&&(c.src.k==='I'||c.src.k==='V')).filter(c=>{const v=NB.rows.map(r=>num(cell(r,c))).filter(Number.isFinite),m=Math.max(...v.map(Math.abs));return v.length>1&&Math.max(...v)-Math.min(...v)>Math.max(.05*m,.011);});
+  return{x,many:set.length>1?set.length:0,ch:[...new Set(ch.map(c=>c[1]))],via,drift,meter:!own&&x.some(isM)};}
+const changed=()=>{const f=fair();return[...f.ch,...f.drift.map(c=>c.name)];};
 function advice(){const x=NB.cols.filter(c=>c.role==='x'),y=NB.cols.filter(c=>c.role==='y');if(!NB.cols.length)return'';if(!x.length)return'還沒有操縱變因：這次實驗你要改變什麼？';if(!y.length)return'還沒有應變變因：你要測量什麼？';if(NB.rows.length<2)return'改變操縱變因，量好之後按「紀錄」。';
-  const c=changed(),m=x.filter(c=>new Set(NB.rows.map(r=>String(cell(r,c)))).size>1);if(c.length)return'!除了操縱變因，'+c.slice(0,3).map(s=>'「'+s+'」').join('、')+'也改變過，這樣比較公平嗎？';if(m.length>1)return'!有 '+m.length+' 個操縱變因都改變過，要分開比較才看得出是誰造成的。';return m.length?'只有操縱變因改變，可以公平比較。':'操縱變因還沒有改變過。';}
+  const f=fair(),q=L=>L.slice(0,3).map(s=>'「'+s+'」').join('、');
+  if(f.ch.length)return f.meter&&f.ch.length>1?'!'+q(f.ch)+(f.ch.length>3?'等 '+f.ch.length+' 個地方':'')+'都改變過，這樣比較公平嗎？':'!除了操縱變因，'+q(f.ch)+'也改變過，這樣比較公平嗎？';
+  if(f.drift.length)return'!控制變因'+q(f.drift.map(c=>c.name))+'沒有保持不變，這樣比較公平嗎？';if(f.many)return'!有 '+f.many+' 個操縱變因都改變過，要分開比較才看得出是誰造成的。';
+  if(f.via)return`你調整「${f.via[0]}」來改變「${f.via[1]}」，其他都沒變，可以公平比較。`;return f.x.length?'只有操縱變因改變，可以公平比較。':'操縱變因還沒有改變過。';}
 
 const nb=$('nb');
 function toggleNB(v=!NB.open){NB.open=v;nb.hidden=!v;document.body.classList.toggle('nbon',v);press('bNote',v);renderNB();store();userView=false;requestAnimationFrame(()=>{size();fit();});}
@@ -1668,23 +1686,31 @@ $('nbCopy').onclick=async()=>{const q=v=>String(v??'').replace(/[\t\r\n]/g,' '),
 
 /* ---- 新增欄位 ---- */
 let pickRole='x';
-function openPick(role){if(RM&&isB(RM.L))return;pickRole=role;const S1=[],M=[];
-  for(const c of S.c){const n=cname(c);if(c.t==='am')M.push([n+' 電流','電流','A',{k:'I',t:'am',no:c.no}],[n+' 電流','電流','mA',{k:'I',t:'am',no:c.no}]);if(c.t==='vm')M.push([n+' 電壓','電壓','V',{k:'V',t:'vm',no:c.no}]);
-    for(const k in PNUM[c.t]||{})if(showP(c,k)){const [a,u]=PNUM[c.t][k];S1.push([n+' '+a,a,u,{k:'p',t:c.t,no:c.no,p:k}]);}}
-  for(const t of['battery','bulb'])if(S.c.some(c=>c.t===t))S1.push([D[t].n+'的數量',D[t].n+'數量','個',{k:'n',t}]);
-  const many=t=>S.c.filter(c=>c.t===t).length>1,O=[['時間（從第一筆算起）','時間','秒',{k:'t'}],['自己填寫','備註','',{k:'m'}]];
-  const L=role==='y'?[['電表讀數',M],['其他',O]]:role==='n'?[['其他',O],['電表讀數',M],['元件的設定',S1]]:[['元件的設定',S1],['其他',O]];
-  $('pkT').textContent='新增'+ROLE[role][0]+'：'+ROLE[role][1];const box=$('pkL');box.innerHTML='';
-  for(const [t,items] of L){const h=document.createElement('h3');h.textContent=t;box.append(h);const d=document.createElement('div');d.className='chips';box.append(d);
-    if(!items.length){d.textContent=t==='電表讀數'?'桌面上還沒有電表。先接上安培計或伏特計，就能選它的讀數。':'桌面上還沒有可以調整的元件。';continue;}
-    for(const [label,name,unit,src] of items){const b=document.createElement('button');b.textContent=label+(unit?`（${unit}）`:'');b.onclick=()=>{addCol({role,name:src.t&&src.k!=='n'&&many(src.t)?cname(find(src))+' '+name:name,unit,src});$('dPick').close();};d.append(b);}}
-  if(role==='n'||role==='y'){const nums=NB.cols.filter(c=>c.src.k!=='t'||1);const h=document.createElement('h3');h.textContent='用兩個欄位計算';box.append(h);const d=document.createElement('div');d.className='calc';
+/* 桌面上每一個元件可以當變因的項目：[[元件名稱,[[按鈕文字,欄位名稱,單位,來源],…]],…]。沒放在桌面上的不會出現 */
+function deskItems(){const set=[],met=[],see=[],T=[...new Set(S.c.map(c=>c.t))].filter(t=>t!=='node').sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b));
+  for(const t of T){const L=S.c.filter(c=>c.t===t).sort((a,b)=>a.no-b.no),cnt=CNT.includes(t)?[['數量',D[t].n+'數量','個',{k:'n',t}]]:[];
+    const own=c=>Object.keys(PNUM[t]||{}).filter(k=>showP(c,k)).map(k=>{const [a,u]=PNUM[t][k];return[a,t==='supply'?'電源電壓':a==='狀態'?'開關狀態':a==='位置'?'開關位置':a,u,{k:'p',t,no:c.no,p:k}];});
+    if(L.length===1){const a=[...cnt,...own(L[0])];if(a.length)set.push([cname(L[0]),a]);}else{if(cnt.length)set.push([D[t].n,cnt]);for(const c of L){const a=own(c);if(a.length)set.push([cname(c),a]);}}
+    for(const c of L){if(t==='am')met.push([cname(c),[['電流','電流','A',{k:'I',t,no:c.no}],['電流','電流','mA',{k:'I',t,no:c.no}]]]);if(t==='vm')met.push([cname(c),[['電壓','電壓','V',{k:'V',t,no:c.no}]]]);
+      const a=Object.entries(OBS[t]||{}).filter(([k])=>k!=='T'||c.p.hot).map(([k,[n,,u]])=>[n,D[t].n+n,u||'',{k:'o',t,no:c.no,p:k}]);if(a.length)see.push([cname(c),a]);}}
+  return{set,met,see};}
+const ORD=GROUPS.flatMap(g=>g[1]);
+function openPick(role){if(RM&&isB(RM.L))return;pickRole=role;const {set,met,see}=deskItems(),O=[['',[['時間（從第一筆算起）','時間','秒',{k:'t'}],['自己填寫','備註','',{k:'m'}]]]];
+  const many=t=>S.c.filter(c=>c.t===t).length>1,A=['桌面上元件的設定',set],B=['電表的讀數',met],C=['看得到的現象',see],Z=['其他',O];
+  const L=role==='y'?[B,C,Z]:role==='n'?[A,B,C,Z]:[A,B,Z];
+  $('pkT').textContent='新增'+ROLE[role][0]+'：'+ROLE[role][1];const box=$('pkL');box.innerHTML='<p class="fine" style="margin:0">只列出桌面上有的東西。要用別的變因，先把元件放到桌面上。</p>';
+  for(const [t,rows] of L){if(t==='看得到的現象'&&!rows.length)continue;const h=document.createElement('h3');h.textContent=t;box.append(h);
+    if(!rows.length){const d=document.createElement('p');d.className='fine';d.textContent=t==='電表的讀數'?'桌面上還沒有電表。先接上安培計或伏特計，就能選它的讀數。':'桌面上還沒有可以調整的元件。';box.append(d);continue;}
+    for(const [who,items] of rows){const d=document.createElement('div');d.className='pk';if(who){const s=document.createElement('b');s.textContent=who;d.append(s);}const w=document.createElement('div');w.className='chips';d.append(w);box.append(d);
+      for(const [label,name,unit,src] of items){const b=document.createElement('button');b.textContent=label+(unit?`（${unit}）`:'');if(who)b.setAttribute('aria-label',who+' '+b.textContent);b.onclick=()=>{let nm=src.t&&src.k!=='n'&&many(src.t)?who+' '+(src.k==='o'?OBS[src.t][src.p][0]:name):name;if(src.t&&NB.cols.some(c=>c.name===nm)&&!nm.startsWith(who))nm=who+' '+(src.k==='o'?OBS[src.t][src.p][0]:label);addCol({role,name:nm,unit,src});$('dPick').close();};w.append(b);}}
+    if(t===A[0]&&!RM&&!OPT.showR&&S.c.some(c=>!c.p.hide&&['res','vr','bulb'].includes(c.t))){const d=document.createElement('p');d.className='fine';d.textContent='電阻現在是隱藏的。要用電阻當變因，先按桌面上方的「電阻數值」。';box.append(d);}}
+  if(role==='n'||role==='y'){const nums=NB.cols.filter(c=>!isTx(c));const h=document.createElement('h3');h.textContent='用兩個欄位計算';box.append(h);const d=document.createElement('div');d.className='calc';
     if(nums.length<2)d.textContent='至少要有兩個欄位才能計算。';else{const o=nums.map(c=>`<option value="${c.id}">${esc(head(c))}</option>`).join('');d.innerHTML=`<select id="ca" aria-label="第一個欄位">${o}</select><select id="co" aria-label="運算"><option value="/">÷</option><option value="*">×</option></select><select id="cb" aria-label="第二個欄位">${o}</select><button id="cgo">加入</button>`;
       box.append(h,d);const V=nums.find(c=>c.src.k==='V'),A=nums.find(c=>c.src.k==='I');$('ca').value=(V||nums[0]).id;$('cb').value=(A||nums[1]).id;
       $('cgo').onclick=()=>{const a=NB.cols.find(c=>c.id===+$('ca').value),b=NB.cols.find(c=>c.id===+$('cb').value),op=$('co').value,s=op==='/'?' ÷ ':' × ';addCol({role:'n',name:a.name+s+b.name,unit:a.unit&&b.unit?a.unit+(op==='/'?'/':'·')+b.unit:'',src:{k:'calc',op,a:a.id,b:b.id}});$('dPick').close();};}
     box.append(d);}
   $('dPick').showModal();}
-function addCol(c){c.id=ncid++;NB.cols.push(c);const o={x:0,c:1,y:2,n:3};NB.cols.sort((a,b)=>o[a.role]-o[b.role]);if(c.role==='x'&&!NB.x)NB.x=c.id;if(c.role==='y'&&!NB.y)NB.y=c.id;renderNB();store();const w=$('nbWrap');if(w)w.scrollLeft=w.scrollWidth;}
+function addCol(c){c.id=ncid++;NB.cols.push(c);const o={x:0,c:1,y:2,n:3};NB.cols.sort((a,b)=>o[a.role]-o[b.role]);const ax=k=>NB.cols.find(z=>z.id===NB[k])?.role===k;if(c.role==='x'&&!ax('x'))NB.x=c.id;if(c.role==='y'&&(!ax('y')||isTx(NB.cols.find(z=>z.id===NB.y))&&!isTx(c)))NB.y=c.id;renderNB();store();const w=$('nbWrap');if(w)w.scrollLeft=w.scrollWidth;}
 /* ---- 欄位設定 ---- */
 function openCol(id){const c=NB.cols.find(c=>c.id===id);if(!c)return;$('ceN').value=c.name;$('ceU').value=c.unit||'';$('ceU').disabled=c.src.k!=='m'&&c.src.k!=='calc';
   const paint=()=>{$('ceR').innerHTML=Object.entries(ROLE).map(([k,[n]])=>`<button data-r="${k}" aria-pressed="${c.role===k}">${n}</button>`).join('');};paint();
@@ -1703,7 +1729,7 @@ const MK=[(x,y)=>`<circle cx="${x}" cy="${y}" r="6"/>`,(x,y)=>`<rect x="${x-5.5}
 function chart(){const v=$('nbChart'),W1=v.clientWidth;if(!W1||!NB.cols.length)return;const cx=NB.cols.find(c=>c.id===NB.x),cy=NB.cols.find(c=>c.id===NB.y),cg=NB.cols.find(c=>c.id===NB.g);if(!cx||!cy)return;
   const H1=OPT.big?330:250,all=NB.rows.map((r,i)=>({i,x:cell(r,cx),y:num(cell(r,cy)),g:cg?String(cell(r,cg)??'—'):''})),pts=all.filter(p=>Number.isFinite(p.y)&&p.x!==null&&p.x!=='');
   v.setAttribute('viewBox',`0 0 ${W1} ${H1}`);v.setAttribute('height',H1);const cat=pts.some(p=>!Number.isFinite(num(p.x)));
-  if(!pts.length){v.innerHTML=`<text x="${W1/2}" y="${H1/2}" text-anchor="middle">紀錄之後，這裡會畫出「${esc(cy.name)}」和「${esc(cx.name)}」的關係</text>`;$('nbLeg').innerHTML='';return;}
+  if(!pts.length){v.innerHTML=`<text x="${W1/2}" y="${H1/2}" text-anchor="middle">${isTx(cy)&&NB.rows.length?`「${esc(cy.name)}」是文字，不能當縱軸，請看上面的表格`:`紀錄之後，這裡會畫出「${esc(cy.name)}」和「${esc(cx.name)}」的關係`}</text>`;$('nbLeg').innerHTML='';return;}
   const ys=pts.map(p=>p.y),[yM,yS]=nice(Math.max(0,...ys)),neg=Math.min(0,...ys),[nM]=neg<0?nice(-neg):[0],y0=neg<0?-Math.ceil(nM/yS)*yS:0;
   const cats=cat?[...new Set(pts.map(p=>String(p.x)))]:null,xs=cat?[]:pts.map(p=>num(p.x)),[xM,xS]=cat?[1,1]:nice(Math.max(0,...xs)),x0=cat?0:Math.min(0,...xs)<0?-nice(-Math.min(...xs))[0]:0;
   const top=y0<0&&!ys.some(y=>y>0)?0:yM,L=58,R=16,T=26,B=46,pw=W1-L-R,ph=H1-T-B,X=p=>cat?L+(cats.indexOf(String(p.x))+.5)*pw/cats.length:L+(num(p.x)-x0)/(xM-x0)*pw,Y=y=>T+(1-(y-y0)/(top-y0||1))*ph;
@@ -1724,7 +1750,7 @@ const nbDesign=()=>NB.cols.length?{cols:NB.cols,x:NB.x,y:NB.y,g:NB.g,fit:NB.fit}
 function nbLoad(o,rows){if(!o||!Array.isArray(o.cols))return;const str=(v,n=40)=>typeof v==='string'?v.slice(0,n):'',C=[];
   for(const c of o.cols.slice(0,20)){const s=c?.src;if(!s||!Number.isInteger(c.id)||!Object.hasOwn(ROLE,c.role))continue;let q=null;
     if(s.k==='t'||s.k==='m')q={k:s.k};else if(s.k==='calc'&&Number.isInteger(s.a)&&Number.isInteger(s.b))q={k:'calc',op:s.op==='*'?'*':'/',a:s.a,b:s.b};
-    else if(Object.hasOwn(D,s.t)){if(s.k==='n')q={k:'n',t:s.t};else if(Number.isInteger(s.no)&&(s.k==='I'||s.k==='V'))q={k:s.k,t:s.t,no:s.no};else if(s.k==='p'&&Number.isInteger(s.no)&&Object.hasOwn(PNUM[s.t]||{},s.p))q={k:'p',t:s.t,no:s.no,p:s.p};}
+    else if(Object.hasOwn(D,s.t)){if(s.k==='n')q={k:'n',t:s.t};else if(Number.isInteger(s.no)&&(s.k==='I'||s.k==='V'))q={k:s.k,t:s.t,no:s.no};else if(s.k==='o'&&Number.isInteger(s.no)&&Object.hasOwn(OBS[s.t]||{},s.p))q={k:'o',t:s.t,no:s.no,p:s.p};else if(s.k==='p'&&Number.isInteger(s.no)&&Object.hasOwn(PNUM[s.t]||{},s.p))q={k:'p',t:s.t,no:s.no,p:s.p};}
     if(q)C.push({id:c.id,role:c.role,name:str(c.name)||'欄位',unit:str(c.unit,12),src:q});}
   NB.cols=C;ncid=Math.max(0,...C.map(c=>c.id))+1;for(const k of['x','y','g'])NB[k]=Number.isInteger(o[k])?o[k]:'';NB.fit=o.fit===true;
   NB.rows=(Array.isArray(rows)?rows:[]).slice(0,300).filter(r=>r&&typeof r.v==='object'&&r.v).map(r=>({v:Object.fromEntries(Object.entries(r.v).filter(([,v])=>typeof v==='number'||typeof v==='string').map(([k,v])=>[k,typeof v==='string'?v.slice(0,80):v])),s:r.s&&typeof r.s==='object'?r.s:{}}));renderNB();}
