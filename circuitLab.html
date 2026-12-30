@@ -226,7 +226,7 @@ dialog .go,header .go{background:var(--sun);color:#2b2200;font-weight:800}.tb{bo
 #gsLink{margin-top:8px}@media(max-width:600px){.hd2>div{grid-template-columns:minmax(0,1fr) 5em}.hd2 i{display:none}}
 </style>
 <dialog id="dWho"><div class="hd"><h2 id="whH">先登記班級和座號</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><p id="whI" style="margin:0"></p>
-  <div class="wf" id="whF"><label>班級<input id="whC" maxlength="12" placeholder="例如 901" autocomplete="off"><select id="whS" hidden></select></label><label>座號<input id="whN" inputmode="numeric" maxlength="3" placeholder="例如 12" autocomplete="off"></label></div><label id="whPL" class="wp" hidden>通行碼<input id="whP" inputmode="numeric" maxlength="20" autocapitalize="off" spellcheck="false" placeholder="老師給你的通行碼" autocomplete="off"></label><p id="whErr" role="alert"></p><p id="whTo"></p><button id="whT" class="lnk">老師不對？換成我的老師</button><div id="whTB" hidden><label class="wp">貼上老師給的連結<input id="whL" autocomplete="off" placeholder="https://…/circuitLab.html#t=…"></label><button id="whLO" style="margin-top:8px">使用這個連結</button></div>
+  <div class="wf" id="whF"><label>班級<input id="whC" maxlength="12" placeholder="例如 901" autocomplete="off"><select id="whS" hidden></select></label><label>座號<input id="whN" inputmode="numeric" maxlength="3" placeholder="例如 12" autocomplete="off"></label></div><label id="whPL" class="wp" hidden>通行碼<input id="whP" inputmode="numeric" maxlength="20" autocapitalize="off" spellcheck="false" placeholder="老師給你的通行碼" autocomplete="off"></label><p id="whTe" class="fine" hidden style="margin:0 0 8px">如果選單裡沒有您的班級，表示老師帳號那一列還不能登入。請看試算表「名單」右邊的「狀態」欄，修正後關掉這個視窗，再按一次「登入」。</p><p id="whErr" role="alert"></p><p id="whTo"></p><button id="whT" class="lnk">老師不對？換成我的老師</button><div id="whTB" hidden><label class="wp">貼上老師給的連結<input id="whL" autocomplete="off" placeholder="https://…/circuitLab.html#t=…"></label><button id="whLO" style="margin-top:8px">使用這個連結</button></div>
   <div id="whB"><div class="row2"><button id="whOk" class="go">登入</button><button id="whSkip">先不登入</button></div><p class="fine">先不登入的話，紀錄只留在這台裝置，之後可以下載 PDF 交給老師。</p></div></div></dialog>
 <dialog id="dNew" style="width:min(460px,calc(100vw - 24px))"><div class="hd"><h2>這台裝置有之前的紀錄</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><p id="nwT" style="margin:0 0 6px"></p><div class="row2"><button id="nwGo" class="go">是我，接著做</button><button id="nwNo">換人，重新開始</button></div><p class="fine">重新開始會清除之前的紀錄。</p></div></dialog>
 <dialog id="dSub"><div class="hd"><h2 id="suT"></h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><div id="suF" class="wf"><label>班級<input id="suC" maxlength="12" placeholder="例如 901" autocomplete="off"></label><label>座號<input id="suN" inputmode="numeric" maxlength="3" placeholder="例如 12" autocomplete="off"></label></div><p id="suM" role="status" style="font-weight:600"></p>
@@ -482,7 +482,7 @@ function row_(x) {
   else if (!t) no = '缺座號';
   else if (!n || Number(n) > 999) no = '座號要填 1 到 999（老師填 0）';
   else if (!p) no = '缺通行碼';
-  else if (n === '0' && weak_(p)) no = '老師的通行碼至少要 8 個字，也不能太好猜';
+  else if (n === '0' && weak_(p)) no = p.length < 8 ? '老師的通行碼太短，至少要 8 個字' : '老師的通行碼太好猜（連號或重複的字），請換一組';
   return { c: c, n: n, p: p, no: no };
 }
 
@@ -504,7 +504,7 @@ function status_() {
   const out = all.slice(1).map(function (x, i) {
     const r = row_(x), k = r.c + '|' + r.n, dup = !r.no && seen[k];
     if (!r.no && !dup) seen[k] = i + 2;
-    return [r.no === ' ' ? '' : r.no ? '✗ ' + r.no : '✓ 可以登入' + (r.n === '0' ? '（老師）' : '') + (dup ? '，但和第 ' + dup + ' 列重複' : '')];
+    return [r.no === ' ' ? '' : r.no ? '✗ ' + r.no : '✓ 可以登入' + (r.n === '0' ? '（老師）' : '') + (dup ? '，但和第 ' + dup + ' 列重複' : !r.no && r.n === r.c ? '，但座號和班級一樣，請檢查有沒有打錯' : '')];
   });
   if (!mine) { s.getRange(1, 5, 1, 1).setValues([[H]]).setFontWeight('bold'); s.setColumnWidth(5, 300); }
   if (out.length) s.getRange(2, 5, out.length, 1).setValues(out);
@@ -2113,8 +2113,8 @@ function whForm(){const ks=(CFG.k||'').split(',').filter(Boolean),c0=$('whS').va
   $('whTo').innerHTML=canSendTo()?`學習歷程會送給：<b>${esc(CFG.nm||'老師的試算表')}</b>`:'';$('whT').hidden=!own||!lk;$('whT').textContent=canSendTo()?'老師不對？換成我的老師':'老師有給你連結嗎？';whPin();}
 /* 座號 0 是老師，一定要通行碼，而且可能有英文字 */
 const whTe=()=>canSendTo()&&/^\s*0+\s*$/.test($('whN').value.normalize('NFKC'));
-function whPin(){const t=whTe();$('whPL').hidden=!(canSendTo()&&(CFG.a||t));const m=CFG.tx||t?'text':'numeric';if($('whP').inputMode!==m)$('whP').inputMode=m;$('whOk').textContent=t?'老師登入':whNet?'先開始，晚點再送':'登入';if(canSendTo()){$('whI').textContent=t?'老師帳號會打開所有關卡，操作不會記錄，還可以看全班的學習歷程。':WHI;$('whTo').hidden=$('whSkip').hidden=$('whB').querySelector('.fine').hidden=t;}}
-$('whN').addEventListener('input',whPin);
+function whPin(){const t=whTe();$('whPL').hidden=!(canSendTo()&&(CFG.a||t));const m=CFG.tx||t?'text':'numeric';if($('whP').inputMode!==m)$('whP').inputMode=m;$('whOk').textContent=t?'老師登入':whNet?'先開始，晚點再送':'登入';if(canSendTo()){$('whI').textContent=t?'老師帳號會打開所有關卡，操作不會記錄，還可以看全班的學習歷程。':WHI;$('whTe').hidden=!(t&&!$('whS').hidden&&!$('whS').value);$('whTo').hidden=$('whSkip').hidden=$('whB').querySelector('.fine').hidden=t;}}
+for(const i of['whN','whS'])$(i).addEventListener('input',whPin);
 /* 問老師的試算表：有沒有建名單、有哪些班。只會得到班級名稱，不會得到學生資料 */
 async function askGas(){if(!canSendTo())return;const t=CFG.t;try{const r=await fetch(gasUrl(t),{signal:AbortSignal.timeout?.(30000)}),j=await r.json();if(CFG.t!==t||!j?.ok)return;CFG.a=j.auth===true;CFG.tx=j.num===false;gasV=j.v|0;if(CFG.a&&Array.isArray(j.cls))CFG.k=j.cls.map(clsOk).filter(Boolean).slice(0,60).join(',');saveCfg();if($('dWho').open)whForm();whoBtn();}catch{}}
 const canSendTo=()=>own&&!!CFG.t;
