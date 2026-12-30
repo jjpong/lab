@@ -1993,7 +1993,9 @@ const asLog=o=>({ev:Array.isArray(o?.ev)?o.ev.filter(evOk):[],pb:Array.isArray(o
 function setWho(c,n,k,done){if(inMode())backDesk();saveLog();WHO={c,n,t:CFG.t||'',k:k||''};const o=lsGet(uKey(WHO));LG=asLog(o);HP={done:{},w:{}};RP={done:{},st:{}};if(o){hLoad({...o.hp,v:2});rLoad(o.rp);}
   for(const id of done||[]){if(LV.some(L=>L.id===id))HP.done[id]=true;else if(rById(id))RP.done[id]=true;}   // 換裝置時，從老師的試算表接回已完成的關卡
   skipWho=false;log('in');trimUsers();saveCfg();store();saveLog();whoBtn();flushSoon(1500);}
-function dropWho(){if(inMode())backDesk();saveLog();WHO=null;LG=asLog();HP={done:{},w:{}};RP={done:{},st:{}};saveCfg();store();whoBtn();setTimeout(sweep,800);}
+/* 換人時把桌面整理乾淨：電路、記錄簿、關係圖，連「復原」也不能叫回前一位的東西 */
+function cleanDesk(){const k=logOn;logOn=false;if(inMode())backDesk();clearTimeout(cirT);nbLoad({cols:[]},[]);if(NB.open)toggleNB(false);setMicro(false);if(sym)setSym(false);loadPre(0);select(null);hist=[pack()];hi=0;btns();micS.clear();logOn=k;}
+function dropWho(){if(inMode())backDesk();saveLog();WHO=null;LG=asLog();HP={done:{},w:{}};RP={done:{},st:{}};cleanDesk();saveCfg();store();whoBtn();setTimeout(sweep,800);}
 const users=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(LK)).map(k=>[k,lsGet(k)]);}catch{return[];}};
 /* 最多保留 45 位；已經送出的最舊紀錄先清掉 */
 function trimUsers(){const a=users().sort((x,y)=>(x[1]?.at||0)-(y[1]?.at||0));for(const [k,o] of a.slice(0,Math.max(0,a.length-45)))if(k!==uKey(WHO)&&(o?.sent||0)>=(o?.ev?.length||0))localStorage.removeItem(k);}
@@ -2060,9 +2062,9 @@ const copy=async(t,el,done='已複製')=>{try{await navigator.clipboard.writeTex
 $('suDl').onclick=async()=>{const b=$('suDl'),c=WHO?WHO.c:clsOk($('suC').value),n=WHO?WHO.n:String(parseInt(String($('suN').value).normalize('NFKC'),10)||'');if(!c||!n||+n>999){$('suM').textContent='請先填班級和座號，老師才知道是誰的。';(c?$('suN'):$('suC')).focus();return;}
   if(!WHO){CFG.lc=c;CFG.ln=n;saveCfg();}b.disabled=true;b.textContent='製作中…';await new Promise(r=>setTimeout(r,30));try{const f=await makePdf(c,n);await savePdf(`電路歷程_${c}_${n}.pdf`,f);$('suM').textContent='PDF 已經下載，請把它交給老師。';LG.dl=LG.ev.length;saveLog();}catch(e){$('suM').textContent=e?.code==='declined'?'沒有存檔。需要時可以再按一次。':'這裡沒辦法存檔。請用瀏覽器打開電路實驗台的網站，再下載一次。';}b.disabled=false;b.textContent='下載學習歷程 PDF';};
 $('suSend').onclick=async()=>{$('suM').textContent='正在送出…';if(CFG.a&&!WHO.k){const j=await signIn(WHO.c,WHO.n,$('suP').value);if(!j?.ok){$('suM').textContent=SAY[j?.err]||SAY.busy;return;}WHO.k=String(j.k||'');$('suPL').hidden=true;saveCfg();saveLog();whoBtn();}fails=0;let g=0;while(pend2()>0&&g++<30&&await flush());$('suM').textContent=pend2()<=0?'全部都送到老師那裡了。':lastErr==='auth'?'通行碼已經更換，請重新打開這個視窗，輸入新的通行碼。':'還沒有送出去，網路恢復後會自動再試。也可以先下載檔案。';};
-$('suOut').onclick=()=>{const b=$('suOut');if(b.dataset.s!=='1'&&(WHO?pend2()>0&&canSend():LG.ev.some(x=>x.e!=='visit')&&LG.dl!==LG.ev.length)){b.dataset.s='1';b.textContent='確定換人';$('suM').textContent=WHO?'還有紀錄沒有送出。紀錄會留在這台裝置，要換人請再按一次。':'換人之後，目前的紀錄會清除。還沒下載 PDF 的話，請先下載。';return;}$('dSub').close();if(WHO){dropWho();openWho();}else newStudent();};
+$('suOut').onclick=()=>{const b=$('suOut');if(b.dataset.s!=='1'&&(WHO?pend2()>0&&canSend():LG.ev.some(x=>x.e!=='visit')&&LG.dl!==LG.ev.length)){b.dataset.s='1';b.textContent='確定換人';$('suM').textContent=WHO?'還有紀錄沒有送出。紀錄會留在這台裝置，要換人請再按一次。':'換人之後，目前的紀錄、電路和記錄簿都會清除，沒辦法復原。還沒下載 PDF 的話，請先下載。';return;}$('dSub').close();if(WHO){dropWho();openWho();}else newStudent();};
 /* 沒有登入時換人：清掉上一位的紀錄、進度、電路和記錄簿 */
-function newStudent(){if(inMode())backDesk();clearTimeout(cirT);LG=asLog();HP={done:{},w:{}};RP={done:{},st:{}};CFG.ln='';saveCfg();nbLoad({cols:[]},[]);if(NB.open)toggleNB(false);loadPre(0);LG.ev.length=0;log('visit');saveLog();store();tip('已經清除上一位的紀錄，可以開始了',3500);}
+function newStudent(){if(inMode())backDesk();LG=asLog();HP={done:{},w:{}};RP={done:{},st:{}};CFG.ln='';saveCfg();cleanDesk();log('visit');saveLog();store();tip('已經清除上一位的紀錄，可以開始了',3500);}
 
 /* ---- 自由探索的紀錄（不在關卡裡的時候） ---- */
 let cirT=0,cirS='',micS=new Set();
@@ -2288,7 +2290,8 @@ if(!boot)loadPre(0);const h0=LV.findIndex(L=>L.id===hv);
 let again=false,late=false;if(cf?.cfg)CFG.ln=String(parseInt(cf.cfg.ln,10)||'');
 if(!CFG.t){const o=cf?.who?.c&&!cf.who.t?lsGet(uKey({c:clsOk(cf.who.c),n:String(cf.who.n)})):lsGet(AK);if(cf?.who){CFG.lc=clsOk(cf.who.c);CFG.ln=String(cf.who.n);cf.who=null;}LG=asLog(o);late=LG.ev.filter(x=>x.e!=='visit').length>2&&Date.now()-(o?.at||0)>24e5;}
 if(cf?.who?.c&&cf.who.n){const w={c:clsOk(cf.who.c),n:String(parseInt(cf.who.n,10)||1),t:gasId(cf.who.t||''),k:String(cf.who.k||'').slice(0,80)},o=lsGet(uKey(w));if(w.t===(CFG.t||'')&&Date.now()-(o?.at||0)<24e5){WHO=w;LG=asLog(o);}else{HP={done:{},w:{}};RP={done:{},st:{}};hv=rv=null;again=true;saveCfg();store();}}
-logOn=true;$('bLk').hidden=!own;if(h0>=0&&!again)openLv(h0,1);else if(typeof rv==='string'&&rById(rv))openR(rv,1);whoBtn();flushSoon(3000+Math.random()*6000);if((viaLink||again)&&!WHO)setTimeout(openWho,300);else askGas();
+const fresh=(viaLink||again)&&!WHO;if(fresh){HP={done:{},w:{}};RP={done:{},st:{}};cleanDesk();store();}
+logOn=true;$('bLk').hidden=!own;if(h0>=0&&!fresh)openLv(h0,1);else if(!fresh&&typeof rv==='string'&&rById(rv))openR(rv,1);whoBtn();flushSoon(3000+Math.random()*6000);if((viaLink||again)&&!WHO)setTimeout(openWho,300);else askGas();
 if(!LG.ev.length||Date.now()/1000-LG.ev[LG.ev.length-1].t>600)log('visit');
 /* 隔了一節課以上：可能換人用了，問一下再繼續 */
 if(late){const d=Object.keys(HP.done).length+Object.keys(RP.done).length,x=LG.ev.filter(x=>x.e!=='visit').pop();$('nwT').textContent=`上次使用是 ${ymd(x.t)} ${hm(x.t)}${d?`，完成了 ${d} 關`:''}${CFG.ln?`（${whoT(CFG.lc,CFG.ln)}）`:''}。`;setTimeout(()=>$('dNew').showModal(),300);}
