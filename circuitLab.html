@@ -1122,7 +1122,7 @@ function unpack(j,keep){const o=JSON.parse(j);
 let hist=[],hi=-1;
 const wireHook=()=>{if(HM){saveLv();lvChanged();}else if(RM)saveR();};
 function commit(){const j=pack();if(j===hist[hi])return;wireHook();cirLater();hist=hist.slice(0,hi+1);hist.push(j);if(hist.length>120)hist.shift();hi=hist.length-1;store();btns();}
-function store(){if(HM)saveLv();else if(RM)saveR();const M=stash;try{localStorage.setItem('circuit-lab-v1',JSON.stringify({s:M?M.s:pack(),o:OPT,ask:M?M.ask:askNow,nb:M?M.nb:nbDesign(),nr:M?M.nr:NB.rows,no:M?M.no:NB.open,hp:{...HP,v:2},rp:RP,hv:HM?LV[HM.i].id:null,rv:RM?RM.id:null}));}catch{}}
+function store(){if(HM)saveLv();else if(RM)saveR();const M=stash;try{localStorage.setItem('circuit-lab-v1'+SK,JSON.stringify({s:M?M.s:pack(),o:OPT,ask:M?M.ask:askNow,nb:M?M.nb:nbDesign(),nr:M?M.nr:NB.rows,no:M?M.no:NB.open,hp:{...HP,v:2},rp:RP,hv:HM?LV[HM.i].id:null,rv:RM?RM.id:null}));}catch{}}
 function btns(){$('bUndo').disabled=hi<=0;$('bRedo').disabled=hi>=hist.length-1;}
 function go(d){if(hist[hi+d]===undefined)return;hi+=d;unpack(hist[hi],true);wireHook();store();btns();}
 const resetPh=()=>{for(const w of S.w)w._ph=0;for(const c of S.c)c._ph=[];imax=0;};
@@ -2055,7 +2055,10 @@ function rLoad(o){if(!o||typeof o!=='object')return;for(const L of rAll()){if(o.
    紀錄存在這台裝置；可以交出檔案，或在有老師專屬連結時自動送到該老師的試算表。 */
 let WHO=null,LG={ev:[],sent:0,seq:0},CFG={},skipWho=false,askThen=null;
 /* 老師帳號：關卡全開、操作不記錄。只放在這個分頁（關掉就登出），不和學生的紀錄混在一起 */
-let TCH=null;const TK='circuit-lab-te',saveTe=()=>{try{TCH?sessionStorage.setItem(TK,JSON.stringify(TCH)):sessionStorage.removeItem(TK);}catch{}};
+let TCH=null;
+/* 網址決定模式：有老師的連結（#t=）才需要登入；一般網址不登入，紀錄只留在這台裝置。兩種模式的桌面、進度和設定分開存 */
+const linkT=()=>{const h=location.hash.match(/^#t=(.+)/);return h?gasId(new URLSearchParams('t='+h[1]).get('t')):'';};let SK='';
+const TK='circuit-lab-te',saveTe=()=>{try{TCH?sessionStorage.setItem(TK,JSON.stringify(TCH)):sessionStorage.removeItem(TK);}catch{}};
 const LK='circuit-lab-u-',lsGet=k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
 const clsOk=s=>String(s||'').normalize('NFKC').replace(/[^\p{L}\p{N}-]/gu,'').slice(0,12),whoKey=w=>w.c+'-'+w.n;
 const curLv=()=>HM?LV[HM.i].id:RM?RM.id:'';
@@ -2078,7 +2081,7 @@ function dropWho(){if(inMode())backDesk();saveLog();WHO=null;LG=asLog();HP={done
 const users=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(LK)).map(k=>[k,lsGet(k)]);}catch{return[];}};
 /* 最多保留 45 位；已經送出的最舊紀錄先清掉 */
 function trimUsers(){const a=users().sort((x,y)=>(x[1]?.at||0)-(y[1]?.at||0));for(const [k,o] of a.slice(0,Math.max(0,a.length-45)))if(k!==uKey(WHO)&&(o?.sent||0)>=(o?.ev?.length||0))localStorage.removeItem(k);}
-const saveCfg=()=>lsSet('circuit-lab-cfg',{who:WHO,cfg:CFG,te:!!TCH});
+const saveCfg=()=>lsSet('circuit-lab-cfg'+SK,{who:WHO,cfg:CFG,te:!!TCH});
 
 /* ---- 摘要：每一關 [完成, 嘗試次數, 秒數, 提示數] ---- */
 const TRY=['judge','trip','step','sub','cloze'];
@@ -2126,7 +2129,9 @@ $('whOk').onclick=async()=>{if(whBusy)return;const c=clsOk($('whS').hidden?$('wh
   CFG.lc=c;setWho(c,String(n),k,done);const f=askThen;askThen=null;$('dWho').close();if($('dLv').open)lvMenu();f?.();};
 for(const i of['whC','whS','whN','whP'])$(i).addEventListener('input',()=>{if(whNet){whNet=false;whPin();}});
 $('whT').onclick=()=>{$('whTB').hidden=!$('whTB').hidden;if(!$('whTB').hidden)$('whL').focus();};
-$('whLO').onclick=()=>{const h=$('whL').value.match(/#t=\S+/);if(!h||!readLink(h[0])){$('whErr').textContent='這不是老師的連結。請把老師給的整段網址貼上來。';return;}try{history.replaceState(null,'',h[0]);}catch{}$('whErr').textContent='';$('whTB').hidden=true;$('whS').value=$('whC').value='';whForm();askGas();};
+$('whLO').onclick=()=>{const h=$('whL').value.match(/#t=\S+/);if(!h||!gasId(new URLSearchParams(h[0].slice(1)).get('t')||'')){$('whErr').textContent='這不是老師的連結。請把老師給的整段網址貼上來。';return;}saveLog();try{history.replaceState(null,'',h[0]);location.reload();}catch{}};
+/* 在同一個分頁貼上另一個網址（只有 # 後面不同）時，瀏覽器不會重新載入，要自己來 */
+addEventListener('hashchange',()=>{if(linkT()!==(CFG.t||'')||/^#c=/.test(location.hash)){saveLog();location.reload();}});
 $('whSkip').onclick=()=>{if(!WHO){skipWho=true;anonLoad();if($('dLv').open)lvMenu();}const f=askThen;askThen=null;$('dWho').close();f?.();};
 for(const i of['whN','whP'])$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('whOk').click();});
 const pName=id=>{const L=LV.find(L=>L.id===id);if(L)return`配線 ${L.g} ${L.n}`;const R=rById(id);return R?(isB(R)?`研究基礎 ${BL.indexOf(R)+1} `:'研究開放 ')+R.n:id;};
@@ -2396,10 +2401,14 @@ $('bModel2').onclick=()=>$('dModel').showModal();
 drawTiles();showPause();
 const roB=new ResizeObserver(()=>size());roB.observe(board);const roD=new ResizeObserver(()=>layout());roD.observe(document.body);
 let boot=false,hv=null,rv=null;
-const cf=lsGet('circuit-lab-cfg');if(cf){if(cf.cfg&&typeof cf.cfg==='object')CFG={t:gasId(cf.cfg.t||''),k:String(cf.cfg.k||''),nm:String(cf.cfg.nm||'').slice(0,30),lc:clsOk(cf.cfg.lc),a:cf.cfg.a===true,tx:cf.cfg.tx===true};}
+SK=linkT()?'-t':'';
+/* 以前的版本兩種模式存在一起：屬於老師連結的，只有從老師的連結進來時才接續 */
+const cf0=lsGet('circuit-lab-cfg'),mix=!!cf0?.cfg?.t,cf=SK?lsGet('circuit-lab-cfg-t')||(mix?cf0:null):mix?null:cf0;if(cf){if(cf.cfg&&typeof cf.cfg==='object')CFG={t:gasId(cf.cfg.t||''),k:String(cf.cfg.k||''),nm:String(cf.cfg.nm||'').slice(0,30),lc:clsOk(cf.cfg.lc),a:cf.cfg.a===true,tx:cf.cfg.tx===true};}
 const viaLink=readLink();
+const dk0=lsGet('circuit-lab-v1'),dkT=lsGet('circuit-lab-v1-t'),dk=SK?dkT||(mix?dk0:null):mix?null:dk0;{const o=(dk||dk0||dkT)?.o;for(const [k] of OL)if(typeof o?.[k]==='boolean')OPT[k]=o[k];}
+if(dk){hLoad(dk.hp);rLoad(dk.rp);}else if(!SK){const o=lsGet(AK);if(o){hLoad({...o.hp,v:2});rLoad(o.rp);}}
 try{const h=location.hash.match(/#c=(.+)/);if(h){loadCode(h[1]);boot=true;}}catch{}
-if(!boot)try{const o=JSON.parse(localStorage.getItem('circuit-lab-v1'));if(o){for(const [k] of OL)if(typeof o.o?.[k]==='boolean')OPT[k]=o.o[k];nbLoad(o.nb,o.nr);if(o.no)toggleNB(true);const j=JSON.parse(o.s);if(j.c?.length){unpack(o.s);setAsk(typeof o.ask==='string'?o.ask:'');did.wire=1;commit();boot=true;}hLoad(o.hp);rLoad(o.rp);hv=o.hv;rv=o.rv;}}catch{}
+if(!boot)try{const o=dk;if(o){nbLoad(o.nb,o.nr);if(o.no)toggleNB(true);const j=JSON.parse(o.s);if(j.c?.length){unpack(o.s);setAsk(typeof o.ask==='string'?o.ask:'');did.wire=1;commit();boot=true;}hv=o.hv;rv=o.rv;}}catch{}
 if(!boot)loadPre(0);const h0=LV.findIndex(L=>L.id===hv);
 /* 接續上次的同學。換了另一位老師的連結，或離開超過 40 分鐘（換一節課了），就請下一位重新登記；原本的進度都有存好 */
 let again=false,late=false;if(cf?.cfg)CFG.ln=String(parseInt(cf.cfg.ln,10)||'');
