@@ -216,23 +216,24 @@ body.home #top{bottom:0}body.home #alarm{margin:auto auto 14px;pointer-events:no
 </style>
 <dialog id="dLv"><div class="hd"><h2>挑戰關卡</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><div class="seg2" role="group" aria-label="關卡類型"><button id="tabH" aria-pressed="true"><b>家庭配線</b><small>解決生活問題</small></button><button id="tabR" aria-pressed="false"><b>科學研究</b><small>找出電學規律</small></button></div><p id="lvIntro"></p><div id="lvL"></div><p style="margin:22px 0 0"><button id="lvReset">清除闖關紀錄</button></p></div></dialog>
 <style>
-#gsQR{display:block;width:min(420px,100%);height:auto;border-radius:10px}#whTo{margin:4px 0}#dWho .lnk{padding:0}#dWho,#dSub{width:min(560px,calc(100vw - 24px))}.wf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.wp{display:block;margin:0 0 10px}.wp input,.wf input,.wf select,#dTeach input[type=text],#dTeach textarea{display:block;width:100%;min-height:44px;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);padding:6px 10px}#whErr{color:light-dark(#b3231a,#ff9d94);font-weight:600;margin:0}
+#suB td:not(:first-child),#suB th{white-space:nowrap}#gsQR{display:block;width:min(420px,100%);height:auto;border-radius:10px}#whTo{margin:4px 0}#dWho .lnk{padding:0}#dWho,#dSub{width:min(560px,calc(100vw - 24px))}.wf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.wp{display:block;margin:0 0 10px}.wp input,.wf input,.wf select,#dTeach input[type=text],#dTeach textarea{display:block;width:100%;min-height:44px;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);padding:6px 10px}#whErr{color:light-dark(#b3231a,#ff9d94);font-weight:600;margin:0}
 dialog .go{background:var(--sun);color:#2b2200;font-weight:800}.tb{border-collapse:collapse;width:100%;font-size:calc(15px*var(--u))}.tb th,.tb td{border:1px solid var(--line);padding:5px 8px;text-align:center}.tb th{background:var(--soft)}.tb td:first-child{text-align:left}
 #dTeach{width:min(1080px,calc(100vw - 24px))}#dTeach h3{margin:20px 0 6px;font-size:calc(18px*var(--u))}#dTeach .scroll,#dSub .scroll{overflow-x:auto}.tall{max-height:46vh;overflow:auto!important}.mx td,.mx th{white-space:nowrap}.mx .on{background:light-dark(#cfe8dc,#24503f)}.mx .go2{background:light-dark(#ffe9a8,#574408)}.mx .name{position:sticky;left:0;background:var(--card);font-weight:700}
 .hd2{display:grid;gap:8px}.hd2>div{display:grid;grid-template-columns:minmax(0,1fr) 120px 6em;gap:12px;align-items:center}.hd2 b{display:block;font-size:calc(14px*var(--u));color:var(--mute)}.hd2 i{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}.hd2 u{display:block;height:100%;background:light-dark(#257de0,#338ced)}.hd2 output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .map{font-size:14px;line-height:2;overflow-wrap:anywhere}.setup{padding-left:1.4em}.setup li{margin:8px 0}.fileb{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--sun);color:#2b2200;font-weight:800;cursor:pointer}.fileb:focus-within{outline:3px solid var(--ink)}.fileb input{position:absolute;opacity:0;width:1px;height:1px}
 #gsLink{margin-top:8px}@media(max-width:600px){.hd2>div{grid-template-columns:minmax(0,1fr) 5em}.hd2 i{display:none}}
 </style>
-<dialog id="dWho"><div class="hd"><h2>先登記班級和座號</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><p style="margin:0">系統會記錄你怎麼闖關，幫助老師了解哪裡需要再說明。只記班級和座號，請不要輸入姓名。</p>
-  <div class="wf"><label>班級<input id="whC" maxlength="12" placeholder="例如 901" autocomplete="off"><select id="whS" hidden></select></label><label>座號<input id="whN" inputmode="numeric" maxlength="3" placeholder="例如 12" autocomplete="off"></label></div><label id="whPL" class="wp" hidden>通行碼<input id="whP" inputmode="numeric" maxlength="8" placeholder="老師給你的 4 位數字" autocomplete="off"></label><p id="whErr" role="alert"></p><p id="whTo"></p><button id="whT" class="lnk">老師不對？換成我的老師</button><div id="whTB" hidden><label class="wp">貼上老師給的連結<input id="whL" autocomplete="off" placeholder="https://…/circuitLab.html#t=…"></label><button id="whLO" style="margin-top:8px">使用這個連結</button></div>
-  <div class="row2"><button id="whOk" class="go">開始闖關</button><button id="whSkip">不記錄，先看看</button></div></div></dialog>
-<dialog id="dSub"><div class="hd"><h2 id="suT"></h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><div id="suB"></div><p id="suM" role="status" style="font-weight:600"></p>
-  <label id="suPL" class="wp" hidden>通行碼<input id="suP" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="輸入後才能送給老師"></label><div class="row2" style="flex-wrap:wrap"><button id="suSend" class="go">現在送給老師</button><button id="suDl" class="go">下載歷程檔案</button><button id="suCp">複製歷程代碼</button></div><div class="row2"><button id="suOut">換下一位同學</button></div></div></dialog>
+<dialog id="dWho"><div class="hd"><h2 id="whH">先登記班級和座號</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><p id="whI" style="margin:0"></p>
+  <div class="wf" id="whF"><label>班級<input id="whC" maxlength="12" placeholder="例如 901" autocomplete="off"><select id="whS" hidden></select></label><label>座號<input id="whN" inputmode="numeric" maxlength="3" placeholder="例如 12" autocomplete="off"></label></div><label id="whPL" class="wp" hidden>通行碼<input id="whP" inputmode="numeric" maxlength="20" autocapitalize="off" spellcheck="false" placeholder="老師給你的通行碼" autocomplete="off"></label><p id="whErr" role="alert"></p><p id="whTo"></p><button id="whT" class="lnk">老師不對？換成我的老師</button><div id="whTB" hidden><label class="wp">貼上老師給的連結<input id="whL" autocomplete="off" placeholder="https://…/circuitLab.html#t=…"></label><button id="whLO" style="margin-top:8px">使用這個連結</button></div>
+  <div id="whB"><div class="row2"><button id="whOk" class="go">開始闖關</button><button id="whSkip">先不登入</button></div><p class="fine">先不登入的話，紀錄只留在這台裝置，之後可以下載 PDF 交給老師。</p></div></div></dialog>
+<dialog id="dNew" style="width:min(460px,calc(100vw - 24px))"><div class="hd"><h2>這台裝置有之前的紀錄</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><p id="nwT" style="margin:0 0 6px"></p><div class="row2"><button id="nwGo" class="go">是我，接著做</button><button id="nwNo">換人，重新開始</button></div><p class="fine">重新開始會清除之前的紀錄。</p></div></dialog>
+<dialog id="dSub"><div class="hd"><h2 id="suT"></h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><div id="suF" class="wf"><label>班級<input id="suC" maxlength="12" placeholder="例如 901" autocomplete="off"></label><label>座號<input id="suN" inputmode="numeric" maxlength="3" placeholder="例如 12" autocomplete="off"></label></div><p id="suM" role="status" style="font-weight:600"></p>
+  <label id="suPL" class="wp" hidden>通行碼<input id="suP" inputmode="numeric" maxlength="20" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="輸入後才能送給老師"></label><div class="row2" style="flex-wrap:wrap"><button id="suSend" class="go">現在送給老師</button><button id="suDl" class="go">下載學習歷程 PDF</button></div><div class="row2"><button id="suOut">換下一位同學</button></div><div id="suB" style="margin-top:16px"></div></div></dialog>
 <dialog id="dTeach"><div class="hd"><h2>老師彙整學習歷程</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
-  <div class="seg2"><button id="tbA" aria-pressed="true"><b>看全班歷程</b><small>讀學生檔案或試算表匯出檔</small></button><button id="tbB" aria-pressed="false"><b>自動收件（選用）</b><small>用自己的 Google 試算表</small></button></div>
-  <div id="tcA"><p>學生按右上角的班級座號，就能下載自己的歷程檔案。把全班的檔案一次選起來，資料只在您的瀏覽器裡計算，不會上傳。</p><div class="row2" style="flex-wrap:wrap;align-items:center"><label class="fileb">選擇歷程檔案（可多選）<input type="file" id="tcFile" multiple accept=".json,application/json"></label><button id="tcClr" style="flex:none">清除</button></div>
-    <details><summary>學生交的是代碼？貼在這裡</summary><textarea id="tcTxt" rows="3" placeholder="可以一次貼上很多段"></textarea><button id="tcPaste" style="margin-top:6px">讀入代碼</button></details><p id="tcIn" role="status" style="font-weight:600"></p><div id="tcOut"></div></div>
-  <div id="tcB" hidden><p><b>大家用同一個網頁，資料各自分開。</b>每位老師用自己的試算表收件，設定好會得到一條專屬連結。學生從哪一位老師的連結進來，歷程就只送進那位老師的試算表。</p><ol class="setup"><li>建立一份新的 Google 試算表，從「擴充功能」打開「Apps Script」。</li><li>刪掉原本的內容，貼上這段程式碼，然後存檔。<br><button id="gsCopy" class="go">複製程式碼</button></li><li>上方的函式選「setup」，按「執行」，依畫面同意授權。試算表會自動產生「開始使用」「名單」「進度」「事件」四個工作表。</li><li>回到試算表，照「開始使用」的步驟部署、建立學生名單。<b>要給學生的網址也會出現在那裡。</b><br><span class="fine">不建名單也能用，但學生可能填錯別人的座號。</span></li><li>想測試連線或產生 QR Code，把網頁應用程式的網址貼在這裡：<input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></li><li>學生看到的老師名稱：<input type="text" id="gsWho" maxlength="16" placeholder="例如 龍山國中 王老師" autocomplete="off"></li><li>要收哪些班？有建名單就不用填。<input type="text" id="gsCls" placeholder="例如 901, 902, 903" autocomplete="off"></li></ol>
+  <div class="seg2"><button id="tbA" aria-pressed="true"><b>看全班歷程</b><small>讀學生的 PDF 或試算表匯出檔</small></button><button id="tbB" aria-pressed="false"><b>自動收件（選用）</b><small>用自己的 Google 試算表</small></button></div>
+  <div id="tcA"><p>學生從右上角的「設定」下載學習歷程 PDF，交給您。把全班的 PDF 一次選起來，就能看到全班分析。資料只在您的瀏覽器裡計算，不會上傳。</p><div class="row2" style="flex-wrap:wrap;align-items:center"><label class="fileb">選擇歷程檔案（可多選）<input type="file" id="tcFile" multiple accept=".pdf,.json,application/pdf,application/json"></label><button id="tcClr" style="flex:none">清除</button></div>
+    <details hidden><summary>學生交的是代碼？貼在這裡</summary><textarea id="tcTxt" rows="3" placeholder="可以一次貼上很多段"></textarea><button id="tcPaste" style="margin-top:6px">讀入代碼</button></details><p id="tcIn" role="status" style="font-weight:600"></p><div id="tcOut"></div></div>
+  <div id="tcB" hidden><p><b>大家用同一個網頁，資料各自分開。</b>每位老師用自己的試算表收件，設定好會得到一條專屬連結。學生從哪一位老師的連結進來，歷程就只送進那位老師的試算表。</p><ol class="setup"><li>建立一份新的 Google 試算表，從「擴充功能」打開「Apps Script」。</li><li>刪掉原本的內容，貼上這段程式碼，然後存檔。<br><button id="gsCopy" class="go">複製程式碼</button></li><li>上方的函式選「setup」，按「執行」，依畫面同意授權。試算表會自動產生「開始使用」「名單」「進度」「事件」四個工作表。</li><li>回到試算表，照「開始使用」的步驟部署、建立學生名單（可以直接貼上自己的名單和通行碼）。<b>要給學生的網址也會出現在那裡。</b><br><span class="fine">不建名單也能用，但學生可能填錯別人的座號。</span></li><li>想測試連線或產生 QR Code，把網頁應用程式的網址貼在這裡：<input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></li><li>學生看到的老師名稱：<input type="text" id="gsWho" maxlength="16" placeholder="例如 龍山國中 王老師" autocomplete="off"></li><li>要收哪些班？有建名單就不用填。<input type="text" id="gsCls" placeholder="例如 901, 902, 903" autocomplete="off"></li></ol>
     <button id="gsTest" class="go">測試連線，產生學生連結</button><p id="gsMsg" role="status" style="font-weight:600"></p><div id="gsOut" hidden><input type="text" id="gsLink" readonly aria-label="學生連結"><button id="gsCp" style="margin-top:8px">複製學生連結</button><p style="margin:14px 0 6px"><b>投影給學生掃描</b></p><canvas id="gsQR" role="img" aria-label="學生連結的 QR Code"></canvas></div>
     <p class="fine">試算表裡的「進度」會列出每位學生的闖關情形，「事件」是詳細歷程。要做全班分析時，從試算表選單匯出檔案，再回到「看全班歷程」讀進來。別人無法透過這個網址看到學生的紀錄。學生忘記通行碼，看「名單」就知道；要換掉，直接改那一格。學期結束後，請到「管理部署作業」封存。</p></div>
 </div></dialog>
@@ -260,6 +261,7 @@ dialog .bd{padding:0 20px 20px}
 <dialog id="dPre"><div class="hd"><h2>範例電路</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><div id="pres"></div></div></dialog>
 <dialog id="dSet"><div class="hd"><h2>設定</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
   <div class="two" id="opts"></div>
+  <h3>我的學習歷程</h3><p style="margin:0 0 6px">打開網頁後就會自動記錄你的操作，只存在這台裝置。下課前下載 PDF，交給老師。</p><div class="bt"><button id="bPdf" class="go">下載學習歷程 PDF</button><button id="bLk">老師有給連結嗎？</button></div>
   <h3>老師專區</h3><p style="margin:0 0 6px">收集學生的闖關歷程，看全班進度和共同困難，也能產生給 AI 診斷的摘要。</p><button id="bTeach">老師彙整學習歷程</button>
   <h3>電路代碼</h3>
   <p style="margin:0 0 6px">把桌面上的電路變成一段文字傳給學生，學生貼上後就會看到同一個電路。</p>
@@ -296,7 +298,7 @@ dialog .bd{padding:0 20px 20px}
 <dt>影響電阻的因素</dt><dd>接上「導體棒」，換材料、長度、截面積和溫度。放兩支，微觀畫面會並排比較。</dd>
 <dt>實驗記錄簿</dt><dd>先用「操縱變因」「應變變因」設計表格，再按「紀錄」記下每一次的數值，下面會畫出關係圖。</dd>
 <dt>挑戰關卡</dt><dd>「家庭配線」幫房間拉電線；「科學研究」用實驗找出電學規律。過關才會打開下一關，老師可以在設定裡打開全部。</dd>
-<dt>學習歷程</dt><dd>從老師給的連結進來，登記班級座號（老師有給通行碼就一起輸入），歷程會送給那位老師。沒有連結時，下課前點右上角的座號，把檔案交給老師。</dd>
+<dt>學習歷程</dt><dd>打開網頁就會自動記錄。下課前到右上角「設定」按「下載學習歷程 PDF」，填好班級座號，交給老師。從老師的專屬連結進來時，登入後會自動送給老師。</dd>
 <dt>鍵盤</dt><dd>方向鍵移動、R 旋轉、空白鍵切換開關、Delete 刪除、Ctrl+Z 復原。</dd>
 </dl><p style="margin:16px 0 0"><button id="bVid2">看影片介紹</button> <button id="bModel2">微觀模型和真實世界差在哪裡？</button></p><p style="margin:14px 0 0"><a href="https://jjpong.github.io/lab/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">看更多實驗模擬（回到目錄）</a></p></div></dialog>
 <dialog id="dModel"><div class="hd"><h2>微觀模型說明</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
@@ -336,7 +338,8 @@ const RO_HEAD = ['班級', '座號', '通行碼', '備註（不會傳到網頁�
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('電路實驗台')
     .addItem('第一次使用：建立工作表', 'setup')
-    .addItem('建立學生名單和通行碼', 'makeRoster')
+    .addItem('自動產生學生名單和通行碼', 'makeRoster')
+    .addItem('補上空白的通行碼', 'fillPins')
     .addItem('匯出一個班的學習歷程', 'exportClass')
     .addToUi();
 }
@@ -357,10 +360,10 @@ function howTo_() {
     ['1. 部署', '回到 Apps Script，按右上角「部署」→「新增部署作業」，類型選「網頁應用程式」。「執行身分」選「我」，「誰可以存取」選「所有人」。'],
     ['2. 貼上網頁應用程式的網址', ''],
     ['3. 老師名稱（學生會看到）', ''],
-    ['4. 建立學生名單', '從上方選單「電路實驗台」選「建立學生名單和通行碼」，輸入班級和人數，例如 901:28, 902:30。'],
+    ['4. 建立學生名單', '到「名單」直接貼上班級、座號和自訂的通行碼。只貼班級和座號也可以，再從選單「電路實驗台」選「補上空白的通行碼」。或選「自動產生學生名單和通行碼」，輸入 901:28, 902:30。'],
     ['5. 要給學生的網址', ''],
     ['', ''],
-    ['工作表「名單」', '每位學生的通行碼，可以印出來剪開發給學生。要換掉通行碼，直接改那一格。'],
+    ['工作表「名單」', '一列一位學生，可以手動貼上、修改或刪除。通行碼可以用數字或英文，最多 20 個字。備註欄不會傳到網頁。'],
     ['工作表「進度」', '每位學生一列、每一關一欄，自動更新。'],
     ['工作表「事件」', '詳細的操作歷程，自動新增，請不要修改。'],
     ['全班分析', '從選單「匯出一個班的學習歷程」下載檔案，再到電路實驗台的「設定 → 老師專區 → 看全班歷程」讀進來。']
@@ -400,9 +403,9 @@ function out_(o) {
 
 /** 讓網頁知道要不要通行碼、有哪些班，不會回傳任何學生資料 */
 function doGet() {
-  const seen = {}, cls = [];
-  roster_().forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; cls.push(x[0]); } });
-  return out_({ ok: true, app: 'circuit-lab', v: 2, name: SpreadsheetApp.getActive().getName(), auth: cls.length > 0, cls: cls });
+  const seen = {}, cls = [], L = roster_();
+  L.forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; cls.push(x[0]); } });
+  return out_({ ok: true, app: 'circuit-lab', v: 2, name: SpreadsheetApp.getActive().getName(), auth: cls.length > 0, cls: cls, num: L.every(function (x) { return /^\d+$/.test(x[2]); }) });
 }
 
 /** 選單：輸入「901:28, 902:30」，產生名單和 4 位數通行碼。已經在名單上的學生不會改變 */
@@ -431,18 +434,41 @@ function addRoster_(text) {
   return rows.length;
 }
 
-/** 名單：[班級, 座號, 通行碼]。暫存 30 秒，全班同時登入時比較快 */
+/**
+ * 名單：[班級, 座號, 通行碼]。可以手動貼上，讀的是畫面上看到的文字，所以 0123 只要看起來是 0123 就對。
+ * 班級去掉空格和符號、座號只留數字，通行碼不分大小寫。暫存 30 秒，全班同時登入時比較快
+ */
 function roster_(fresh) {
   const ca = CacheService.getScriptCache(), hit = fresh ? null : ca.get('roster');
   if (hit) return JSON.parse(hit);
   const s = SpreadsheetApp.getActive().getSheetByName(RO), last = s ? s.getLastRow() : 0;
-  const L = last > 1 ? s.getRange(2, 1, last - 1, 3).getValues().map(function (x) {
-    return x.map(function (v) { return String(v).replace(/^'(?=[=+\-@])/, '').normalize('NFKC').trim(); });
-  }).filter(function (x) { return x[0] && /^\d{1,3}$/.test(x[1]) && x[2]; }) : [];
-  L.forEach(function (x) { x[1] = String(Number(x[1])); });
+  const L = last > 1 ? s.getRange(2, 1, last - 1, 3).getDisplayValues().map(function (x) {
+    return [cls_(x[0]), String(Number(String(x[1]).normalize('NFKC').replace(/\D/g, ''))), pin_(x[2])];
+  }).filter(function (x) { return x[0] && Number(x[1]) > 0 && Number(x[1]) < 1000 && x[2]; }) : [];
   const j = JSON.stringify(L);
   if (j.length < 90000) ca.put('roster', j, 30);
   return L;
+}
+
+function cls_(v) { return String(v || '').normalize('NFKC').replace(/[^\p{L}\p{N}-]/gu, '').slice(0, 12); }
+function pin_(v) { return String(v || '').normalize('NFKC').trim().toLowerCase().slice(0, 20); }
+
+/** 選單：名單上通行碼空白的學生，補上隨機的 4 位數 */
+function fillPins() {
+  const n = fillPins_();
+  SpreadsheetApp.getUi().alert(n ? '補上了 ' + n + ' 組通行碼。' : '沒有需要補的。請先在「名單」貼上班級和座號。');
+}
+
+function fillPins_() {
+  const s = sheet_(RO), last = s.getLastRow();
+  let n = 0;
+  if (last > 1) s.getRange(2, 1, last - 1, 3).getDisplayValues().forEach(function (x, i) {
+    if (!cls_(x[0]) || !/\d/.test(String(x[1]).normalize('NFKC')) || pin_(x[2])) return;
+    s.getRange(i + 2, 3, 1, 1).setNumberFormat('@').setValues([[String(1000 + Math.floor(Math.random() * 9000))]]);
+    n++;
+  });
+  CacheService.getScriptCache().remove('roster');
+  return n;
 }
 
 /** 登入憑證：由班級、座號、通行碼和這份試算表的密鑰算出來。改掉通行碼，舊的憑證就失效 */
@@ -453,16 +479,17 @@ function key_(x) {
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(x.join('|'), k));
 }
 
+/** 同一個座號如果不小心貼了兩列，任何一組通行碼都可以 */
 function find_(c, n) {
-  return roster_().filter(function (x) { return x[0] === c && x[1] === String(Number(n)); })[0];
+  return roster_().filter(function (x) { return x[0] === cls_(c) && x[1] === String(Number(n)); });
 }
 
 /** 登入：同一個座號 5 分鐘內最多試 10 次 */
 function signIn_(c, n, p) {
   const ca = CacheService.getScriptCache(), f = 'try' + c + '-' + n, t = Number(ca.get(f) || 0);
   if (t >= 10) return { ok: false, err: 'lock' };
-  const x = find_(c, n);
-  if (!x || x[2] !== String(p || '').normalize('NFKC').trim()) { ca.put(f, String(t + 1), 300); return { ok: false, err: 'auth' }; }
+  const x = find_(c, n).filter(function (y) { return y[2] === pin_(p); })[0];
+  if (!x) { ca.put(f, String(t + 1), 300); return { ok: false, err: 'auth' }; }
   return { ok: true, k: key_(x), done: done_(c, n) };
 }
 
@@ -490,7 +517,7 @@ function doPost(e) {
     const c = String(d.c || '').slice(0, 12), n = String(d.n || '').slice(0, 4), b = String(d.b || '').slice(0, 60);
     if (d.app !== 'circuit-lab' || !c || !/^\d{1,3}$/.test(n)) return out_({ ok: false, err: 'format' });
     if (d.a === 'in') return out_(signIn_(c, String(Number(n)), d.p));
-    if (roster_().length) { const x = find_(c, n); if (!x || key_(x) !== String(d.k || '')) return out_({ ok: false, err: 'auth' }); }
+    if (roster_().length) { if (!find_(c, n).some(function (x) { return key_(x) === String(d.k || ''); })) return out_({ ok: false, err: 'auth' }); }
     if (!b || !Array.isArray(d.ev) || d.ev.length > 500) return out_({ ok: false, err: 'format' });
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(25000)) return out_({ ok: false, err: 'busy' });
@@ -891,7 +918,7 @@ function unpack(j,keep){const o=JSON.parse(j);
   nid=Math.max(0,...S.c.map(c=>c.id))+1;for(const w of S.w)rewire(S,w);sel=null;inspect();resetPh();touch();}
 let hist=[],hi=-1;
 const wireHook=()=>{if(HM){saveLv();lvChanged();}else if(RM)saveR();};
-function commit(){const j=pack();if(j===hist[hi])return;wireHook();hist=hist.slice(0,hi+1);hist.push(j);if(hist.length>120)hist.shift();hi=hist.length-1;store();btns();}
+function commit(){const j=pack();if(j===hist[hi])return;wireHook();cirLater();hist=hist.slice(0,hi+1);hist.push(j);if(hist.length>120)hist.shift();hi=hist.length-1;store();btns();}
 function store(){if(HM)saveLv();else if(RM)saveR();const M=stash;try{localStorage.setItem('circuit-lab-v1',JSON.stringify({s:M?M.s:pack(),o:OPT,ask:M?M.ask:askNow,nb:M?M.nb:nbDesign(),nr:M?M.nr:NB.rows,no:M?M.no:NB.open,hp:{...HP,v:2},rp:RP,hv:HM?LV[HM.i].id:null,rv:RM?RM.id:null}));}catch{}}
 function btns(){$('bUndo').disabled=hi<=0;$('bRedo').disabled=hi>=hist.length-1;}
 function go(d){if(hist[hi+d]===undefined)return;hi+=d;unpack(hist[hi],true);wireHook();store();btns();}
@@ -1088,7 +1115,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.
   // 電子移動的快慢和電流成正比；全部電流都很小時才整體放大 10 倍
   const m=Math.max(0,...S.w.map(w=>Math.abs(w.I||0)));imax=Math.max(imax*(1-dt*.3),m);const slow=imax>1e-6&&(kI>10?imax<.09:imax<.03);kI=slow?65:6.5;
   if(micro&&!paused&&m>1e-7){mv=true;const A=acs(),ph=(p,I)=>((p||0)-clamp(kI*I*A,-13,13)*dt)%1000;for(const w of S.w)w._ph=ph(w._ph,w.I);for(const c of S.c){c._ph=c._ph||[];(c._b||[]).forEach((b,i)=>c._ph[i]=ph(c._ph[i],b.I));}}
-  const s=alarmText();if(s!==alarmS){alarmS=s;$('alarm').textContent=s;$('alarm').hidden=!s;}
+  const s=alarmText();if(s!==alarmS){alarmS=s;$('alarm').textContent=s;$('alarm').hidden=!s;if(s&&!inMode())log('bad',{m:s.split('。')[0].slice(0,40)});}
   if(micro)lensFrame(paused?0:dt);
   slowTag();if(need||mv||P.size){need=false;paint();}}
 function paint(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#1d5b49';g.fillRect(0,0,W,H);
@@ -1127,7 +1154,7 @@ function trail(g,tr,dt,x,y,jump,r=5){
 }
 /* ========== 14. 微觀放大鏡 ========== */
 let probe=null,LP=null;const lcv=$('lensCv'),lg=lcv.getContext('2d');
-function setProbe(o){if(!o||o.t==='node')return;probe=o;LP=null;need=true;}
+function setProbe(o){if(!o||o.t==='node')return;probe=o;LP=null;need=true;logMic(o);}
 const alive=o=>o&&(isC(o)?S.c.includes(o):S.w.includes(o));
 function samplePt(o){if(isC(o))return[o.x,o.y,o.r*Math.PI/2];let b=0,l=-1;for(let i=1;i<o.path.length;i++){const d=Math.hypot(o.path[i][0]-o.path[i-1][0],o.path[i][1]-o.path[i-1][1]);if(d>l){l=d;b=i;}}const p=o.path[b-1]||o.path[0],q=o.path[b]||p;return[(p[0]+q[0])/2,(p[1]+q[1])/2,Math.atan2(q[1]-p[1],q[0]-p[0])];}
 function leader(){if(!alive(probe)||lensBig)return;const [x,y]=samplePt(probe),sx=x*V.s+V.x,sy=y*V.s+V.y,r=lcv.getBoundingClientRect(),b=cv.getBoundingClientRect(),cx=r.left-b.left+r.width/2,cy=r.top-b.top+r.height/2,R=r.width/2,k=16*V.s;
@@ -1372,7 +1399,7 @@ nb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 nb.addEventListener('input',e=>{const {r,c}=e.target.dataset;if(r===undefined)return;NB.rows[r].v[c]=e.target.value;NB.cols.forEach((q,i)=>{if(q.src.k==='calc')$('nbTable').tBodies[0].rows[r].cells[i+1].textContent=show1(q,cell(NB.rows[r],q));});store();chart();});
 $('nbRec').onclick=()=>{resume();if(dirty||S.c.some(c=>c.p.hot)){solve(1/60);settle();dirty=false;need=true;}const v={};for(const c of NB.cols)if(!['m','calc'].includes(c.src.k))v[c.id]=readCol(c);
   if(RM)for(const c of NB.cols)if(c.auto)v[c.id]=RM.L.st[RM.step]?.[2]||'';
-  NB.rows.push({v,s:settings(),nw:1});if(NB.rows.length>300)NB.rows.shift();renderNB();store();const w=$('nbWrap');w.scrollTop=w.scrollHeight;clack();if(RM){log('rec',{v:Object.fromEntries(NB.cols.map(c=>[c.name.slice(0,16),cell(NB.rows[NB.rows.length-1],c)]))});renderRS();}
+  NB.rows.push({v,s:settings(),nw:1});if(NB.rows.length>300)NB.rows.shift();renderNB();store();const w=$('nbWrap');w.scrollTop=w.scrollHeight;clack();log('rec',{v:Object.fromEntries(NB.cols.map(c=>[(c.name+(c.unit?`（${c.unit}）`:'')).slice(0,22),show1(c,cell(NB.rows[NB.rows.length-1],c))]))});if(RM)renderRS();
   const L=NB.rows,p=L[L.length-2],C=NB.cols.filter(c=>!['t','m'].includes(c.src.k));if(p&&C.length&&C.every(c=>String(cell(p,c))===String(cell(L[L.length-1],c))))tip('這一筆和上一筆一樣，操縱變因改了嗎？',3500);};
 let sure=0;$('nbClr').onclick=()=>{const b=$('nbClr');if(!NB.rows.length)return;if(!sure){b.textContent='確定清除？';sure=setTimeout(()=>{sure=0;b.textContent='清除資料';},2500);return;}clearTimeout(sure);sure=0;b.textContent='清除資料';NB.rows=[];renderNB();store();};
 $('nbCopy').onclick=async()=>{const q=v=>String(v??'').replace(/[\t\r\n]/g,' '),t=[['次',...NB.cols.map(head)],...NB.rows.map((r,i)=>[i+1,...NB.cols.map(c=>{const v=cell(r,c);return v===null?'':show1(c,v);})])].map(r=>r.map(q).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('nbCopy').textContent='已複製';}catch{$('nbCopy').textContent='無法複製';}setTimeout(()=>$('nbCopy').textContent='複製表格',1800);};
@@ -1827,16 +1854,20 @@ let WHO=null,LG={ev:[],sent:0,seq:0},CFG={},skipWho=false,askThen=null;
 const LK='circuit-lab-u-',lsGet=k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
 const clsOk=s=>String(s||'').normalize('NFKC').replace(/[^\p{L}\p{N}-]/gu,'').slice(0,12),whoKey=w=>w.c+'-'+w.n;
 const curLv=()=>HM?LV[HM.i].id:RM?RM.id:'';
-function log(e,d){if(!WHO)return;const lv=d?.lv||curLv();LG.ev.push({t:Math.round(Date.now()/1000),lv,e,...d,lv});if(LG.ev.length>5000){LG.ev.splice(0,500);LG.sent=Math.max(0,LG.sent-500);LG.pb=null;}saveLog();whoBtn();if(e==='done'||e==='leave')flushSoon(Math.random()*8000);}
+/* 打開網頁就開始記錄。沒有登入老師的班級時，紀錄只留在這台裝置（AK），學生可以下載成 PDF */
+const AK='circuit-lab-anon',anonOn=()=>!WHO&&(skipWho||!canSendTo());
+let logOn=false; // 啟動時要先讀回舊紀錄，才開始記
+function log(e,d){if(!logOn||!WHO&&!anonOn())return;const lv=d?.lv||curLv();LG.ev.push({t:Math.round(Date.now()/1000),lv,e,...d,lv});if(LG.ev.length>5000){LG.ev.splice(0,500);LG.sent=Math.max(0,LG.sent-500);LG.pb=null;}saveLog();whoBtn();if(e==='done'||e==='leave')flushSoon(Math.random()*8000);}
 /* 同一台裝置可能輪流給不同老師的班級使用，所以存檔依「老師＋班級＋座號」分開 */
 const uKey=w=>LK+(w.t?w.t.slice(-12)+'-':'')+whoKey(w);
-const saveLog=()=>{if(WHO)lsSet(uKey(WHO),{...LG,hp:HP,rp:RP,at:Date.now(),w:WHO});};
-const asLog=o=>({ev:Array.isArray(o?.ev)?o.ev.filter(evOk):[],pb:Array.isArray(o?.pb)?o.pb:null,sent:o?.sent|0,seq:0,sid:o?.sid||Math.random().toString(36).slice(2,10)});
+const saveLog=()=>{if(WHO)lsSet(uKey(WHO),{...LG,hp:HP,rp:RP,at:Date.now(),w:WHO});else if(anonOn())lsSet(AK,{...LG,hp:HP,rp:RP,at:Date.now()});};
+function anonLoad(){const o=lsGet(AK);LG=asLog(o);if(o){hLoad({...o.hp,v:2});rLoad(o.rp);}store();}
+const asLog=o=>({ev:Array.isArray(o?.ev)?o.ev.filter(evOk):[],pb:Array.isArray(o?.pb)?o.pb:null,sent:o?.sent|0,seq:0,sid:o?.sid||Math.random().toString(36).slice(2,10),sn:(Array.isArray(o?.sn)?o.sn:[]).filter(x=>x&&typeof x.p==='string'&&Number.isFinite(x.t)).slice(-6)});
 /* 換人：每位學生的進度和歷程分開放，同一台裝置可以輪流使用。k 是老師的試算表確認身分後給的憑證 */
-function setWho(c,n,k,done){if(inMode())backDesk();if(WHO)saveLog();else lsSet('circuit-lab-anon',{hp:HP,rp:RP});WHO={c,n,t:CFG.t||'',k:k||''};const o=lsGet(uKey(WHO));LG=asLog(o);HP={done:{},w:{}};RP={done:{},st:{}};if(o){hLoad({...o.hp,v:2});rLoad(o.rp);}
+function setWho(c,n,k,done){if(inMode())backDesk();saveLog();WHO={c,n,t:CFG.t||'',k:k||''};const o=lsGet(uKey(WHO));LG=asLog(o);HP={done:{},w:{}};RP={done:{},st:{}};if(o){hLoad({...o.hp,v:2});rLoad(o.rp);}
   for(const id of done||[]){if(LV.some(L=>L.id===id))HP.done[id]=true;else if(rById(id))RP.done[id]=true;}   // 換裝置時，從老師的試算表接回已完成的關卡
   skipWho=false;trimUsers();saveCfg();store();saveLog();whoBtn();flushSoon(1500);}
-function dropWho(){if(inMode())backDesk();saveLog();WHO=null;LG={ev:[],sent:0,seq:0};HP={done:{},w:{}};RP={done:{},st:{}};saveCfg();store();whoBtn();setTimeout(sweep,800);}
+function dropWho(){if(inMode())backDesk();saveLog();WHO=null;LG=asLog();HP={done:{},w:{}};RP={done:{},st:{}};saveCfg();store();whoBtn();setTimeout(sweep,800);}
 const users=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(LK)).map(k=>[k,lsGet(k)]);}catch{return[];}};
 /* 最多保留 45 位；已經送出的最舊紀錄先清掉 */
 function trimUsers(){const a=users().sort((x,y)=>(x[1]?.at||0)-(y[1]?.at||0));for(const [k,o] of a.slice(0,Math.max(0,a.length-45)))if(k!==uKey(WHO)&&(o?.sent||0)>=(o?.ev?.length||0))localStorage.removeItem(k);}
@@ -1866,14 +1897,14 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 /* ---- 登記與交出 ---- */
 function whoBtn(){const b=$('bWho');b.hidden=!WHO;if(!WHO)return;const st=!own||!WHO.t?'':CFG.a&&!WHO.k?'　要輸入通行碼':pend2()<=0?'　已送出':fails?'　等待重送':'　…';b.textContent=`${WHO.c}-${WHO.n}`+(W>700?st:'');}
 /* 進關卡前先登記；老師可以選擇不記錄 */
-function needWho(then){if(WHO||skipWho)return false;askThen=then;openWho();return true;}
+function needWho(then){if(WHO||skipWho||!canSendTo())return false;askThen=then;openWho();return true;}
 function openWho(){$('whErr').textContent='';$('whN').value=$('whP').value=$('whL').value='';$('whOk').textContent='開始闖關';whNet=false;$('whTB').hidden=true;whForm();if(!$('dWho').open)$('dWho').showModal();askGas();}
 let whNet=false,whBusy=false;
 /* 依老師的設定決定要不要選班級、要不要通行碼 */
-function whForm(){const ks=(CFG.k||'').split(',').filter(Boolean),c0=$('whS').value||$('whC').value||CFG.lc||'';$('whC').hidden=ks.length>0;$('whS').hidden=!ks.length;$('whS').innerHTML='<option value="">選擇班級</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');if(ks.includes(c0))$('whS').value=c0;$('whC').value=ks.length?'':c0;$('whPL').hidden=!(canSendTo()&&CFG.a);
-  $('whTo').innerHTML=canSendTo()?`作答歷程會送給：<b>${esc(CFG.nm||'老師的試算表')}</b>`:'作答歷程只存在這台裝置，下課前再交給老師。';$('whT').hidden=!own;$('whT').textContent=canSendTo()?'老師不對？換成我的老師':'老師有給你連結嗎？';}
+function whForm(){const ks=(CFG.k||'').split(',').filter(Boolean),c0=$('whS').value||$('whC').value||CFG.lc||'';$('whC').hidden=ks.length>0;$('whS').hidden=!ks.length;$('whS').innerHTML='<option value="">選擇班級</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');if(ks.includes(c0))$('whS').value=c0;$('whC').value=ks.length?'':c0;$('whPL').hidden=!(canSendTo()&&CFG.a);for(const i of['whP','suP'])$(i).inputMode=CFG.tx?'text':'numeric';const lk=canSendTo();$('whF').hidden=$('whB').hidden=!lk;$('whH').textContent=lk?'先登記班級和座號':'使用老師的連結';$('whI').textContent=lk?'系統會記錄你怎麼操作和闖關，幫助老師了解哪裡需要再說明。只記班級和座號，請不要輸入姓名。':'老師如果有給你專屬連結，貼上後，學習歷程就會自動送給老師。沒有連結也沒關係，下課前下載 PDF 交給老師就可以。';if(!lk)$('whTB').hidden=false;
+  $('whTo').innerHTML=canSendTo()?`學習歷程會送給：<b>${esc(CFG.nm||'老師的試算表')}</b>`:'';$('whT').hidden=!own||!lk;$('whT').textContent=canSendTo()?'老師不對？換成我的老師':'老師有給你連結嗎？';}
 /* 問老師的試算表：有沒有建名單、有哪些班。只會得到班級名稱，不會得到學生資料 */
-async function askGas(){if(!canSendTo())return;const t=CFG.t;try{const r=await fetch(gasUrl(t),{signal:AbortSignal.timeout?.(30000)}),j=await r.json();if(CFG.t!==t||!j?.ok)return;CFG.a=j.auth===true;if(CFG.a&&Array.isArray(j.cls))CFG.k=j.cls.map(clsOk).filter(Boolean).slice(0,60).join(',');saveCfg();if($('dWho').open)whForm();whoBtn();}catch{}}
+async function askGas(){if(!canSendTo())return;const t=CFG.t;try{const r=await fetch(gasUrl(t),{signal:AbortSignal.timeout?.(30000)}),j=await r.json();if(CFG.t!==t||!j?.ok)return;CFG.a=j.auth===true;CFG.tx=j.num===false;if(CFG.a&&Array.isArray(j.cls))CFG.k=j.cls.map(clsOk).filter(Boolean).slice(0,60).join(',');saveCfg();if($('dWho').open)whForm();whoBtn();}catch{}}
 const canSendTo=()=>own&&!!CFG.t;
 const signIn=(c,n,p)=>post(CFG.t,{a:'in',c,n,p:String(p).normalize('NFKC').trim()});
 const SAY={auth:'班級、座號或通行碼不對，再檢查一次。',lock:'試太多次了，請等 5 分鐘，或請老師幫忙。',net:'連不上老師的試算表。檢查網路後再按一次；也可以先開始闖關，等一下再送。',busy:'現在很多人同時登入，請再按一次。'};
@@ -1884,29 +1915,105 @@ $('whOk').onclick=async()=>{if(whBusy)return;const c=clsOk($('whS').hidden?$('wh
 for(const i of['whC','whS','whN','whP'])$(i).addEventListener('input',()=>{if(whNet){whNet=false;$('whOk').textContent='開始闖關';}});
 $('whT').onclick=()=>{$('whTB').hidden=!$('whTB').hidden;if(!$('whTB').hidden)$('whL').focus();};
 $('whLO').onclick=()=>{const h=$('whL').value.match(/#t=\S+/);if(!h||!readLink(h[0])){$('whErr').textContent='這不是老師的連結。請把老師給的整段網址貼上來。';return;}try{history.replaceState(null,'',h[0]);}catch{}$('whErr').textContent='';$('whTB').hidden=true;$('whS').value=$('whC').value='';whForm();askGas();};
-$('whSkip').onclick=()=>{skipWho=true;const o=lsGet('circuit-lab-anon');if(o&&!WHO){hLoad({...o.hp,v:2});rLoad(o.rp);store();if($('dLv').open)lvMenu();}const f=askThen;askThen=null;$('dWho').close();f?.();};
+$('whSkip').onclick=()=>{if(!WHO){skipWho=true;anonLoad();if($('dLv').open)lvMenu();}const f=askThen;askThen=null;$('dWho').close();f?.();};
 for(const i of['whN','whP'])$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('whOk').click();});
 const pName=id=>{const L=LV.find(L=>L.id===id);if(L)return`配線 ${L.g} ${L.n}`;const R=rById(id);return R?(isB(R)?`研究基礎 ${BL.indexOf(R)+1} `:'研究開放 ')+R.n:id;};
-function openSub(){if(!WHO)return openWho();const s=sumLv(LG.ev),k=[...LV.map(L=>L.id),...rAll().map(L=>L.id)].filter(i=>s[i]);$('suT').textContent=`${WHO.c} 班 ${WHO.n} 號的學習歷程`;
-  $('suB').innerHTML=k.length?'<div class="scroll"><table class="tb"><tr><th>關卡</th><th>結果</th><th>嘗試</th><th>時間</th><th>提示</th></tr>'+k.map(i=>`<tr><td>${esc(pName(i))}</td><td>${s[i][0]?'完成':'進行中'}</td><td>${s[i][1]} 次</td><td>${Math.max(1,Math.round(s[i][2]/60))} 分</td><td>${s[i][3]||'—'}</td></tr>`).join('')+'</table></div>':'<p>還沒有關卡紀錄。</p>';
-  const need=own&&!!WHO.t&&CFG.a&&!WHO.k;$('suPL').hidden=!need;$('suP').value='';$('suSend').hidden=!canSend()&&!need;$('suDl').hidden=!own;$('suCp').className=own?'':'go';$('suM').textContent=need?'還沒有確認身分。輸入通行碼，就能把歷程送給老師。':canSend()?(pend2()<=0?'全部都送到老師那裡了。':`還有 ${pend2()} 筆等待送出。`):own?'下載檔案後，依老師的指示交出去。':'';$('dSub').showModal();}
+function openSub(){const s=sumLv(LG.ev),k=lvIds().filter(i=>s[i]),nf=LG.ev.filter(x=>!x.lv&&x.e!=='visit').length;$('suT').textContent=WHO?`${whoT(WHO.c,WHO.n)}的學習歷程`:'我的學習歷程';
+  $('suB').innerHTML=(LG.ev.length?`<p style="margin:0 0 8px">從 ${ymd(LG.ev[0].t)} ${hm(LG.ev[0].t)} 開始記錄${nf?`，自由探索有 ${nf} 筆紀錄`:''}。</p>`:'')+(k.length?'<div class="scroll"><table class="tb"><tr><th>關卡</th><th>結果</th><th>嘗試</th><th>時間</th><th>提示</th></tr>'+k.map(i=>`<tr><td>${esc(pName(i))}</td><td>${s[i][0]?'完成':'進行中'}</td><td>${s[i][1]} 次</td><td>${Math.max(1,Math.round(s[i][2]/60))} 分</td><td>${s[i][3]||'—'}</td></tr>`).join('')+'</table></div>':'<p>還沒有關卡紀錄。</p>');
+  $('suF').hidden=!!WHO;$('suC').value=CFG.lc||'';$('suN').value=CFG.ln||'';$('suOut').dataset.s='';$('suOut').textContent='換下一位同學';
+  const need=own&&!!WHO?.t&&CFG.a&&!WHO.k;$('suPL').hidden=!need;$('suP').value='';$('suSend').hidden=!canSend()&&!need;$('suM').textContent=need?'還沒有確認身分。輸入通行碼，就能把歷程送給老師。':canSend()?(pend2()<=0?'全部都送到老師那裡了。':`還有 ${pend2()} 筆等待送出。`):'';if(!$('dSub').open)$('dSub').showModal();}
+$('bPdf').onclick=()=>{$('dSet').close();openSub();};$('bLk').onclick=()=>{$('dSet').close();askThen=null;openWho();};
 $('bWho').onclick=openSub;
-const myFile=()=>({app:'circuit-lab',v:1,list:[{c:WHO.c,n:WHO.n,ev:LG.ev}]});
 const fname=s=>s.replace(/[^\w\u4e00-\u9fff.-]/g,'');
-function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=fname(name);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(text instanceof Blob?text:new Blob([text],{type:'application/json'}));a.download=fname(name);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
 /* 壓縮成一段文字，方便貼到作業裡 */
 async function zip(s){const b=new TextEncoder().encode(s);try{const r=new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw')));return'CL1z.'+b64(new Uint8Array(await r.arrayBuffer()));}catch{return'CL1t.'+b64(b);}}
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');},unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function unzip(t){const [h,d]=t.trim().split('.'),u=unb64(d);if(h==='CL1t')return new TextDecoder().decode(u);const r=new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')));return r.text();}
 const copy=async(t,el,done='已複製')=>{try{await navigator.clipboard.writeText(t);el.textContent=done;return true;}catch{el.textContent='這裡無法複製';return false;}};
-$('suDl').onclick=()=>{dl(`電路歷程_${WHO.c}_${WHO.n}.json`,JSON.stringify(myFile()));$('suM').textContent='檔案已下載，請把它交給老師。';};
-$('suCp').onclick=async()=>copy(await zip(JSON.stringify(myFile())),$('suM'),'已複製成一段代碼，貼到老師指定的地方就可以。');
+$('suDl').onclick=async()=>{const b=$('suDl'),c=WHO?WHO.c:clsOk($('suC').value),n=WHO?WHO.n:String(parseInt(String($('suN').value).normalize('NFKC'),10)||'');if(!c||!n||+n>999){$('suM').textContent='請先填班級和座號，老師才知道是誰的。';(c?$('suN'):$('suC')).focus();return;}
+  if(!WHO){CFG.lc=c;CFG.ln=n;saveCfg();}b.disabled=true;b.textContent='製作中…';await new Promise(r=>setTimeout(r,30));try{const f=await makePdf(c,n);await savePdf(`電路歷程_${c}_${n}.pdf`,f);$('suM').textContent='PDF 已經下載，請把它交給老師。';LG.dl=LG.ev.length;saveLog();}catch(e){$('suM').textContent=e?.code==='declined'?'沒有存檔。需要時可以再按一次。':'這裡沒辦法存檔。請用瀏覽器打開電路實驗台的網站，再下載一次。';}b.disabled=false;b.textContent='下載學習歷程 PDF';};
 $('suSend').onclick=async()=>{$('suM').textContent='正在送出…';if(CFG.a&&!WHO.k){const j=await signIn(WHO.c,WHO.n,$('suP').value);if(!j?.ok){$('suM').textContent=SAY[j?.err]||SAY.busy;return;}WHO.k=String(j.k||'');$('suPL').hidden=true;saveCfg();saveLog();whoBtn();}fails=0;let g=0;while(pend2()>0&&g++<30&&await flush());$('suM').textContent=pend2()<=0?'全部都送到老師那裡了。':lastErr==='auth'?'通行碼已經更換，請重新打開這個視窗，輸入新的通行碼。':'還沒有送出去，網路恢復後會自動再試。也可以先下載檔案。';};
-$('suOut').onclick=()=>{if(pend2()>0&&canSend()&&$('suOut').dataset.s!=='1'){$('suOut').dataset.s='1';$('suM').textContent='還有紀錄沒有送出。紀錄會留在這台裝置，要換人請再按一次。';return;}$('suOut').dataset.s='';$('dSub').close();dropWho();openWho();};
+$('suOut').onclick=()=>{const b=$('suOut');if(b.dataset.s!=='1'&&(WHO?pend2()>0&&canSend():LG.ev.some(x=>x.e!=='visit')&&LG.dl!==LG.ev.length)){b.dataset.s='1';b.textContent='確定換人';$('suM').textContent=WHO?'還有紀錄沒有送出。紀錄會留在這台裝置，要換人請再按一次。':'換人之後，目前的紀錄會清除。還沒下載 PDF 的話，請先下載。';return;}$('dSub').close();if(WHO){dropWho();openWho();}else newStudent();};
+/* 沒有登入時換人：清掉上一位的紀錄、進度、電路和記錄簿 */
+function newStudent(){if(inMode())backDesk();clearTimeout(cirT);LG=asLog();HP={done:{},w:{}};RP={done:{},st:{}};CFG.ln='';saveCfg();nbLoad({cols:[]},[]);if(NB.open)toggleNB(false);loadPre(0);LG.ev.length=0;log('visit');saveLog();store();tip('已經清除上一位的紀錄，可以開始了',3500);}
+
+/* ---- 自由探索的紀錄（不在關卡裡的時候） ---- */
+let cirT=0,cirS='',micS=new Set();
+const cirSig=()=>JSON.stringify([S.c.filter(c=>c.t!=='node').map(c=>c.t).sort(),S.w.length]);
+/* 電路停下來 5 秒沒有再改，才算接好一個電路；同一個電路只記一次 */
+function cirLater(){clearTimeout(cirT);if(inMode())return;cirT=setTimeout(()=>{if(inMode()||P.size)return;const g=cirSig();if(g===cirS||S.w.length<2||S.c.filter(c=>c.t!=='node').length<2)return;cirS=g;const m={};for(const c of S.c)if(c.t!=='node')m[D[c.t].n]=(m[D[c.t].n]||0)+1;LG.sn=[...(LG.sn||[]),{t:Math.round(Date.now()/1000),p:pack()}].filter(x=>x.p.length<20000).slice(-6);log('cir',{c:Object.entries(m).map(([k,v])=>v>1?`${k}×${v}`:k).join('、').slice(0,120),f:S.w.some(w=>Math.abs(w.I||0)>1e-5)?1:0});},5000);}
+const logMic=o=>{if(!micro||inMode()||!o)return;const n=o.t?D[o.t].n:'導線';if(micS.has(n))return;micS.add(n);log('mic',{n});};
 
 /* ---- 檢查配線時，判斷電路的狀況 ---- */
 function diagH(){const L=LV[HM.i],tt=HM.tt;if(tt.some(s=>s.short))return'short';if(tt.some(s=>s.V.some(v=>v>5&&v<=100)))return'dim';if(!tt.some(s=>s.V.some(isOn)))return'dead';if(HM.rows.some(r=>!r.real))return'wrong';return tt.some(s=>L.want.some(([,how],q)=>how!=='on'&&!isOn(s.V[q])&&s.hot[q]))?'unsafe':'ok';}
 const DIAG={short:'接成短路',dim:'電器接成串聯，電壓不足',dead:'沒有形成通路',wrong:'開關控制的功能不對',unsafe:'開關裝在中性線上',ok:'接法正確'};
+/* ========== 22. 學習歷程 PDF ==========
+   不用外部程式庫：先把每一頁畫在畫布上（中文用裝置的字型），再包成 PDF。
+   另外放一層看不見的文字，讓 PDF 可以搜尋、複製；檔案裡也帶著原始紀錄，老師專區可以直接讀這份 PDF。 */
+const PW=595,PH=842,PM=44,PK=2.4;
+class Sheet{
+  constructor(foot){this.pages=[];this.foot=foot;this.c=document.createElement('canvas');this.c.width=PW*PK;this.c.height=PH*PK;this.g=this.c.getContext('2d');this.open();}
+  open(){const g=this.g;g.setTransform(PK,0,0,PK,0,0);g.globalAlpha=1;g.fillStyle='#fff';g.fillRect(0,0,PW,PH);this.y=PM;this.tx=[];this.live=true;}
+  shut(){if(!this.live)return;this.put(this.foot+'　第 '+(this.pages.length+1)+' 頁',PM,PH-24,{size:8.5,col:'#6b7a73'});this.pages.push({img:this.c.toDataURL('image/jpeg',.86).split(',')[1],tx:this.tx});this.live=false;}
+  need(h){if(this.y+h>PH-PM){this.shut();this.open();}}
+  font(size,bold){this.g.font=`${bold?700:400} ${size}px ${FONT}`;}
+  put(s,x,y,{size=10.5,bold,col='#10231c',al='left'}={}){const g=this.g;this.font(size,bold);g.fillStyle=col;g.textAlign='left';g.textBaseline='alphabetic';if(al==='center')x-=g.measureText(s).width/2;g.fillText(s,x,y);if(s.trim())this.tx.push([x,PH-y,size,s]);}
+  /* 依寬度斷行；英文和數字盡量不拆開 */
+  wrap(s,w,size,bold){this.font(size,bold);const out=[];for(const para of String(s).split('\n')){let l='';for(let k of para.match(/[A-Za-z0-9.,%:+\-−\/=]+|[^]/gu)||['']){while(this.g.measureText(k).width>w){let i=k.length;while(i>1&&this.g.measureText(k.slice(0,i)).width>w)i--;if(l){out.push(l);l='';}out.push(k.slice(0,i));k=k.slice(i);if(!k)break;}if(l&&this.g.measureText(l+k).width>w&&!/^[，。、；：？！）」』]/.test(k)){out.push(l);l=k.trimStart();}else l+=k;}out.push(l);}return out;}
+  text(s,{size=10.5,bold,col,x=PM,w=PW-PM-x,gap=4,lh=1.5}={}){for(const l of this.wrap(s,w,size,bold)){this.need(size*lh);this.y+=size*lh;this.put(l,x,this.y-size*.38,{size,bold,col});}this.y+=gap;}
+  head(s){this.need(64);this.y+=10;const g=this.g;g.fillStyle='#1d5b49';g.fillRect(PM,this.y,4,17);this.put(s,PM+11,this.y+13.5,{size:14,bold:true,col:'#1d5b49'});this.y+=26;}
+  sub(s,r){this.need(56);this.y+=6;this.put(s,PM,this.y+11,{size:11.5,bold:true});if(r){this.font(10);this.put(r,PW-PM-this.g.measureText(r).width,this.y+11,{size:10,col:'#4a6158'});}this.y+=20;}
+  bullet(s,o={}){const y=this.y;this.need(16);this.put('•',PM+4,this.y+11.5,{size:10.5});this.text(s,{x:PM+16,gap:2,...o});}
+  table(hd,rows,ws,size=9.5){const tot=ws.reduce((a,b)=>a+b,0),W2=ws.map(w=>w/tot*(PW-2*PM)),row=(cs,h)=>{const L=cs.map((c,i)=>this.wrap(c,W2[i]-10,size,h)),H1=Math.max(...L.map(l=>l.length))*size*1.42+7;if(this.y+H1>PH-PM){this.shut();this.open();if(!h)row(hd,1);}const g=this.g;let x=PM;L.forEach((l,i)=>{if(h){g.fillStyle='#e3efe9';g.fillRect(x,this.y,W2[i],H1);}g.strokeStyle='#b9cbc2';g.lineWidth=.7;g.strokeRect(x,this.y,W2[i],H1);l.forEach((t,k)=>i?this.put(t,x+W2[i]/2,this.y+4+size*(1.05+k*1.42),{size,bold:h,al:'center'}):this.put(t,x+5,this.y+4+size*(1.05+k*1.42),{size,bold:h}));x+=W2[i];});this.y+=H1;};row(hd,1);rows.forEach(r=>row(r));this.y+=8;}
+  image(src,w,h,x=PM){this.need(h+6);this.g.drawImage(src,x,this.y,w,h);this.y+=h+6;}
+}
+/* 組成 PDF 檔 */
+function pdfFile(pages,data,title){const en=new TextEncoder(),out=[],pos=[];let n=0;const add=u=>{const b=typeof u==='string'?en.encode(u):u;out.push(b);n+=b.length;},ob=(i,s,st)=>{pos[i]=n;add(`${i} 0 obj\n`);if(st){add(s.replace('>>',`/Length ${st.length}>>`)+'\nstream\n');add(st);add('\nendstream');}else add(s);add('\nendobj\n');};
+  const u16=s=>{let h='';for(let i=0;i<s.length;i++)h+=s.charCodeAt(i).toString(16).padStart(4,'0');return h;},K=pages.length,P0=8,bin=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+  add('%PDF-1.5\n%');add(new Uint8Array([226,227,207,211,10]));
+  ob(1,'<</Type/Catalog/Pages 2 0 R/Lang(zh-TW)/CircuitLab 7 0 R>>');ob(2,`<</Type/Pages/Count ${K}/Kids[${pages.map((_,i)=>P0+i*3+' 0 R').join(' ')}]>>`);
+  ob(3,'<</Type/Font/Subtype/Type0/BaseFont/MSung-Light/Encoding/UniCNS-UTF16-H/DescendantFonts[4 0 R]>>');ob(4,'<</Type/Font/Subtype/CIDFontType0/BaseFont/MSung-Light/CIDSystemInfo<</Registry(Adobe)/Ordering(CNS1)/Supplement 4>>/DW 1000/FontDescriptor 5 0 R>>');
+  ob(5,'<</Type/FontDescriptor/FontName/MSung-Light/Flags 6/FontBBox[0 -200 1000 900]/ItalicAngle 0/Ascent 880/Descent -120/CapHeight 700/StemV 80>>');ob(6,`<</Title<feff${u16(title)}>/Producer(circuitLab)>>`);ob(7,'<</Type/CircuitLabData>>',en.encode(data));
+  pages.forEach((p,i)=>{const o=P0+i*3,j=bin(p.img);ob(o,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</Font<</F1 3 0 R>>/XObject<</I ${o+2} 0 R>>>>/Contents ${o+1} 0 R>>`);
+    ob(o+1,'<<>>',en.encode(`q ${PW} 0 0 ${PH} 0 0 cm /I Do Q\nBT 3 Tr\n`+p.tx.map(([x,y,z,s])=>`/F1 ${z} Tf 1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm <${u16(s)}> Tj`).join('\n')+'\nET'));
+    ob(o+2,`<</Type/XObject/Subtype/Image/Width ${Math.floor(PW*PK)}/Height ${Math.floor(PH*PK)}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode>>`,j);});
+  const x=n,N=P0+K*3;add(`xref\n0 ${N}\n0000000000 65535 f \n`+Array.from({length:N-1},(_,i)=>String(pos[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(out,{type:'application/pdf'});}
+
+const hm=t=>new Date(t*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}),ymd=t=>new Date(t*1000).toLocaleDateString('zh-TW',{year:'numeric',month:'numeric',day:'numeric'});
+/* 事件翻成一句話 */
+function sayEv(x){const v=x.v&&typeof x.v==='object'&&!Array.isArray(x.v)?Object.entries(x.v).map(([k,v])=>`${k} ${v??'—'}`).join('、'):'';switch(x.e){
+  case'visit':return'打開電路實驗台';case'pre':return`打開範例電路「${x.n}」`;case'cir':return`接出電路：${x.c}${x.f?'，有電流通過':'，沒有電流'}`;case'mic':return`用微觀觀點觀察${x.n}`;case'bad':return`出現警告：${x.m}`;
+  case'rec':return`記錄數據${v?'：'+v:''}`;case'open':return'開始這一關';case'leave':return'離開這一關';case'check':return`接好後開始檢查：${DIAG[x.d]||''}`;
+  case'judge':{const b=(x.a||[]).filter((a,i)=>a!==x.r?.[i]).length;return b?`判斷檢查結果，有 ${b} 項和實際不同`:'判斷檢查結果，全部和實際相同';}
+  case'unsafe':return'發現開關裝在中性線上的危險';case'cloze':return`填空：${(x.k||[]).filter(Boolean).length} / ${(x.k||[]).length} 格正確`;case'done':return'完成這一關';case'hint':return'看了提示';case'sol':return'看了參考接法';case'reset':return'重新開始這一關';case'trip':return'跳電了';
+  case'step':return x.ok?`完成步驟 ${(x.i|0)+1}`:`步驟 ${(x.i|0)+1} 還沒通過：${x.m||''}`;case'sub':return`提出結論：${x.an||'（還沒選）'}`;}return'';}
+/* 把存下來的電路畫成圖 */
+function drawPack(p,w,h){const c=document.createElement('canvas'),k=2.4;c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.fillStyle='#1d5b49';g.fillRect(0,0,c.width,c.height);const keep=S;try{const o=JSON.parse(p);for(const e of o.c)e.p=Object.assign({},D[e.t].p,e.p);S=o;solve();for(const e of o.w)rewire(o,e);const q=bounds(o),s=Math.min((w-16)*k/q.w,(h-16)*k/q.h,1.5*k);g.setTransform(s,0,0,s,c.width/2-(q.x+q.w/2)*s,c.height/2-(q.y+q.h/2)*s);drawScene(g,o,{sym,label:true});}finally{S=keep;touch();}return c;}
+/* 關係圖：把樣式寫進 SVG 再轉成圖 */
+async function chartImg(){const v=$('nbChart');if(!NB.open||!v.clientWidth||!v.childElementCount)return null;const c=v.cloneNode(true),a=[v,...v.querySelectorAll('*')],b=[c,...c.querySelectorAll('*')],dk=getComputedStyle(v).colorScheme;a.forEach((e,i)=>{const s=getComputedStyle(e);for(const k of['fill','stroke','stroke-width','stroke-dasharray','font-size','font-weight','text-anchor','opacity','display'])b[i].style.setProperty(k,s.getPropertyValue(k));});const W1=v.clientWidth,H1=v.clientHeight;c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',W1*2);c.setAttribute('height',H1*2);if(!c.getAttribute('viewBox'))c.setAttribute('viewBox',`0 0 ${W1} ${H1}`);c.style.background=getComputedStyle(nb).backgroundColor;c.style.fontFamily='sans-serif';
+  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c));try{await im.decode();}catch{return null;}return{im,w:W1,h:H1};}
+
+const whoT=(c,n)=>`${c}${/班$/.test(c)?'':' 班'} ${n} 號`;
+async function makePdf(c,n){const ev=LG.ev,s=sumLv(ev),ids=lvIds().filter(i=>s[i]),real=ev.filter(x=>x.e!=='visit'),t0=ev[0]?.t||Date.now()/1000,t1=ev[ev.length-1]?.t||t0;let act=0;for(let i=1;i<ev.length;i++)act+=Math.min(Math.max(ev[i].t-ev[i-1].t,0),120);
+  const P=new Sheet(`電路實驗台學習歷程　${whoT(c,n)}`);
+  P.y+=6;P.put('電路實驗台　學習歷程',PM,P.y+20,{size:22,bold:true,col:'#1d5b49'});P.y+=36;P.text(whoT(c,n),{size:15,bold:true,gap:2});P.text(`${ymd(t0)} ${hm(t0)} 到 ${ymd(t0)===ymd(t1)?'':ymd(t1)+' '}${hm(t1)}，操作時間大約 ${Math.max(1,Math.round(act/60))} 分鐘`,{size:10.5,col:'#4a6158',gap:6});
+  const fr=ev.filter(x=>!x.lv);
+  P.head('闖關結果');if(ids.length)P.table(['關卡','結果','嘗試','時間','提示'],ids.map(i=>[pName(i),s[i][0]?'完成':'進行中',s[i][1]+' 次','約 '+Math.max(1,Math.round(s[i][2]/60))+' 分',s[i][3]?s[i][3]+' 次':'—']),[52,13,12,14,12]);else P.text('這次沒有進行挑戰關卡。',{col:'#4a6158'});
+  if(ids.length){P.head('每一關的過程');for(const i of ids){const E=ev.filter(x=>x.lv===i),t=trouble(ev,i),b=E.filter(x=>x.e==='sub').pop(),R=E.filter(x=>x.e==='rec'&&x.v&&typeof x.v==='object');P.sub(pName(i),s[i][0]?'完成':'進行中');
+    if(t.length){P.text('遇到的困難',{bold:true,gap:1,size:10});t.forEach(x=>P.bullet(x));}else P.text(s[i][0]?'過程順利，沒有記錄到明顯的困難。':'還在進行中。',{col:'#4a6158'});
+    if(R.length){const K=[...new Set(R.flatMap(r=>Object.keys(r.v)))].slice(0,7),L=R.slice(-15);P.text(`記錄的數據${R.length>15?`（共 ${R.length} 筆，列出最後 15 筆）`:''}`,{bold:true,size:10,gap:3});P.table(['次',...K],L.map((r,q)=>[String(R.length-L.length+q+1),...K.map(k=>String(r.v[k]??'—'))]),[7,...K.map(()=>93/K.length)],9);}
+    if(b){P.text('我的結論：'+(b.an||'（還沒選）'),{bold:true,size:10.5,gap:1});if(b.why)P.text('證據和理由：'+b.why,{gap:4});}P.y+=4;}}
+  const sn=(LG.sn||[]).slice(-6);if(fr.some(x=>x.e!=='visit')||sn.length){P.head('自由探索');const pre=[...new Set(fr.filter(x=>x.e==='pre').map(x=>x.n))],mic=[...new Set(fr.filter(x=>x.e==='mic').map(x=>x.n))],bad=[...new Set(fr.filter(x=>x.e==='bad').map(x=>x.m))];if(pre.length)P.bullet('打開的範例電路：'+pre.join('、'));if(mic.length)P.bullet('用微觀觀點觀察：'+mic.join('、'));if(bad.length)P.bullet('出現過的警告：'+bad.join(' '));
+    if(sn.length){P.need(200);P.y+=4;P.text('自己接過的電路',{bold:true,size:10,gap:3});for(let i=0;i<sn.length;i+=2){P.need(172);const y=P.y;sn.slice(i,i+2).forEach((q,k)=>{P.y=y;P.image(drawPack(q.p,246,146),246,146,PM+k*261);P.put(hm(q.t),PM+k*261,P.y+6,{size:9,col:'#4a6158'});});P.y=y+166;}}}
+  if(!RM&&NB.rows.length&&NB.cols.length){P.head('實驗記錄簿');const K=NB.cols.slice(0,7);P.table(['次',...K.map(c=>head(c))],NB.rows.slice(-25).map((r,q)=>[String(NB.rows.length-Math.min(25,NB.rows.length)+q+1),...K.map(c=>String(show1(c,cell(r,c))))]),[7,...K.map(()=>93/K.length)],9);const ci=await chartImg();if(ci){const w=Math.min(330,ci.w*.75),h=w*ci.h/ci.w;P.image(ci.im,w,h);}}
+  P.head('操作紀錄');const tl=[];for(const x of ev){const m=sayEv(x);if(!m)continue;const l=tl[tl.length-1];if(l&&l.m===m&&l.lv===x.lv&&x.t-l.t<600){l.k++;continue;}tl.push({t:x.t,lv:x.lv,m,k:1});}const T=tl.slice(-140);if(tl.length>T.length)P.text(`共 ${tl.length} 筆，這裡列出最後 ${T.length} 筆。`,{col:'#4a6158',size:9.5});let d='',lv=null;for(const x of T){if(ymd(x.t)!==d){d=ymd(x.t);P.text(d,{bold:true,size:10,gap:1});lv=null;}if(x.lv!==lv){lv=x.lv;P.need(32);P.text(x.lv?pName(x.lv):'自由探索',{size:9.5,bold:true,col:'#1d5b49',gap:0,x:PM+4});}P.need(14);P.put(hm(x.t),PM+10,P.y+10,{size:9,col:'#4a6158'});P.text(x.m+(x.k>1?`（${x.k} 次）`:''),{size:9.5,x:PM+48,gap:0});}
+  if(!real.length)P.text('還沒有操作紀錄。');
+  P.shut();const data=await zip(JSON.stringify({app:'circuit-lab',v:1,list:[{c,n,ev}]}));return pdfFile(P.pages,data,`電路實驗台學習歷程 ${c}-${n}`);}
+/* 存檔：自己的網站直接下載；在 Claude 的預覽頁要透過它提供的存檔功能 */
+const savePdf=async(name,blob)=>{if(own){dl(name,blob);return true;}const d=await Promise.race([window.claude?.use?.('downloads'),new Promise(r=>setTimeout(r,8000,null))]);if(!d)throw 0;await d.save({filename:fname(name),data:blob});return true;};
+/* 從 PDF 取回原始紀錄 */
+const pdfData=async f=>{const m=new TextDecoder('latin1').decode(await f.arrayBuffer()).match(/CL1[zt]\.[\w-]+/);if(!m)throw 0;return JSON.parse(await unzip(m[0]));};
 /* ========== QR Code（位元組模式，容錯等級 M） ==========
    依 ISO/IEC 18004 產生，只用來把學生連結畫成圖案。 */
 const QRB={ // 版本：[每塊容錯碼字數, [塊數, 每塊資料碼字數]…]
@@ -1973,7 +2080,7 @@ ${A.hard.map(h=>`- ${P1(h.id)}｜${h.t}｜${h.n}/${h.of}`).join('\n')||'- 沒有
   for(const [s,m] of L){o+=`\n### ${s.id}\n`;for(const id of A.ids){const q=m[id];if(!q)continue;const t=trouble(s.ev,id);o+=`- ${P1(id)}：${q[0]?'完成':'未完成'}，嘗試 ${q[1]} 次，約 ${Math.max(1,Math.round(q[2]/60))} 分鐘，提示 ${q[3]} 次${t.length?'。困難：'+t.join('；'):''}\n`;
       const b=s.ev.filter(x=>x.lv===id&&x.e==='sub').pop();if(b)o+=`  - 最後的結論：${b.an||'（未選）'}；理由：${String(b.why||'').replace(/\s+/g,' ').slice(0,400)||'（未寫）'}；記錄 ${b.rows|0} 筆，欄位：${(b.cols||[]).join('、')||'無'}\n`;}}
   return o;}
-$('tcFile').onchange=async e=>{let ok=0,bad=[];for(const f of e.target.files){try{ok+=addData(JSON.parse(await f.text()));}catch{bad.push(f.name);}}e.target.value='';renderT();$('tcIn').textContent=`讀入 ${ok} 份歷程。${bad.length?'讀不出來：'+bad.slice(0,5).join('、'):''}`;};
+$('tcFile').onchange=async e=>{let ok=0,bad=[];for(const f of e.target.files){try{ok+=addData(/\.pdf$/i.test(f.name)||f.type==='application/pdf'?await pdfData(f):JSON.parse(await f.text()));}catch{bad.push(f.name);}}e.target.value='';renderT();$('tcIn').textContent=`讀入 ${ok} 份歷程。${bad.length?'讀不出來：'+bad.slice(0,5).join('、'):''}`;};
 $('tcPaste').onclick=async()=>{let ok=0,bad=0;for(const t of $('tcTxt').value.match(/CL1[zt]\.[\w-]+/g)||[]){try{ok+=addData(JSON.parse(await unzip(t)));}catch{bad++;}}if(ok){$('tcTxt').value='';renderT();}$('tcIn').textContent=ok||bad?`讀入 ${ok} 份歷程。${bad?`${bad} 段代碼不完整。`:''}`:'找不到歷程代碼，代碼的開頭是 CL1。';};
 $('tcClr').onclick=()=>{CL=[];renderT();$('tcIn').textContent='已清除。';};
 $('bTeach').onclick=()=>{$('dSet').close();tTab('a');$('dTeach').showModal();renderT();};
@@ -2021,7 +2128,7 @@ const PRE=[
  ['交流電','切到「微觀」，電子的移動和接電池時有什麼不同？',[['ac',100,200,2,{V:4,f:.25}],['am',0,0],[BU,200,0]],[[0,1,1,0],[1,1,2,0],[2,1,0,0]]]];
 const buildPre=i=>{const [,,cs,ws]=PRE[i],o={c:cs.map(([t,x,y,r=0,p={}],k)=>({id:k+1,t,x,y,r,p})),w:[]};
   const cols=['yellow','blue','white','orange'];let n=0;o.w=ws.map(([a,b,c,d])=>{const f=k=>{const t=cs[k[0]][0];return t===BA||t==='supply'?(k[1]?'red':'black'):0;},p=[f([a,b]),f([c,d])].filter(Boolean);return{a:[a+1,b],b:[c+1,d],col:p.length===1?p[0]:p.length?'white':cols[n++%4]};});return JSON.stringify(o);};
-function loadPre(i){resume();if(inMode())backDesk();unpack(buildPre(i));setAsk(PRE[i][1]);probe=null;did.wire=1;userView=false;hint();fit();if(micro)setMicro(true);commit();}
+function loadPre(i){resume();if(inMode())backDesk();unpack(buildPre(i));setAsk(PRE[i][1]);probe=null;did.wire=1;userView=false;hint();fit();if(micro)setMicro(true);commit();clearTimeout(cirT);cirS=cirSig();log('pre',{n:PRE[i][0]});}
 let thumbs=false;$('bPreset').onclick=()=>{$('dPre').showModal();if(!thumbs){thumbs=true;const keep=S;PRE.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML='<canvas width="400" height="232"></canvas><span></span>';b.lastChild.textContent=p[0];b.onclick=()=>{$('dPre').close();loadPre(i);};$('pres').append(b);
     const o=JSON.parse(buildPre(i));for(const c of o.c)c.p=Object.assign({},D[c.t].p,c.p);S=o;solve();for(const w of o.w)rewire(o,w);const k=b.firstChild.getContext('2d'),q=bounds(o),s=Math.min(376/q.w,212/q.h);k.setTransform(s,0,0,s,200-(q.x+q.w/2)*s,116-(q.y+q.h/2)*s);drawScene(k,o,{sym:false});});S=keep;touch();}};
 
@@ -2044,13 +2151,19 @@ $('bModel2').onclick=()=>$('dModel').showModal();
 drawTiles();showPause();
 const roB=new ResizeObserver(()=>size());roB.observe(board);const roD=new ResizeObserver(()=>layout());roD.observe(document.body);
 let boot=false,hv=null,rv=null;
-const cf=lsGet('circuit-lab-cfg');if(cf){if(cf.cfg&&typeof cf.cfg==='object')CFG={t:gasId(cf.cfg.t||''),k:String(cf.cfg.k||''),nm:String(cf.cfg.nm||'').slice(0,30),lc:clsOk(cf.cfg.lc),a:cf.cfg.a===true};}
+const cf=lsGet('circuit-lab-cfg');if(cf){if(cf.cfg&&typeof cf.cfg==='object')CFG={t:gasId(cf.cfg.t||''),k:String(cf.cfg.k||''),nm:String(cf.cfg.nm||'').slice(0,30),lc:clsOk(cf.cfg.lc),a:cf.cfg.a===true,tx:cf.cfg.tx===true};}
 const viaLink=readLink();
 try{const h=location.hash.match(/#c=(.+)/);if(h){loadCode(h[1]);boot=true;}}catch{}
 if(!boot)try{const o=JSON.parse(localStorage.getItem('circuit-lab-v1'));if(o){for(const [k] of OL)if(typeof o.o?.[k]==='boolean')OPT[k]=o.o[k];nbLoad(o.nb,o.nr);if(o.no)toggleNB(true);const j=JSON.parse(o.s);if(j.c?.length){unpack(o.s);setAsk(typeof o.ask==='string'?o.ask:'');did.wire=1;commit();boot=true;}hLoad(o.hp);rLoad(o.rp);hv=o.hv;rv=o.rv;}}catch{}
 if(!boot)loadPre(0);const h0=LV.findIndex(L=>L.id===hv);
 /* 接續上次的同學。換了另一位老師的連結，或離開超過 40 分鐘（換一節課了），就請下一位重新登記；原本的進度都有存好 */
-let again=false;if(cf?.who?.c&&cf.who.n){const w={c:clsOk(cf.who.c),n:String(parseInt(cf.who.n,10)||1),t:gasId(cf.who.t||''),k:String(cf.who.k||'').slice(0,80)},o=lsGet(uKey(w));if(w.t===(CFG.t||'')&&Date.now()-(o?.at||0)<24e5){WHO=w;LG=asLog(o);}else{HP={done:{},w:{}};RP={done:{},st:{}};hv=rv=null;again=true;saveCfg();store();}}
-if(h0>=0&&!again)openLv(h0,1);else if(typeof rv==='string'&&rById(rv))openR(rv,1);whoBtn();flushSoon(3000+Math.random()*6000);if((viaLink||again)&&!WHO)setTimeout(openWho,300);else askGas();
+let again=false,late=false;if(cf?.cfg)CFG.ln=String(parseInt(cf.cfg.ln,10)||'');
+if(!CFG.t){const o=cf?.who?.c&&!cf.who.t?lsGet(uKey({c:clsOk(cf.who.c),n:String(cf.who.n)})):lsGet(AK);if(cf?.who){CFG.lc=clsOk(cf.who.c);CFG.ln=String(cf.who.n);cf.who=null;}LG=asLog(o);late=LG.ev.filter(x=>x.e!=='visit').length>2&&Date.now()-(o?.at||0)>24e5;}
+if(cf?.who?.c&&cf.who.n){const w={c:clsOk(cf.who.c),n:String(parseInt(cf.who.n,10)||1),t:gasId(cf.who.t||''),k:String(cf.who.k||'').slice(0,80)},o=lsGet(uKey(w));if(w.t===(CFG.t||'')&&Date.now()-(o?.at||0)<24e5){WHO=w;LG=asLog(o);}else{HP={done:{},w:{}};RP={done:{},st:{}};hv=rv=null;again=true;saveCfg();store();}}
+logOn=true;$('bLk').hidden=!own;if(h0>=0&&!again)openLv(h0,1);else if(typeof rv==='string'&&rById(rv))openR(rv,1);whoBtn();flushSoon(3000+Math.random()*6000);if((viaLink||again)&&!WHO)setTimeout(openWho,300);else askGas();
+if(!LG.ev.length||Date.now()/1000-LG.ev[LG.ev.length-1].t>600)log('visit');
+/* 隔了一節課以上：可能換人用了，問一下再繼續 */
+if(late){const d=Object.keys(HP.done).length+Object.keys(RP.done).length,x=LG.ev.filter(x=>x.e!=='visit').pop();$('nwT').textContent=`上次使用是 ${ymd(x.t)} ${hm(x.t)}${d?`，完成了 ${d} 關`:''}${CFG.ln?`（${whoT(CFG.lc,CFG.ln)}）`:''}。`;setTimeout(()=>$('dNew').showModal(),300);}
+$('nwGo').onclick=()=>$('dNew').close();$('nwNo').onclick=()=>{$('dNew').close();newStudent();};
 applyOpt();hint();userView=false;fit();btns();requestAnimationFrame(frame);
 </script></body></html>
