@@ -150,7 +150,7 @@ body.low #pal .tile{grid-row:2}
         <div id="nbWrap"><table id="nbTable"></table></div>
         <div class="acts2"><button id="nbRec">紀錄</button><button id="nbCopy">複製表格</button><button id="nbClr">清除資料</button></div>
         <h3 class="ch">關係圖</h3>
-        <div class="axes"><label>橫軸<select id="gx"></select></label><label>縱軸<select id="gy"></select></label><label>分組<select id="gg"></select></label><label class="ck"><input type="checkbox" id="gf">畫出最接近的直線</label></div>
+        <div class="axes"><label>橫軸<select id="gx"></select></label><label>縱軸<select id="gy"></select></label><label>分組<select id="gg"></select></label><div class="cks"><label class="ck"><input type="checkbox" id="gf">畫出最接近的直線</label><label class="ck"><input type="checkbox" id="ge">顯示直線的方程式</label></div></div>
         <div id="nbLeg"></div><div class="cw"><svg id="nbChart" role="img" aria-label="關係圖，數值與上方表格相同"></svg></div>
       </div>
     </aside>
@@ -163,7 +163,7 @@ body.low #pal .tile{grid-row:2}
 /* 變因角色的底色：操縱＝黃、應變＝藍、控制＝灰綠 */
 .r-x{background:light-dark(#ffe384,#6b5410)}.r-y{background:light-dark(#c5e4fb,#1b4c6e)}.r-c{background:light-dark(#d9e5df,#2c493d)}.r-n{background:light-dark(#ececec,#33403a)}
 #nbEmpty{padding:14px 4px}#nbEmpty p{margin:0 0 6px}
-#nbAdv{margin:8px 0;padding:7px 12px;border-radius:10px;background:var(--soft)}#nbAdv.warn{background:var(--sun);color:#2b2200}
+#nbAdv{margin:8px 0;padding:7px 12px;border-radius:10px;background:var(--soft)}
 #nbWrap{overflow:auto;max-height:min(44vh,430px);border:1px solid var(--line);border-radius:10px}
 #nbTable{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:calc(16px*var(--u))}
 #nbTable th:not([class]),#nbTable th.no{background:var(--card)}#nbTable th{position:sticky;top:0;padding:0;z-index:1;border-bottom:1px solid var(--line)}
@@ -175,7 +175,7 @@ body.low #pal .tile{grid-row:2}
 .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#nbRec{background:var(--sun);color:#2b2200;font-weight:800;font-size:calc(18px*var(--u));flex:2 1 140px}.acts2 button{flex:1 1 90px}
 .axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(140px*var(--u)),1fr));gap:6px 10px}.axes label{font-size:calc(14px*var(--u));color:var(--mute)}
 #nb select,#dPick select,#dCol input{display:block;width:100%;min-height:calc(42px*var(--u));background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px}
-.axes .ck{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:var(--ink);align-self:end;min-height:42px}.ck input{width:20px;height:20px;accent-color:#1d7a5f}
+.cks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 22px}.axes .ck{display:flex;align-items:center;gap:8px;color:var(--ink);align-self:end;min-height:42px}.ck input{width:20px;height:20px;accent-color:#1d7a5f}
 .cw{margin-top:8px}#nbChart{display:block;width:100%;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
 #nbChart text{fill:var(--mute);font-size:13px}#nbChart .t{fill:var(--ink);font-weight:600;font-size:14px}#nbChart .gr{stroke:var(--line);stroke-width:1;opacity:.7}#nbChart .ax{stroke:var(--mute);stroke-width:1.5;fill:none}
 .mk{stroke:var(--card);stroke-width:2;outline:none}.mk.s0{fill:light-dark(#257de0,#338ced)}.mk.s1{fill:light-dark(#f47230,#e76624)}.mk.s2{fill:light-dark(#00b894,#00a888)}.mk.s3{fill:var(--mute)}.mk .hit{fill:transparent;stroke:none}.mk .st{stroke:var(--mute);stroke-width:3;fill:none}
@@ -1621,7 +1621,7 @@ function drawRod(k,w,h,c,dt,ref,clock){
 }
 /* ========== 17. 實驗記錄簿 ==========
    學生自己決定欄位與變因角色；按「紀錄」把目前的數值依欄位存成一列。欄位用「元件種類＋編號」指到元件。 */
-let NB={cols:[],rows:[],x:'',y:'',g:'',fit:false,open:false},ncid=1;
+let NB={cols:[],rows:[],x:'',y:'',g:'',fit:false,eq:false,open:false},ncid=1;
 const ROLE={x:['操縱變因','我要改變的'],y:['應變變因','我要測量的'],c:['控制變因','保持不變的'],n:['其他','備註或計算']};
 /* 可以寫進表格的設定：[名稱,單位,倍率] */
 const PNUM={battery:{r:['內電阻','Ω',1]},sw:{on:['狀態','',0]},spdt:{pos:['位置','',0]},dpdt:{pos:['位置','',0]},supply:{V:['電壓','V',1]},ac:{V:['最大電壓','V',1],f:['每秒來回次數','次',1]},bulb:{R:['燈絲電阻','Ω',1]},res:{R:['電阻','Ω',1]},vr:{k:['滑鈕位置','%',100],max:['最大電阻','Ω',1]},
@@ -1643,33 +1643,16 @@ const show1=(c,v)=>typeof v!=='number'?v??'—':c.src.k==='V'?v.toFixed(2):c.src
 const num=v=>typeof v==='number'?v:typeof v==='string'&&v.trim()!==''?Number(v):NaN;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const head=c=>c.name+(c.unit?`（${c.unit}）`:'');
-/* 每一列另外記下所有元件的設定，用來提醒有沒有不小心改到別的變因 */
+/* 每一列另外記下所有元件的設定，研究關卡用來確認學生試過哪些情形 */
 const settings=()=>{const o={};for(const c of S.c)for(const k in PNUM[c.t]||{})o[c.t+'|'+c.no+'|'+k]=propV(c,k);for(const t of CNT)o['n|'+t]=S.c.filter(c=>c.t===t).length;return o;};
-/* 除了操縱變因，還有哪些設定改變過：[代號,名稱] */
-function changedK(){const R=NB.rows;if(R.length<2)return[];const out=[],own=new Set(NB.cols.filter(c=>c.role==='x').map(c=>c.src.k==='p'?c.src.t+'|'+c.src.no+'|'+c.src.p:c.src.k==='n'?'n|'+c.src.t:''));
-  for(const k of new Set(R.flatMap(r=>Object.keys(r.s||{})))){if(own.has(k)||R.some(r=>r.s?.[k]===undefined)||new Set(R.map(r=>String(r.s[k]))).size<2)continue;const [t,n,p]=k.split('|');
-    if(t==='n')out.push([k,D[n].n+'的數量']);else if(!p)out.push([k,'開關']);else if(PNUM[t]?.[p])out.push([k,D[t].n+(S.c.filter(c=>c.t===t).length>1?' '+n:'')+'的'+PNUM[t][p][0]]);}
-  return out;}
-const vary=c=>new Set(NB.rows.map(r=>String(cell(r,c)))).size>1,isM=c=>['I','V','o'].includes(c.src.k);
-/* 操縱變因可以是電表的讀數（例如伏特計的電壓），這時一定要去調電源、電池數量或可變電阻，讀數才會變：
-   只調了一個地方，就當成改變它的方法，不算不公平。自己填寫的變因也一樣 */
-const DRIVE=/^(supply\|\d+\|V|ac\|\d+\|V|vr\|\d+\|k|n\|battery)$/;
-function fair(){const x=NB.cols.filter(c=>c.role==='x'&&vary(c)),set=x.filter(c=>!isM(c)),ch=changedK(),own=set.some(c=>c.src.k==='p'||c.src.k==='n');let via=null;
-  if(ch.length===1&&!own&&x.length&&(set.some(c=>c.src.k==='m')||DRIVE.test(ch[0][0])&&x.some(isM)))via=[ch.pop()[1],x[0].name];
-  const drift=NB.cols.filter(c=>c.role==='c'&&(c.src.k==='I'||c.src.k==='V')).filter(c=>{const v=NB.rows.map(r=>num(cell(r,c))).filter(Number.isFinite),m=Math.max(...v.map(Math.abs));return v.length>1&&Math.max(...v)-Math.min(...v)>Math.max(.05*m,.011);});
-  return{x,many:set.length>1?set.length:0,ch:[...new Set(ch.map(c=>c[1]))],via,drift,meter:!own&&x.some(isM)};}
-const changed=()=>{const f=fair();return[...f.ch,...f.drift.map(c=>c.name)];};
-function advice(){const x=NB.cols.filter(c=>c.role==='x'),y=NB.cols.filter(c=>c.role==='y');if(!NB.cols.length)return'';if(!x.length)return'還沒有操縱變因：這次實驗你要改變什麼？';if(!y.length)return'還沒有應變變因：你要測量什麼？';if(NB.rows.length<2)return'改變操縱變因，量好之後按「紀錄」。';
-  const f=fair(),q=L=>L.slice(0,3).map(s=>'「'+s+'」').join('、');
-  if(f.ch.length)return f.meter&&f.ch.length>1?'!'+q(f.ch)+(f.ch.length>3?'等 '+f.ch.length+' 個地方':'')+'都改變過，這樣比較公平嗎？':'!除了操縱變因，'+q(f.ch)+'也改變過，這樣比較公平嗎？';
-  if(f.drift.length)return'!控制變因'+q(f.drift.map(c=>c.name))+'沒有保持不變，這樣比較公平嗎？';if(f.many)return'!有 '+f.many+' 個操縱變因都改變過，要分開比較才看得出是誰造成的。';
-  if(f.via)return`你調整「${f.via[0]}」來改變「${f.via[1]}」，其他都沒變，可以公平比較。`;return f.x.length?'只有操縱變因改變，可以公平比較。':'操縱變因還沒有改變過。';}
+/* 只提醒怎麼開始設計表格。一次可以改變好幾個變因，再用關係圖的「分組」比較，所以不判斷公不公平 */
+function advice(){const has=r=>NB.cols.some(c=>c.role===r);return!NB.cols.length?'':!has('x')?'還沒有操縱變因：這次實驗你要改變什麼？':!has('y')?'還沒有應變變因：你要測量什麼？':NB.rows.length<2?'改變操縱變因，量好之後按「紀錄」。':'';}
 
 const nb=$('nb');
 function toggleNB(v=!NB.open){NB.open=v;nb.hidden=!v;document.body.classList.toggle('nbon',v);press('bNote',v);renderNB();store();userView=false;requestAnimationFrame(()=>{size();fit();});}
 $('bNote').onclick=()=>toggleNB();$('nbX').onclick=()=>toggleNB(false);
 function renderNB(){if(!NB.open)return;need=true;const C=NB.cols,h=$('nbTable');
-  $('nbEmpty').hidden=!!C.length;$('nbBody').hidden=!C.length;const a=advice();$('nbAdv').textContent=a.replace(/^!/,'');$('nbAdv').className=a[0]==='!'?'warn':'';$('nbAdv').hidden=!a||!!RM&&isB(RM.L)&&!C.some(c=>c.role==='x'&&c.src.k==='p');nb.classList.toggle('nochart',!!RM&&isB(RM.L)&&!RM.L.chart);nb.classList.toggle('guided',!!RM&&isB(RM.L));
+  $('nbEmpty').hidden=!!C.length;$('nbBody').hidden=!C.length;const a=advice();$('nbAdv').textContent=a;$('nbAdv').hidden=!a||!!RM&&isB(RM.L)&&!C.some(c=>c.role==='x'&&c.src.k==='p');nb.classList.toggle('nochart',!!RM&&isB(RM.L)&&!RM.L.chart);nb.classList.toggle('guided',!!RM&&isB(RM.L));
   if(!C.length)return;
   h.innerHTML='<thead><tr><th class="no">次</th>'+C.map(c=>`<th class="r-${c.role}"><button data-col="${c.id}" title="欄位設定"><small>${ROLE[c.role][0]}</small>${esc(c.name)}${c.unit?`<i>${esc(c.unit)}</i>`:''}</button></th>`).join('')+'<th></th></tr></thead><tbody>'+
     (NB.rows.length?NB.rows.map((r,i)=>`<tr${r.nw&&i===NB.rows.length-1?' class="nw"':''}><td class="no">${i+1}</td>`+C.map(c=>c.src.k==='m'?`<td><input id="nb_${i}_${c.id}" data-r="${i}" data-c="${c.id}" value="${esc(r.v[c.id]??'')}" aria-label="第 ${i+1} 次 ${esc(c.name)}"></td>`:`<td>${esc(show1(c,cell(r,c)))}</td>`).join('')+`<td class="no"><button data-del="${i}" aria-label="刪除第 ${i+1} 次">×</button></td></tr>`).join(''):`<tr><td colspan="${C.length+2}" class="none">還沒有資料，按下面的「紀錄」記下第一筆</td></tr>`)+'</tbody>';
@@ -1721,38 +1704,44 @@ function openCol(id){const c=NB.cols.find(c=>c.id===id);if(!c)return;$('ceN').va
 
 /* ---- 關係圖 ---- */
 function chartUI(){const C=NB.cols;const def=r=>C.find(c=>c.role===r)?.id||C[0]?.id||'';if(!C.some(c=>c.id===NB.x))NB.x=def('x');if(!C.some(c=>c.id===NB.y))NB.y=def('y');if(!C.some(c=>c.id===NB.g))NB.g='';
-  const o=C.map(c=>`<option value="${c.id}">${esc(head(c))}</option>`).join('');$('gx').innerHTML=o;$('gy').innerHTML=o;$('gg').innerHTML='<option value="">不分組</option>'+o;$('gx').value=NB.x;$('gy').value=NB.y;$('gg').value=NB.g;$('gf').checked=NB.fit;chart();}
-for(const [i,k] of[['gx','x'],['gy','y'],['gg','g']])$(i).onchange=e=>{NB[k]=+e.target.value||'';chart();store();};$('gf').onchange=e=>{NB.fit=e.target.checked;chart();store();};
+  const o=C.map(c=>`<option value="${c.id}">${esc(head(c))}</option>`).join('');$('gx').innerHTML=o;$('gy').innerHTML=o;$('gg').innerHTML='<option value="">不分組</option>'+o;$('gx').value=NB.x;$('gy').value=NB.y;$('gg').value=NB.g;$('gf').checked=NB.fit;$('ge').checked=NB.eq;chart();}
+for(const [i,k] of[['gx','x'],['gy','y'],['gg','g']])$(i).onchange=e=>{NB[k]=+e.target.value||'';chart();store();};$('gf').onchange=e=>{NB.fit=e.target.checked;if(!NB.fit)NB.eq=$('ge').checked=false;chart();store();};$('ge').onchange=e=>{NB.eq=e.target.checked;if(NB.eq)NB.fit=$('gf').checked=true;chart();store();};
 const nice=m=>{if(!(m>0))return[1,.5];const r=m/4,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(k=>k*p>=r*.999)*p;return[Math.ceil(m/s-1e-9)*s,s];};
 const tick=v=>String(+v.toPrecision(4));
 const MK=[(x,y)=>`<circle cx="${x}" cy="${y}" r="6"/>`,(x,y)=>`<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="1.5"/>`,(x,y)=>`<path d="M${x} ${y-7}l7 12h-14z"/>`,(x,y)=>`<path d="M${x} ${y-7.5}l7.5 7.5l-7.5 7.5l-7.5 -7.5z"/>`,(x,y)=>`<path d="M${x-6} ${y-6}l12 12m0 -12l-12 12" class="st"/>`];
+/* 最小平方法：回傳 [斜率,截距]；橫軸不到兩種數值就畫不出直線 */
+function fitOf(P){if(new Set(P.map(p=>num(p.x))).size<2)return null;const n=P.length,mx=P.reduce((a,p)=>a+num(p.x),0)/n,my=P.reduce((a,p)=>a+p.y,0)/n,b=P.reduce((a,p)=>a+(num(p.x)-mx)*(p.y-my),0)/P.reduce((a,p)=>a+(num(p.x)-mx)**2,0);return[b,my-b*mx];}
+/* 寫成 y = 0.100 x ＋ 0.02。截距的小數位數和縱軸的數據一致，四捨五入後是 0 就不寫 */
+function eqText([a,b],yM){const f=v=>{const q=Math.abs(v);if(q>=1e-4&&q<1e6||!q)return sig(q);const e=Math.floor(Math.log10(q));return(q/10**e).toFixed(2)+' × 10'+String(e).replace(/./g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);};
+  const d=clamp(2-Math.floor(Math.log10(yM||1)),0,6),k=+Math.abs(b).toFixed(d),flat=Math.abs(a)<1e-9;if(flat)return'y = '+(b<0&&k?'−':'')+k.toFixed(d);return`y = ${a<0?'−':''}${f(a)} x${k?` ${b<0?'−':'+'} ${k.toFixed(d)}`:''}`;}
 function chart(){const v=$('nbChart'),W1=v.clientWidth;if(!W1||!NB.cols.length)return;const cx=NB.cols.find(c=>c.id===NB.x),cy=NB.cols.find(c=>c.id===NB.y),cg=NB.cols.find(c=>c.id===NB.g);if(!cx||!cy)return;
-  const H1=OPT.big?330:250,all=NB.rows.map((r,i)=>({i,x:cell(r,cx),y:num(cell(r,cy)),g:cg?String(cell(r,cg)??'—'):''})),pts=all.filter(p=>Number.isFinite(p.y)&&p.x!==null&&p.x!=='');
-  v.setAttribute('viewBox',`0 0 ${W1} ${H1}`);v.setAttribute('height',H1);const cat=pts.some(p=>!Number.isFinite(num(p.x)));
+  const all=NB.rows.map((r,i)=>({i,x:cell(r,cx),y:num(cell(r,cy)),g:cg?String(cell(r,cg)??'—'):''})),pts=all.filter(p=>Number.isFinite(p.y)&&p.x!==null&&p.x!=='');
+  const cat=pts.some(p=>!Number.isFinite(num(p.x))),G1=[...new Set(pts.map(p=>p.g))],FT=NB.fit&&!cat?G1.map(q=>fitOf(pts.filter(p=>p.g===q))):[],eqs=NB.eq&&FT.some(Boolean),TE=eqs?(G1.length+1)*22+4:0,H1=(OPT.big?330:250)+TE;
+  v.setAttribute('viewBox',`0 0 ${W1} ${H1}`);v.setAttribute('height',H1);
   if(!pts.length){v.innerHTML=`<text x="${W1/2}" y="${H1/2}" text-anchor="middle">${isTx(cy)&&NB.rows.length?`「${esc(cy.name)}」是文字，不能當縱軸，請看上面的表格`:`紀錄之後，這裡會畫出「${esc(cy.name)}」和「${esc(cx.name)}」的關係`}</text>`;$('nbLeg').innerHTML='';return;}
   const ys=pts.map(p=>p.y),[yM,yS]=nice(Math.max(0,...ys)),neg=Math.min(0,...ys),[nM]=neg<0?nice(-neg):[0],y0=neg<0?-Math.ceil(nM/yS)*yS:0;
   const cats=cat?[...new Set(pts.map(p=>String(p.x)))]:null,xs=cat?[]:pts.map(p=>num(p.x)),[xM,xS]=cat?[1,1]:nice(Math.max(0,...xs)),x0=cat?0:Math.min(0,...xs)<0?-nice(-Math.min(...xs))[0]:0;
-  const top=y0<0&&!ys.some(y=>y>0)?0:yM,L=58,R=16,T=26,B=46,pw=W1-L-R,ph=H1-T-B,X=p=>cat?L+(cats.indexOf(String(p.x))+.5)*pw/cats.length:L+(num(p.x)-x0)/(xM-x0)*pw,Y=y=>T+(1-(y-y0)/(top-y0||1))*ph;
+  const top=y0<0&&!ys.some(y=>y>0)?0:yM,L=58,R=16,T=26+TE,B=46,pw=W1-L-R,ph=H1-T-B,X=p=>cat?L+(cats.indexOf(String(p.x))+.5)*pw/cats.length:L+(num(p.x)-x0)/(xM-x0)*pw,Y=y=>T+(1-(y-y0)/(top-y0||1))*ph;
   let s='';for(let y=y0;y<=top+yS*.01;y+=yS)s+=`<path class="gr" d="M${L} ${Y(y)}H${W1-R}"/><text x="${L-8}" y="${Y(y)+4}" text-anchor="end">${tick(+y.toFixed(8))}</text>`;
   if(cat)cats.forEach((c,i)=>s+=`<text x="${L+(i+.5)*pw/cats.length}" y="${H1-B+18}" text-anchor="middle">${esc(c.slice(0,6))}</text>`);else for(let x=x0;x<=xM+xS*.01;x+=xS){const px=L+(x-x0)/(xM-x0)*pw;s+=`<text x="${px}" y="${H1-B+18}" text-anchor="middle">${tick(+x.toFixed(8))}</text><path class="gr" d="M${px} ${H1-B}v5"/>`;}
-  s+=`<path class="ax" d="M${L} ${T}V${H1-B}H${W1-R}"/><text class="t" x="${L-46}" y="14">${esc(head(cy))}</text><text class="t" x="${W1-R}" y="${H1-6}" text-anchor="end">${esc(head(cx))}</text>`;
-  const G1=[...new Set(pts.map(p=>p.g))];
-  G1.forEach((q,gi)=>{const P1=pts.filter(p=>p.g===q);if(NB.fit&&!cat&&new Set(P1.map(p=>num(p.x))).size>1){const n=P1.length,mx=P1.reduce((a,p)=>a+num(p.x),0)/n,my=P1.reduce((a,p)=>a+p.y,0)/n,b=P1.reduce((a,p)=>a+(num(p.x)-mx)*(p.y-my),0)/P1.reduce((a,p)=>a+(num(p.x)-mx)**2,0),a0=my-b*mx,xa=Math.min(...P1.map(p=>num(p.x))),xb=Math.max(...P1.map(p=>num(p.x)));
-      s+=`<path class="ln s${Math.min(gi,3)}" d="M${X({x:xa})} ${Y(a0+b*xa)}L${X({x:xb})} ${Y(a0+b*xb)}"/>`;}
+  s+=`<path class="ax" d="M${L} ${T}V${H1-B}H${W1-R}"/><text class="t" x="${L-46}" y="${14+TE}">${esc(head(cy))}</text><text class="t" x="${W1-R}" y="${H1-6}" text-anchor="end">${esc(head(cx))}</text>`;
+  if(eqs){const nm=q=>q.length>10?q.slice(0,9)+'…':q;G1.forEach((q,gi)=>{const y=16+gi*22,k=G1.length>1;s+=(k?`<g class="mk s${Math.min(gi,3)}" pointer-events="none">${MK[gi%MK.length](L-38,y-5)}</g>`:'')+`<text class="t" x="${k?L-24:L-46}" y="${y}">${k?esc(nm(q))+'：':''}${FT[gi]?eqText(FT[gi],Math.max(...pts.map(p=>Math.abs(p.y)))):'數據還不夠畫直線'}</text>`;});s+=`<text x="${L-46}" y="${16+G1.length*22}">x 是${esc(head(cx))}，y 是${esc(head(cy))}</text>`;}
+  G1.forEach((q,gi)=>{const P1=pts.filter(p=>p.g===q),f=FT[gi];if(f){const xa=Math.min(...P1.map(p=>num(p.x))),xb=Math.max(...P1.map(p=>num(p.x)));
+      s+=`<path class="ln s${Math.min(gi,3)}" d="M${X({x:xa})} ${Y(f[1]+f[0]*xa)}L${X({x:xb})} ${Y(f[1]+f[0]*xb)}"/>`;}
     for(const p of P1)s+=`<g class="mk s${Math.min(gi,3)}" tabindex="0" data-i="${p.i}">${MK[gi%MK.length](X(p),Y(p.y))}<circle class="hit" cx="${X(p)}" cy="${Y(p.y)}" r="16"/></g>`;});
   s+='<g id="nbTip" visibility="hidden"><rect rx="7"/><text></text></g>';v.innerHTML=s;
-  $('nbLeg').innerHTML=G1.length>1?G1.map((q,i)=>`<span><svg width="18" height="18" viewBox="0 0 18 18" class="mk s${Math.min(i,3)}">${MK[i%MK.length](9,9)}</svg>${esc(q)}</span>`).join(''):'';
-  const show=e=>{const k=e.target.closest?.('.mk'),t=$('nbTip');if(!k){t.setAttribute('visibility','hidden');return;}const p=pts.find(p=>p.i===+k.dataset.i),tt=t.querySelector('text'),r=t.querySelector('rect');tt.textContent=`第 ${p.i+1} 次：${p.x}${cx.unit}，${p.y}${cy.unit}`;t.setAttribute('visibility','visible');const w=tt.getComputedTextLength()+16,x=clamp(X(p)-w/2,2,W1-w-2),y=Math.max(Y(p.y)-38,2);r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',26);tt.setAttribute('x',x+8);tt.setAttribute('y',y+18);};
+  $('nbLeg').innerHTML=G1.length>1&&!eqs?G1.map((q,i)=>`<span><svg width="18" height="18" viewBox="0 0 18 18" class="mk s${Math.min(i,3)}">${MK[i%MK.length](9,9)}</svg>${esc(q)}</span>`).join(''):'';
+  const show=e=>{const k=e.target.closest?.('.mk[data-i]'),t=$('nbTip');if(!k){t.setAttribute('visibility','hidden');return;}const p=pts.find(p=>p.i===+k.dataset.i),tt=t.querySelector('text'),r=t.querySelector('rect');tt.textContent=`第 ${p.i+1} 次：${p.x}${cx.unit}，${p.y}${cy.unit}`;t.setAttribute('visibility','visible');const w=tt.getComputedTextLength()+16,x=clamp(X(p)-w/2,2,W1-w-2),y=Math.max(Y(p.y)-38,2);r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',26);tt.setAttribute('x',x+8);tt.setAttribute('y',y+18);};
   v.onpointerover=v.onpointerdown=v.onfocusin=show;v.onpointerleave=()=>$('nbTip')?.setAttribute('visibility','hidden');}
 const roN=new ResizeObserver(()=>chart());roN.observe($('nbChart').parentElement);
-const nbDesign=()=>NB.cols.length?{cols:NB.cols,x:NB.x,y:NB.y,g:NB.g,fit:NB.fit}:undefined;
+const nbDesign=()=>NB.cols.length?{cols:NB.cols,x:NB.x,y:NB.y,g:NB.g,fit:NB.fit,eq:NB.eq}:undefined;
 /* 讀回存檔或分享代碼：逐欄檢查，不合格的略過 */
 function nbLoad(o,rows){if(!o||!Array.isArray(o.cols))return;const str=(v,n=40)=>typeof v==='string'?v.slice(0,n):'',C=[];
   for(const c of o.cols.slice(0,20)){const s=c?.src;if(!s||!Number.isInteger(c.id)||!Object.hasOwn(ROLE,c.role))continue;let q=null;
     if(s.k==='t'||s.k==='m')q={k:s.k};else if(s.k==='calc'&&Number.isInteger(s.a)&&Number.isInteger(s.b))q={k:'calc',op:s.op==='*'?'*':'/',a:s.a,b:s.b};
     else if(Object.hasOwn(D,s.t)){if(s.k==='n')q={k:'n',t:s.t};else if(Number.isInteger(s.no)&&(s.k==='I'||s.k==='V'))q={k:s.k,t:s.t,no:s.no};else if(s.k==='o'&&Number.isInteger(s.no)&&Object.hasOwn(OBS[s.t]||{},s.p))q={k:'o',t:s.t,no:s.no,p:s.p};else if(s.k==='p'&&Number.isInteger(s.no)&&Object.hasOwn(PNUM[s.t]||{},s.p))q={k:'p',t:s.t,no:s.no,p:s.p};}
     if(q)C.push({id:c.id,role:c.role,name:str(c.name)||'欄位',unit:str(c.unit,12),src:q});}
-  NB.cols=C;ncid=Math.max(0,...C.map(c=>c.id))+1;for(const k of['x','y','g'])NB[k]=Number.isInteger(o[k])?o[k]:'';NB.fit=o.fit===true;
+  NB.cols=C;ncid=Math.max(0,...C.map(c=>c.id))+1;for(const k of['x','y','g'])NB[k]=Number.isInteger(o[k])?o[k]:'';NB.fit=o.fit===true;NB.eq=NB.fit&&o.eq===true;
   NB.rows=(Array.isArray(rows)?rows:[]).slice(0,300).filter(r=>r&&typeof r.v==='object'&&r.v).map(r=>({v:Object.fromEntries(Object.entries(r.v).filter(([,v])=>typeof v==='number'||typeof v==='string').map(([k,v])=>[k,typeof v==='string'?v.slice(0,80):v])),s:r.s&&typeof r.s==='object'?r.s:{}}));renderNB();}
 /* ========== 18. 家庭配線挑戰 ==========
    燈、電器、開關和電源線都已經裝在牆上，學生只負責拉線。
@@ -2071,7 +2060,7 @@ const BL=[
 /* 開放挑戰：pre=先完成哪一關；ans=選項（第一個正確）或數值；ev=證據檢查 */
 const hasV=()=>NB.cols.some(c=>c.src.k==='V'),hasI=()=>NB.cols.some(c=>c.src.k==='I'),xs=()=>NB.cols.filter(c=>c.role==='x'),ys=()=>NB.cols.filter(c=>c.role==='y');
 const E={vi:['量了電壓，也量了電流',()=>hasV()&&hasI()&&NB.rows.length>0],xy:['表格裡有操縱變因和應變變因',()=>xs().length>0&&ys().length>0],n:k=>[`至少記錄 ${k} 筆資料`,()=>NB.rows.length>=k],
-  vary:k=>[`操縱變因至少試過 ${k} 種`,()=>xs().some(c=>new Set(NB.rows.map(r=>String(cell(r,c)))).size>=k)],fair:['一次只改變一個變因',()=>NB.rows.length>1&&!changed().length&&xs().filter(c=>new Set(NB.rows.map(r=>String(cell(r,c)))).size>1).length<2]};
+  vary:k=>[`操縱變因至少試過 ${k} 種`,()=>xs().some(c=>new Set(NB.rows.map(r=>String(cell(r,c)))).size>=k)]};
 const OL2=[
  {id:'o1',pre:'b1',n:'神祕的電阻',t:'測量與計算',q:'桌上這個電阻器沒有標示。它的電阻是多少歐姆？',goal:'桌上只有這個神祕的電阻器，其他器材自己從元件盤拿。',num:['電阻是',' Ω',.05],c:()=>[['res',60,0,0,{R:[12,15,18,24,30,36,45][Math.random()*7|0],hide:true}]],ev:[E.vi],
   h:['需要知道哪兩個量，才能算出電阻？','接一個電源，再加上安培計和伏特計。哪一個要串聯、哪一個要並聯？'],ok:'只要量出電壓和電流，就能算出任何一個電阻器的電阻。科學家和工程師就是這樣檢查元件的。'},
@@ -2095,15 +2084,15 @@ const mkPack=(c,w=[])=>{const n={};return JSON.stringify({c:c.map(([t,x,y,r=0,p=
 function rowTag(tag,V){const r=NB.rows.filter(r=>val(r,'K')===tag);if(!r.length)return'接好以後，記得按「紀錄」。';return r.some(q=>near2(num(val(q,'V')),V,.05))?'':tag==='串聯'?'電壓沒有變大。是不是兩顆電池的方向相反，互相抵消了？改好後再紀錄一次。':'這一筆的電壓不太對，檢查電路後再紀錄一次。';}
 function openR(id,bt){const L=rById(id);if(!L||!rOpen(L)||!bt&&needWho(()=>openR(id)))return;keepDesk();resume();if(HM){HM=null;document.body.classList.remove('home');$('task').hidden=true;}RM=null;probe=null;
   const s=RP.st[id]||{};RM={L,id,step:s.step||0,A:s.A||{v:[],r:[]},msg:'',hint:s.hint||0,an:s.an||'',why:s.why||'',dn:!!RP.done[id],ph:s.ph||''};document.body.classList.add('rsm');document.body.classList.toggle('ropen',!isB(L));
-  setAsk('');hist=[];hi=-1;NB.cols=[];NB.rows=[];NB.x=NB.y=NB.g='';NB.fit=false;
+  setAsk('');hist=[];hi=-1;NB.cols=[];NB.rows=[];NB.x=NB.y=NB.g='';NB.fit=NB.eq=false;
   try{if(!s.p)throw 0;unpack(s.p);}catch{rStart();}
-  if(isB(L)){NB.cols=L.cols.map((c,i)=>({...c,id:i+1,src:{...c.src}}));for(const c of NB.cols)if(c.src.k==='calc'){c.src.a=colOf(c.src.a).id;c.src.b=colOf(c.src.b).id;}ncid=NB.cols.length+1;if(s.nr)nbRows(s.nr);if(s.ax){NB.x=s.ax[0];NB.y=s.ax[1];NB.fit=s.ax[2];}else{NB.x=NB.cols[1].id;NB.y=NB.cols[0].id;}}
+  if(isB(L)){NB.cols=L.cols.map((c,i)=>({...c,id:i+1,src:{...c.src}}));for(const c of NB.cols)if(c.src.k==='calc'){c.src.a=colOf(c.src.a).id;c.src.b=colOf(c.src.b).id;}ncid=NB.cols.length+1;if(s.nr)nbRows(s.nr);if(s.ax){NB.x=s.ax[0];NB.y=s.ax[1];NB.fit=!!s.ax[2];NB.eq=!!s.ax[3];}else{NB.x=NB.cols[1].id;NB.y=NB.cols[0].id;}}
   else if(s.nb)nbLoad(s.nb,s.nr);
   commit();$('rs').hidden=false;layout();toggleNB(true);renderRS();$('nb').scrollTop=0;$('dLv').close();userView=false;fit();hint();log('open');}
-const nbRows=r=>{const c=NB.cols;nbLoad({cols:c,x:NB.x,y:NB.y,g:'',fit:NB.fit},r);NB.cols=c;renderNB();};
+const nbRows=r=>{const c=NB.cols;nbLoad({cols:c,x:NB.x,y:NB.y,g:'',fit:NB.fit,eq:NB.eq},r);NB.cols=c;renderNB();};
 /* 載入這一步需要的電路：有些步驟會換成另一個接了一半的電路 */
 function rStart(){const L=RM.L;let d={c:typeof L.c==='function'?L.c():L.c||[],w:L.w||[]};if(isB(L))for(let i=0;i<=RM.step&&i<L.st.length;i++)if(L.st[i][3])d=L.st[i][3];unpack(mkPack(d.c,d.w));}
-function saveR(){if(!RM)return;RP.st[RM.id]={p:pack(),step:RM.step,A:RM.A,hint:RM.hint,an:RM.an,why:RM.why,ph:RM.ph,nr:NB.rows,nb:isB(RM.L)?undefined:nbDesign(),ax:[NB.x,NB.y,NB.fit]};}
+function saveR(){if(!RM)return;RP.st[RM.id]={p:pack(),step:RM.step,A:RM.A,hint:RM.hint,an:RM.an,why:RM.why,ph:RM.ph,nr:NB.rows,nb:isB(RM.L)?undefined:nbDesign(),ax:[NB.x,NB.y,NB.fit,NB.eq]};}
 
 /* ---- 研究面板（放在記錄簿最上面） ---- */
 const bold=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
