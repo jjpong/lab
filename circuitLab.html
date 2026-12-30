@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>電路實驗台</title>
-<meta name="claude:search" content="國中理化用的互動電路模擬器。在綠色桌墊上拖放電池、開關、燈泡、導體棒等元件接成電路，用安培計和伏特計測量，切換微觀觀點看自由電子和碳鋅電池剖面，用可自訂變因欄位的實驗記錄簿記錄數據、畫關係圖，並有八關家庭配線挑戰。circuit simulator, electricity lab, data table and scatter chart, Ohm's law.">
-<meta name="description" content="拖拉元件、接線組成電路，用安培計和伏特計測量；可切換微觀觀點看自由電子，用導體棒探究影響電阻的因素，用實驗記錄簿記錄數據和畫關係圖，還有家庭配線挑戰關卡。">
+<meta name="claude:search" content="國中理化用的互動電路模擬器。在綠色桌墊上拖放電池、開關、燈泡、導體棒等元件接成電路，用安培計和伏特計測量，切換微觀觀點看自由電子和碳鋅電池剖面，用可自訂變因欄位的實驗記錄簿記錄數據、畫關係圖，並有逐關解鎖的家庭配線與科學研究挑戰。circuit simulator, electricity lab, data table and scatter chart, Ohm's law.">
+<meta name="description" content="拖拉元件、接線組成電路，用安培計和伏特計測量；可切換微觀觀點看自由電子，用導體棒探究影響電阻的因素，用實驗記錄簿記錄數據和畫關係圖，還有家庭配線與科學研究兩類挑戰關卡。">
 <meta name="category" content="熱、電與磁">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -41,7 +41,7 @@ header .sp{flex:1}
   <h1>電路實驗台</h1>
   <span class="sp"></span>
   <button id="bPreset">範例電路</button>
-  <button id="bHome">配線挑戰</button>
+  <button id="bHome">挑戰關卡</button>
   <button id="bNote" aria-pressed="false" aria-controls="nb">實驗記錄簿</button>
   <button id="bSet" class="ic" aria-label="設定" title="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
   <button id="bHelp" class="ic" aria-label="操作說明" title="操作說明"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3"/><path d="M12 18.2v.1"/></svg></button>
@@ -132,6 +132,7 @@ body.low #pal .tile{grid-row:2}
 
 
     <aside id="nb" hidden aria-label="實驗記錄簿">
+      <div id="rs" hidden><div class="th"><h2 id="rsT"></h2><button id="rsL">選關卡</button><button id="rsX">離開</button></div><div id="rsB"></div></div>
       <div class="nh"><h2>實驗記錄簿</h2><button id="nbX" class="ic" aria-label="收起記錄簿"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="adds"><button data-add="x" class="r-x">＋ 操縱變因</button><button data-add="y" class="r-y">＋ 應變變因</button><button data-add="c" class="r-c">＋ 控制變因</button><button data-add="n" class="r-n">＋ 其他欄位</button></div>
       <div id="nbEmpty"><p><b>先設計你的表格</b></p><p>這次實驗要改變什麼？要測量什麼？哪些要保持不變？<br>用上面的按鈕把它們一欄一欄加進來。</p></div>
@@ -139,7 +140,7 @@ body.low #pal .tile{grid-row:2}
       <div id="nbBody" hidden>
         <div id="nbWrap"><table id="nbTable"></table></div>
         <div class="acts2"><button id="nbRec">紀錄</button><button id="nbCopy">複製表格</button><button id="nbClr">清除資料</button></div>
-        <h3>關係圖</h3>
+        <h3 class="ch">關係圖</h3>
         <div class="axes"><label>橫軸<select id="gx"></select></label><label>縱軸<select id="gy"></select></label><label>分組<select id="gg"></select></label><label class="ck"><input type="checkbox" id="gf">畫出最接近的直線</label></div>
         <div id="nbLeg"></div><div class="cw"><svg id="nbChart" role="img" aria-label="關係圖，數值與上方表格相同"></svg></div>
       </div>
@@ -176,7 +177,7 @@ body.low #pal .tile{grid-row:2}
 #dCol .f{margin:10px 0}#dCol label{display:block;margin-bottom:4px}.bt{display:flex;flex-wrap:wrap;gap:8px}
 body.low #lab{display:grid;grid-template:'b' minmax(0,1fr) 'n' auto 'p' auto/minmax(0,1fr)}body.low #board{grid-area:b}body.low #nb{grid-area:n;width:auto;height:44vh}body.low #pal{grid-area:p}
 @media(min-width:1000px) and (min-aspect-ratio:6/5){body.low #lab{grid-template:'b n' minmax(0,1fr) 'p p' auto/minmax(0,1fr) auto}body.low #nb{width:clamp(420px,36vw,900px);height:auto}}
-@media(max-width:640px){body.nbon #pal{display:none}body.low #nb{height:52vh}}
+@media(max-width:640px){body.nbon:not(.ropen) #pal{display:none}body.low #nb{height:52vh}body.low.ropen #nb{height:38vh}}
 body.nbtight #ask{display:none}
 @media(max-width:600px){.calc{grid-template-columns:minmax(0,1fr) 64px}}
 </style>
@@ -187,13 +188,27 @@ body.nbtight #ask{display:none}
 .rs{list-style:none;padding:0;margin:0;display:grid;gap:6px}.rs li{display:flex;gap:10px;padding:7px 10px;border-radius:10px;background:var(--soft)}.rs .x{background:light-dark(#fde3df,#55221d)}.rs .y b{color:light-dark(#16704a,#6fe0b0)}.rs .x b{color:light-dark(#b3231a,#ff9d94)}
 .win{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--sun);color:#2b2200}.win b{display:block;font-size:calc(18px*var(--u))}
 #task details{margin-top:8px}#task summary{cursor:pointer;min-height:32px}#task .scroll{overflow-x:auto}#task table{border-collapse:collapse;width:100%;font-size:calc(14px*var(--u));text-align:center}#task th,#task td{border:1px solid var(--line);padding:4px 5px}#task th{background:var(--soft);font-weight:600}#task td.on{background:#ffe27a;color:#2b2200;font-weight:700}#task td.bad{background:light-dark(#fde3df,#55221d)}
-.hs{margin:10px 0 0;padding:8px 12px 8px 30px;background:var(--soft);border-radius:10px}.hs li+li{margin-top:6px}.fine{font-size:calc(14px*var(--u));color:var(--mute);margin:8px 0 0;line-height:1.5}.warn2{border-top:1px solid var(--line);padding-top:8px}
+.hs{margin:10px 0 0;padding:8px 12px 8px 30px;background:var(--soft);border-radius:10px}.hs li+li{margin-top:6px}.fine{font-size:calc(14px*var(--u));color:var(--mute);margin:8px 0 0;line-height:1.5}#lvL h3{margin:20px 0 8px;font-size:calc(18px*var(--u))}#lvL .fine{margin:-4px 0 10px}.lk{width:18px!important;height:18px!important;display:inline-block!important;vertical-align:-3px;margin-right:5px}#lvL .lo{opacity:.62;cursor:not-allowed}#lvL .lo canvas{filter:grayscale(1) brightness(.75)}#lvIntro{margin:12px 0 0}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.seg2 button{padding:10px;line-height:1.3}.seg2 b,.seg2 small{display:block}.seg2 b{font-size:calc(19px*var(--u))}.seg2 button[aria-pressed=true]{background:var(--deep);color:#fff}
+.ph{list-style:none;display:flex;gap:6px;padding:0;margin:10px 0 0;counter-reset:p}.ph li{flex:1;text-align:center;padding:5px 2px;border-radius:8px;background:var(--soft);color:var(--mute);font-size:calc(15px*var(--u))}.ph .now{background:var(--deep);color:#fff;font-weight:700}.ph .past{background:light-dark(#cfe8dc,#24503f);color:var(--ink)}
+.note2{padding:8px 12px;border-radius:10px;background:var(--soft);margin-top:8px}.warn3{background:var(--sun);color:#2b2200}.dang{background:#c8281e;color:#fff;font-weight:600}
+.ck2{list-style:none;padding:0;margin:0;display:grid;gap:6px;counter-reset:c}.ck2 li{counter-increment:c;padding:8px 10px;border-radius:10px;background:var(--soft);border:2px solid transparent}.ck2 li::before{content:counter(c);float:left;width:1.5em;font-weight:700;color:var(--mute)}.ck2 li>div:first-child{margin-left:1.5em}.ck2 b,.ck2 span{display:block}.ck2 span{font-size:calc(15px*var(--u))}.ck2 .rd{border-color:#e0a800}.yn{display:flex;gap:6px;margin-top:6px}.yn button{flex:1;min-height:calc(40px*var(--u));background:var(--card)}.yn button:disabled{opacity:.45;cursor:default}.yn button[aria-pressed=true]{background:light-dark(#1d5b49,#5fd0a8);color:light-dark(#fff,#0b2a21);opacity:1;font-weight:700}
+#tkSub,#tkCz,#rs .go{background:var(--sun);color:#2b2200;font-weight:800}#tkSub:disabled{opacity:.45}
+.cz{line-height:2.5;margin:8px 0}.cz select{display:inline-block!important;width:auto!important;max-width:100%;min-height:calc(38px*var(--u))!important;font-size:16px;border:2px solid var(--mute)!important;border-radius:8px;background:var(--card)!important;color:var(--ink);padding:0 4px;margin:0 3px;font-weight:700}.cz .ok{border-color:#1d8f5a!important;background:light-dark(#d6f1e2,#1f4d3a)!important;opacity:1}.cz .no{border-color:#c8281e!important;background:light-dark(#fde3df,#55221d)!important}
+#task h3,#rs h3{margin:14px 0 4px;font-size:calc(17px*var(--u))}
+#rs{border-bottom:3px solid var(--line);padding-bottom:14px;margin-bottom:8px}#rs .th{display:flex;flex-wrap:wrap;gap:6px}#rs h2{flex:1 1 100%!important}#rs .th button{flex:1;min-height:calc(38px*var(--u))}.rq{font-size:calc(18px*var(--u));font-weight:700;margin:10px 0 6px;line-height:1.45}
+.stp{padding-left:0;margin:8px 0;list-style:none;counter-reset:s;display:grid;gap:6px}.stp>li{counter-increment:s;padding:8px 10px 8px 38px;border-radius:10px;position:relative;color:var(--mute)}.stp>li::before{content:counter(s);position:absolute;left:9px;top:9px;width:21px;height:21px;border-radius:50%;background:var(--soft);text-align:center;font-size:13px;line-height:21px;font-weight:700}.stp .now{background:var(--soft);color:var(--ink)}.stp .now::before{background:var(--sun);color:#2b2200}.stp .past::before{content:'✓';background:light-dark(#1d7a5f,#5fd0a8);color:light-dark(#fff,#0b2a21)}
+.stp>li:not(.now){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stp>li:not(.now) .note2{display:none}.lnk{background:transparent;text-decoration:underline;min-height:34px;padding:0 4px;color:var(--mute);font-size:calc(14px*var(--u))}
+.stp .now .row2 button:not(.go){background:var(--card)}
+.numb{display:flex;align-items:center;gap:8px;font-weight:600}.numb input,#rs textarea{border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:16px;padding:6px 10px}.numb input{width:110px;min-height:44px}#rs textarea{width:100%;display:block;margin-top:4px;resize:vertical}.rs2{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px}.rs2 li{display:flex;gap:10px;padding:6px 10px;border-radius:10px;background:var(--soft)}.rs2 .x{background:light-dark(#fde3df,#55221d)}.rs2 .y b{color:light-dark(#16704a,#6fe0b0)}.rs2 .x b{color:light-dark(#b3231a,#ff9d94)}
+body.rsm #bOhm,body.rsm #bNote,body.rsm #nbX,#nb.guided .adds,#nb.nochart h3.ch,#nb.nochart .axes,#nb.nochart #nbLeg,#nb.nochart .cw{display:none}body.rsm:not(.ropen) #pal{display:none}#nb.guided #nbTable th button{cursor:default}
+.warn2{border-top:1px solid var(--line);padding-top:8px}
 body.home #top{bottom:0}body.home #alarm{margin:auto auto 14px;pointer-events:none}body.home #bOhm,body.home #pal,body.home #bNote,body.home #nb{display:none}body.low #task{grid-area:p;width:auto;max-height:42vh}
 @media(min-width:1000px) and (min-aspect-ratio:6/5){body.low.home #lab{grid-template:'p b' minmax(0,1fr)/auto minmax(0,1fr)}body.low #task{width:calc(330px*var(--u));max-height:none}}
 @media(max-width:480px){#bFull{display:none!important}header button{padding:0 8px}}
-#lvL{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(210px*var(--u)),1fr));gap:12px}#lvL button{padding:0 0 10px;text-align:left;overflow:hidden;display:block;font-weight:700}#lvL canvas{width:100%;aspect-ratio:16/9;display:block;margin-bottom:8px}#lvL span,#lvL small{display:block;padding:0 12px}#lvL small{font-weight:400;font-size:calc(14px*var(--u));color:var(--mute)}#lvL .dn{outline:3px solid light-dark(#1d7a5f,#5fd0a8);outline-offset:-3px}
+#lvL .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(210px*var(--u)),1fr));gap:12px}#lvL button{padding:0 0 10px;text-align:left;overflow:hidden;display:block;font-weight:700}#lvL canvas{width:100%;aspect-ratio:16/9;display:block;margin-bottom:8px}#lvL span,#lvL small{display:block;padding:0 12px}#lvL small{font-weight:400;font-size:calc(14px*var(--u));color:var(--mute)}#lvL .dn{outline:3px solid light-dark(#1d7a5f,#5fd0a8);outline-offset:-3px}
 </style>
-<dialog id="dLv"><div class="hd"><h2>家庭配線挑戰</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><p style="margin:0 0 12px">燈、開關和電源線都裝好了，由你來拉電線。拉好後按「檢查配線」，會把每一種開關的按法都試一遍。</p><div id="lvL"></div></div></dialog>
+<dialog id="dLv"><div class="hd"><h2>挑戰關卡</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><div class="seg2" role="group" aria-label="關卡類型"><button id="tabH" aria-pressed="true"><b>家庭配線</b><small>解決生活問題</small></button><button id="tabR" aria-pressed="false"><b>科學研究</b><small>找出電學規律</small></button></div><p id="lvIntro"></p><div id="lvL"></div><p style="margin:22px 0 0"><button id="lvReset">清除闖關紀錄</button></p></div></dialog>
 <dialog id="dPick"><div class="hd"><h2 id="pkT"></h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd" id="pkL"></div></dialog>
 <dialog id="dCol" style="width:min(520px,calc(100vw - 24px))"><div class="hd"><h2>欄位設定</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
   <div class="f"><label for="ceN">欄位名稱</label><input id="ceN" maxlength="40"></div><div class="f"><label for="ceU">單位</label><input id="ceU" maxlength="12"></div>
@@ -237,7 +252,7 @@ dialog .bd{padding:0 20px 20px}
 <dt>微觀</dt><dd>切到「微觀」後點任何元件或導線，放大鏡會顯示它的內部。</dd>
 <dt>影響電阻的因素</dt><dd>接上「導體棒」，換材料、長度、截面積和溫度。放兩支，微觀畫面會並排比較。</dd>
 <dt>實驗記錄簿</dt><dd>先用「操縱變因」「應變變因」設計表格，再按「紀錄」記下每一次的數值，下面會畫出關係圖。</dd>
-<dt>配線挑戰</dt><dd>在房間裡幫燈、開關和插座拉電線，共八關。</dd>
+<dt>挑戰關卡</dt><dd>「家庭配線」幫房間拉電線；「科學研究」用實驗找出電學規律。過關才會打開下一關，老師可以在設定裡打開全部。</dd>
 <dt>鍵盤</dt><dd>方向鍵移動、R 旋轉、空白鍵切換開關、Delete 刪除、Ctrl+Z 復原。</dd>
 </dl><p style="margin:16px 0 0"><button id="bModel2">微觀模型和真實世界差在哪裡？</button></p></div></dialog>
 <dialog id="dModel"><div class="hd"><h2>微觀模型說明</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd">
@@ -254,7 +269,7 @@ dialog .bd{padding:0 20px 20px}
 <li>鎳鉻絲和石墨：真實的電阻率是銅的幾十倍到幾百倍，畫面裡的碰撞頻率只畫到十五倍左右；電流和電阻仍照電阻率計算。石墨的數值會因成分差很多，這裡取一個代表值。</li>
 <li>換材料時，兩支導體棒的動畫會一起調整快慢，所以同一畫面裡的兩支可以互相比較。</li>
 <li>乾電池：畫的是碳鋅電池。碳棒本身不參加反應，只負責導電，真正得到電子的是它周圍的二氧化錳。畫面省略了銨根離子參與的步驟，也把反應的速度放慢、粒子放大。</li>
-<li>配線挑戰：家用交流電以 110 V 有效值計算，微觀動畫放慢成大約每 2.5 秒來回一次。沒有畫出接地線，也沒有考慮電線粗細和容許電流。</li>
+<li>家庭配線關卡：家用交流電以 110 V 有效值計算，微觀動畫放慢成大約每 2.5 秒來回一次。沒有畫出接地線，也沒有考慮電線粗細和容許電流。</li>
 <li>簡化的元件：燈泡的電阻不隨溫度改變、食鹽水當成固定電阻、電容兩側多出來的電子數被放大。</li></ul>
 <h3>參考資料</h3><ul>
 <li><a href="https://openstax.org/books/university-physics-volume-2/pages/9-2-model-of-conduction-in-metals">OpenStax University Physics Vol. 2，9.2 金屬導電模型</a></li>
@@ -285,7 +300,7 @@ const LEDC={red:['紅',1.8,'#ff4b3e'],yellow:['黃',2.0,'#ffd23f'],green:['綠',
    T: 接線柱 [x,y,出線方向x,y]；br(c,dt): 等效支路 I(a→b)=g*(Va−Vb+e) */
 const T2=[[-60,0,-1,0],[60,0,1,0]];
 const ON=1e4;           // 導線、閉合開關的電導：0.1 mΩ
-const OPT={big:false,label:true,showR:false,vals:false,burn:true,real:false,sound:true,lock:false};
+const OPT={big:false,label:true,showR:false,vals:false,burn:true,real:false,sound:true,lock:false,unlock:false};
 const one=(g,e=0,x)=>[Object.assign({a:0,b:1,g,e},x)];
 const D={
   battery:{n:'乾電池',T:T2,h:22,p:{V:1.5,r:0},br:c=>one(1/Math.max(c.p.r,1e-4),c.p.V),lb:c=>c.p.V+' V',src:1,
@@ -552,7 +567,7 @@ function drawScene(g,S,o){ // o:{sym,micro,arrows,sel,label,vals}
   CUT=false;
   if(o.names)for(const c of S.c){if(!o.names(c))continue;const b=boxOf(c),t=cname(c);g.font=`700 14px ${FONT}`;const w=g.measureText(t).width+14,odd=c.r%2,x=odd?b.x-w-8:c.x-w/2,y=odd?c.y-11:b.y-27;rr(g,x,y,w,22,6,'#f3f7f1','#0b2a21',1);tx(g,t,x+w/2,y+11.5,14,'#10231c');}
   for(const c of S.c){const d=D[c.t],L=[];
-    if(o.label){const s=c.p.hide?'？':isR(c)&&!OPT.showR?'':d.lb(c);if(s)L.push([s,CH]);}
+    if(o.label){const s=c.p.hide?'？':isR(c)&&!vR()?'':d.lb(c);if(s)L.push([s,CH]);}
     if(o.sym&&d.meter)L.unshift([c.t==='am'?meterA(c):meterV(c),'#ffe58a']);if(o.sym&&c.t==='supply'&&o.label)L.push([c.p.V+' V',CH]);
     if(c.p.burn)L.push(['燒壞了','#ffb3ab']);
     if(o.vals&&!d.meter&&c.t!=='node'&&d.T.length===2)L.push([fmtV(Math.abs(c.V||0))+'　'+(Math.abs(c.I||0)>25?'超載':fmtI(Math.abs(c.I||0))),'#ffe58a']);
@@ -580,9 +595,9 @@ function unpack(j,keep){const o=JSON.parse(j);
   S={c:cs,w:(o.w||[]).slice(0,400).filter(w=>Array.isArray(w.a)&&Array.isArray(w.b)&&ok(w.a)&&ok(w.b)).map(w=>({a:w.a,b:w.b,col:Object.hasOwn(WCOL,w.col)?w.col:'yellow',via:Array.isArray(w.via)?w.via.map(num):undefined}))};
   nid=Math.max(0,...S.c.map(c=>c.id))+1;for(const w of S.w)rewire(S,w);sel=null;inspect();resetPh();touch();}
 let hist=[],hi=-1;
-const wireHook=()=>{if(!HM)return;saveLv();if(HM.res&&HM.sig!==JSON.stringify(S.w.map(w=>[w.a,w.b]))){HM.res=null;task();}};
+const wireHook=()=>{if(HM){saveLv();lvChanged();}else if(RM)saveR();};
 function commit(){const j=pack();if(j===hist[hi])return;wireHook();hist=hist.slice(0,hi+1);hist.push(j);if(hist.length>120)hist.shift();hi=hist.length-1;store();btns();}
-function store(){try{localStorage.setItem('circuit-lab-v1',JSON.stringify({s:HM?stash.s:pack(),o:OPT,ask:HM?stash.ask:askNow,hp:HP,hv:HM?HM.i:null,nb:nbDesign(),nr:NB.rows,no:NB.open}));}catch{}}
+function store(){if(HM)saveLv();else if(RM)saveR();const M=stash;try{localStorage.setItem('circuit-lab-v1',JSON.stringify({s:M?M.s:pack(),o:OPT,ask:M?M.ask:askNow,nb:M?M.nb:nbDesign(),nr:M?M.nr:NB.rows,no:M?M.no:NB.open,hp:{...HP,v:2},rp:RP,hv:HM?LV[HM.i].id:null,rv:RM?RM.id:null}));}catch{}}
 function btns(){$('bUndo').disabled=hi<=0;$('bRedo').disabled=hi>=hist.length-1;}
 function go(d){if(hist[hi+d]===undefined)return;hi+=d;unpack(hist[hi],true);wireHook();store();btns();}
 const resetPh=()=>{for(const w of S.w)w._ph=0;for(const c of S.c)c._ph=[];imax=0;};
@@ -606,7 +621,7 @@ function join(c,i){const p=term(c,i),me=[c.id,i];let hitT=false;
   for(const w of [...S.w]){if(same(w.a,me)||same(w.b,me))continue;if(w.path.some((z,n)=>n&&segDist([p.x,p.y],w.path[n-1],z)<6)){S.w.splice(S.w.indexOf(w),1);addWire(w.a,me,w.col);addWire(me,w.b,w.col);}}}
 const wired=(c,i)=>S.w.some(w=>same(w.a,[c.id,i])||same(w.b,[c.id,i]));
 const group=(c,i)=>{const p=term(c,i),r=[];for(const o of S.c)D[o.t].T.forEach((_,k)=>{const q=term(o,k);if(q.x===p.x&&q.y===p.y)r.push([o,k]);});return r;};
-function remove(o){if(!o||OPT.lock||HM&&isC(o)&&o.t!=='node')return;if(isC(o)){
+function remove(o){if(!o||OPT.lock||isC(o)&&o.t!=='node'&&(HM||RM&&(isB(RM.L)||o.p.hide)))return;if(isC(o)){
     const ws=S.w.filter(w=>w.a[0]===o.id||w.b[0]===o.id);
     if(o.t==='node'&&ws.length===2){const e=ws.map(w=>w.a[0]===o.id?w.b:w.a);S.w=S.w.filter(w=>!ws.includes(w));S.c.splice(S.c.indexOf(o),1);addWire(e[0],e[1],ws[0].col);}
     else{S.c.splice(S.c.indexOf(o),1);S.w=S.w.filter(w=>!ws.includes(w));}
@@ -709,19 +724,19 @@ const PROPS={battery:[['r','內電阻',0,2,.1,v=>v+' Ω']],supply:[['V','電壓'
   item:[['k','物品',Object.entries(ITEMS).map(([k,v])=>[k,v[0]])]]};
 const IC={rot:'<path d="M19 12a7 7 0 1 1-2.5-5.4M17 3v4h-4"/>',dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',fix:'<path d="M5 12a7 7 0 0 1 12-5M19 12a7 7 0 0 1-12 5M17 3v4h-4M7 21v-4h4"/>'};
 const ico=(k,l,c='')=>`<button data-a="${k}" class="${c}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
-const insp=$('insp'),shown=(f,v)=>{const s=String(f(v));return s.includes('Ω')&&!OPT.showR?'小 ↔ 大':s;};
+const insp=$('insp'),shown=(f,v)=>{const s=String(f(v));return s.includes('Ω')&&!vR()?'小 ↔ 大':s;};
 function inspect(){insp.hidden=!sel||OPT.lock;if(insp.hidden)return;const c=sel;
   if(!isC(c)){insp.innerHTML=`<div class="hd"><h3>導線</h3>${ico('x','關閉','ic')}</div><div class="lab">顏色</div><div class="chips">${Object.entries({red:'紅',black:'黑',yellow:'黃',blue:'藍',white:'白',orange:'橘'}).map(([k,n])=>`<button data-c="${k}" aria-pressed="${c.col===k}">${n}</button>`).join('')}</div>${c.via?'<div class="chips" style="margin-top:8px"><button data-a="auto">恢復自動走線</button></div>':''}<div class="acts">${ico('del','刪除','del')}</div>`;return;}
   const d=D[c.t],hid=c.p.hide;let h=`<div class="hd"><h3>${cname(c)}</h3>${ico('x','關閉','ic')}</div>`;
   if(c.p.burn)h+=`<div class="chips"><button data-a="new" aria-pressed="true">換一個新的</button></div>`;
-  if(!hid)for(const [k,n,a,b,s,f] of PROPS[c.t]||[]){
+  const G1=RM&&isB(RM.L)&&c.t!=='node';if(!hid)for(const [k,n,a,b,s,f] of PROPS[c.t]||[]){if(G1&&!RM.L.adj[c.t]?.includes(k))continue;
     if(Array.isArray(a)&&Array.isArray(a[0]))h+=`<div class="row"><div class="lab">${n}</div><div class="chips">${a.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${c.p[k]===v}">${t}</button>`).join('')}</div></div>`;
     else{const L=Array.isArray(a),v=L?a.reduce((m,x,i)=>Math.abs(x-c.p[k])<Math.abs(a[m]-c.p[k])?i:m,0):c.p[k];h+=`<div class="row"><label for="p_${k}">${n}<output id="o_${k}">${shown(f,c.p[k])}</output></label><div class="step"><button data-s="-1" data-k="${k}" aria-label="${n}減少">−</button><input type="range" id="p_${k}" data-k="${k}" min="${L?0:a}" max="${L?a.length-1:b}" step="${L?1:s}" value="${v}"><button data-s="1" data-k="${k}" aria-label="${n}增加">+</button></div></div>`;}}
-  if(['res','vr','rw','bulb'].includes(c.t)&&(OPT.showR||hid))h+=`<label class="sw" style="justify-content:flex-start"><input type="checkbox" data-h ${hid?'checked':''}>${hideP[1]}</label>`;
+  if(['res','vr','rw','bulb'].includes(c.t)&&!RM&&(vR()||hid))h+=`<label class="sw" style="justify-content:flex-start"><input type="checkbox" data-h ${hid?'checked':''}>${hideP[1]}</label>`;
   if(c.q)h+='<div class="chips" style="margin-top:6px"><button data-a="pin">接腳歸位</button></div>';
   const nt=c.t==='rw'?({cu:'銅的電阻非常小，直接接電池幾乎等於短路。可以再串聯一個電阻器來保護電路。',al:'鋁的電阻很小，電流會很大，小心接近短路。',w:'金屬絲的電阻都不大，電流會比較大。',fe:'金屬絲的電阻都不大，電流會比較大。',gl:'玻璃是絕緣體。',gr:'鉛筆芯的主要成分就是石墨。',nc:'電熱器、吹風機常用鎳鉻絲發熱。'})[c.p.m]:d.note;
   if(nt)h+=`<p class="note">${nt}</p>`;
-  h+=`<div class="acts">${c.t==='node'?'':ico('rot','旋轉')+ico('dup','複製')}${ico('del','刪除','del')}</div>`;insp.innerHTML=h;}
+  h+=`<div class="acts">${c.t==='node'?'':ico('rot','旋轉')+(G1?'':ico('dup','複製'))}${G1||RM&&hid?'':ico('del','刪除','del')}</div>`;insp.innerHTML=h;}
 const setP=(k,v)=>{const pr=PROPS[sel.t].find(p=>p[0]===k);if(Array.isArray(pr[2]))v=pr[2][clamp(Math.round(v),0,pr[2].length-1)];else v=+clamp(v,pr[2],pr[3]).toFixed(4);sel.p[k]=v;$('o_'+k).textContent=shown(pr[5],v);dirty=need=true;};
 insp.addEventListener('input',e=>{const t=e.target;if(t.dataset.k)setP(t.dataset.k,+t.value);});
 insp.addEventListener('change',e=>{if(e.target.dataset.h!==undefined){sel.p.hide=e.target.checked;need=true;inspect();}commit();});
@@ -747,7 +762,7 @@ $('bUndo').onclick=()=>go(-1);$('bRedo').onclick=()=>go(1);
 const showPause=()=>{press('bPause',paused);$('bPause').innerHTML=paused?'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>';const l=paused?'讓時間繼續':'暫停時間';$('bPause').title=l;$('bPause').setAttribute('aria-label',l);};
 $('bPause').onclick=()=>{paused=!paused;showPause();need=true;};
 $('bFit').onclick=()=>{userView=false;fit();};
-$('bClear').onclick=()=>{if(HM){$('tkR')?.click();return;}if(OPT.lock||!S.c.length)return;S={c:[],w:[]};select(null);probe=null;setAsk('');resetPh();touch();commit();userView=false;fit();tip('桌面清空了，按「復原」可以救回來。',4000);};
+$('bClear').onclick=()=>{if(HM){$('tkR')?.click();return;}if(RM){$('rs').querySelector('[data-r=re]')?.click();return;}if(OPT.lock||!S.c.length)return;S={c:[],w:[]};select(null);probe=null;setAsk('');resetPh();touch();commit();userView=false;fit();tip('桌面清空了，按「復原」可以救回來。',4000);};
 let askNow='';function setAsk(q){askNow=q;$('ask').hidden=!q;$('ask').firstChild.textContent=q;}
 $('ask').querySelector('button').onclick=()=>{setAsk('');store();};
 let tipT=0;const did={};function tip(s,ms){$('tip').textContent=s;$('tip').hidden=!s;clearTimeout(tipT);if(ms)tipT=setTimeout(hint,ms);}
@@ -765,9 +780,9 @@ const clack=()=>{if(!ac||!OPT.sound)return;const o=ac.createOscillator(),a=ac.cr
 /* ========== 13. 主迴圈 ========== */
 let last=0,alarmS='';
 function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.05);last=t;
-  const dyn=!paused&&dynamic();if(dirty||dyn){solve(dt||1/60);dirty=false;need=true;}
+  const dyn=!paused&&dynamic();lvTick();if(dirty||dyn){solve(dt||1/60);dirty=false;need=true;}
   if(!paused&&advance(dt)){dirty=true;resetPh();commit();if(sel)inspect();}
-  let bz=0,mv=false;
+  let bz=0,mv=!!HM?.hot;
   if(!paused)for(const c of S.c){if((c.t==='motor'||c.t==='hf')&&Math.abs(c.I||0)+Math.abs(c._w||0)>1e-3){c._w=(c._w||0)+((c.V||0)*(c.t==='hf'?-.13:3.2)-(c._w||0))*Math.min(1,dt*3);c._ang=((c._ang||0)+c._w*dt)%TAU;mv=true;}
     if(c.t==='buzzer'){c._bz=c.I>.008?clamp(c.I/.03,.2,1):0;bz=Math.max(bz,c._bz);if(c._bz)mv=true;}if(c._hot>0||D[c.t].src&&Math.abs(c.I||0)>25)mv=true;}
   buzz(paused?0:bz);
@@ -780,7 +795,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.
 function paint(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#1d5b49';g.fillRect(0,0,W,H);
   // 桌墊格線
   let st=G*V.s;while(st<16)st*=2;g.lineWidth=1;for(let k=0;k<2;k++){const q=k?st*5:st;g.strokeStyle=k?'#ffffff1c':'#ffffff0c';g.beginPath();for(let x=((V.x%q)+q)%q;x<W;x+=q){g.moveTo(x,0);g.lineTo(x,H);}for(let y=((V.y%q)+q)%q;y<H;y+=q){g.moveTo(0,y);g.lineTo(W,y);}g.stroke();}
-  if(HM){g.setTransform(dpr*V.s,0,0,dpr*V.s,dpr*V.x,dpr*V.y);drawHouse(g);}
+  if(HM){g.setTransform(dpr*V.s,0,0,dpr*V.s,dpr*V.x,dpr*V.y);drawHouse(g);drawHot(g);}
   if(micro)leader();
   g.setTransform(dpr*V.s,0,0,dpr*V.s,dpr*V.x,dpr*V.y);drawScene(g,S,{sym,micro,arrows,sel,label:OPT.label,vals:OPT.vals,names:HM?c=>c.t!=='node'&&c.t!=='mains':NB.open?c=>c.t!=='node'&&(D[c.t].meter||PNUM[c.t]):micro&&S.c.filter(c=>c.t==='rw').length>1?c=>c.t==='rw':null});
   if(HM)hTerms(g);
@@ -1023,7 +1038,7 @@ const ROLE={x:['操縱變因','我要改變的'],y:['應變變因','我要測量
 /* 可以寫進表格的設定：[名稱,單位,倍率] */
 const PNUM={battery:{},supply:{V:['電壓','V',1]},ac:{V:['最大電壓','V',1],f:['每秒來回次數','次',1]},bulb:{R:['燈絲電阻','Ω',1]},res:{R:['電阻','Ω',1]},vr:{k:['滑鈕位置','%',100],max:['最大電阻','Ω',1]},
   rw:{m:['材料','',0],L:['長度','cm',100],A:['截面積','mm²',1],Tc:['溫度','°C',1]},led:{col:['顏色','',0]},cap:{C:['電容量','F',1]},ldr:{lx:['光的強弱','%',1]},ntc:{Tc:['溫度','°C',1]},fuse:{A:['額定電流','A',1]},item:{k:['物品','',0]}};
-const showP=(c,k)=>PNUM[c.t]?.[k]&&(PNUM[c.t][k][1]!=='Ω'||OPT.showR&&!c.p.hide);
+const showP=(c,k)=>PNUM[c.t]?.[k]&&(PNUM[c.t][k][1]!=='Ω'||vR()&&!c.p.hide);
 const propV=(c,k)=>{const f=PNUM[c.t][k][2],v=c.p[k];return f?+(v*f).toFixed(4):k==='m'?MAT[v].r:k==='col'?LEDC[v][0]:ITEMS[v][0];};
 const find=s=>S.c.find(c=>c.t===s.t&&c.no===s.no);
 const rA=(i,u)=>{const a=Math.abs(i);return a>20?'超載':u==='mA'?+(i*1e3).toFixed(1):+i.toFixed(a<.1?4:3);};
@@ -1048,23 +1063,24 @@ const nb=$('nb');
 function toggleNB(v=!NB.open){NB.open=v;nb.hidden=!v;document.body.classList.toggle('nbon',v);press('bNote',v);renderNB();store();userView=false;requestAnimationFrame(()=>{size();fit();});}
 $('bNote').onclick=()=>toggleNB();$('nbX').onclick=()=>toggleNB(false);
 function renderNB(){if(!NB.open)return;need=true;const C=NB.cols,h=$('nbTable');
-  $('nbEmpty').hidden=!!C.length;$('nbBody').hidden=!C.length;const a=advice();$('nbAdv').textContent=a.replace(/^!/,'');$('nbAdv').className=a[0]==='!'?'warn':'';$('nbAdv').hidden=!a;
+  $('nbEmpty').hidden=!!C.length;$('nbBody').hidden=!C.length;const a=advice();$('nbAdv').textContent=a.replace(/^!/,'');$('nbAdv').className=a[0]==='!'?'warn':'';$('nbAdv').hidden=!a||!!RM&&isB(RM.L)&&!C.some(c=>c.role==='x'&&c.src.k==='p');nb.classList.toggle('nochart',!!RM&&isB(RM.L)&&!RM.L.chart);nb.classList.toggle('guided',!!RM&&isB(RM.L));
   if(!C.length)return;
   h.innerHTML='<thead><tr><th class="no">次</th>'+C.map(c=>`<th class="r-${c.role}"><button data-col="${c.id}" title="欄位設定"><small>${ROLE[c.role][0]}</small>${esc(c.name)}${c.unit?`<i>${esc(c.unit)}</i>`:''}</button></th>`).join('')+'<th></th></tr></thead><tbody>'+
     (NB.rows.length?NB.rows.map((r,i)=>`<tr${r.nw&&i===NB.rows.length-1?' class="nw"':''}><td class="no">${i+1}</td>`+C.map(c=>c.src.k==='m'?`<td><input id="nb_${i}_${c.id}" data-r="${i}" data-c="${c.id}" value="${esc(r.v[c.id]??'')}" aria-label="第 ${i+1} 次 ${esc(c.name)}"></td>`:`<td>${esc(show1(c,cell(r,c)))}</td>`).join('')+`<td class="no"><button data-del="${i}" aria-label="刪除第 ${i+1} 次">×</button></td></tr>`).join(''):`<tr><td colspan="${C.length+2}" class="none">還沒有資料，按下面的「紀錄」記下第一筆</td></tr>`)+'</tbody>';
   for(const r of NB.rows)delete r.nw;chartUI();}
-nb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {col,del,add}=b.dataset;
+nb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {col,del,add}=b.dataset;if(col&&RM&&isB(RM.L))return;
   if(add)openPick(add);else if(col)openCol(+col);else if(del!==undefined){NB.rows.splice(+del,1);renderNB();store();}});
-nb.addEventListener('input',e=>{const {r,c}=e.target.dataset;if(r===undefined)return;NB.rows[r].v[c]=e.target.value;store();chart();});
+nb.addEventListener('input',e=>{const {r,c}=e.target.dataset;if(r===undefined)return;NB.rows[r].v[c]=e.target.value;NB.cols.forEach((q,i)=>{if(q.src.k==='calc')$('nbTable').tBodies[0].rows[r].cells[i+1].textContent=show1(q,cell(NB.rows[r],q));});store();chart();});
 $('nbRec').onclick=()=>{if(dirty){solve(1/60);dirty=false;}const v={};for(const c of NB.cols)if(!['m','calc'].includes(c.src.k))v[c.id]=readCol(c);
-  NB.rows.push({v,s:settings(),nw:1});if(NB.rows.length>300)NB.rows.shift();renderNB();store();const w=$('nbWrap');w.scrollTop=w.scrollHeight;clack();
+  if(RM)for(const c of NB.cols)if(c.auto)v[c.id]=RM.L.st[RM.step]?.[2]||'';
+  NB.rows.push({v,s:settings(),nw:1});if(NB.rows.length>300)NB.rows.shift();renderNB();store();const w=$('nbWrap');w.scrollTop=w.scrollHeight;clack();if(RM)renderRS();
   const L=NB.rows,p=L[L.length-2],C=NB.cols.filter(c=>!['t','m'].includes(c.src.k));if(p&&C.length&&C.every(c=>String(cell(p,c))===String(cell(L[L.length-1],c))))tip('這一筆和上一筆一樣，操縱變因改了嗎？',3500);};
 let sure=0;$('nbClr').onclick=()=>{const b=$('nbClr');if(!NB.rows.length)return;if(!sure){b.textContent='確定清除？';sure=setTimeout(()=>{sure=0;b.textContent='清除資料';},2500);return;}clearTimeout(sure);sure=0;b.textContent='清除資料';NB.rows=[];renderNB();store();};
 $('nbCopy').onclick=async()=>{const q=v=>String(v??'').replace(/[\t\r\n]/g,' '),t=[['次',...NB.cols.map(head)],...NB.rows.map((r,i)=>[i+1,...NB.cols.map(c=>{const v=cell(r,c);return v===null?'':show1(c,v);})])].map(r=>r.map(q).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('nbCopy').textContent='已複製';}catch{$('nbCopy').textContent='無法複製';}setTimeout(()=>$('nbCopy').textContent='複製表格',1800);};
 
 /* ---- 新增欄位 ---- */
 let pickRole='x';
-function openPick(role){pickRole=role;const S1=[],M=[];
+function openPick(role){if(RM&&isB(RM.L))return;pickRole=role;const S1=[],M=[];
   for(const c of S.c){const n=cname(c);if(c.t==='am')M.push([n+' 電流','電流','A',{k:'I',t:'am',no:c.no}],[n+' 電流','電流','mA',{k:'I',t:'am',no:c.no}]);if(c.t==='vm')M.push([n+' 電壓','電壓','V',{k:'V',t:'vm',no:c.no}]);
     for(const k in PNUM[c.t]||{})if(showP(c,k)){const [a,u]=PNUM[c.t][k];S1.push([n+' '+a,a,u,{k:'p',t:c.t,no:c.no,p:k}]);}}
   for(const t of['battery','bulb'])if(S.c.some(c=>c.t===t))S1.push([D[t].n+'的數量',D[t].n+'數量','個',{k:'n',t}]);
@@ -1174,40 +1190,94 @@ const bed=(g,x,y)=>{rect(g,x+206,y-120,14,120,'#7a4b28');rr(g,x,y-52,212,34,5,'#
 const sofa=(g,x,y)=>{rr(g,x,y-96,220,70,14,'#b8654f');rr(g,x-14,y-66,34,60,10,'#a45541');rr(g,x+200,y-66,34,60,10,'#a45541');rr(g,x+16,y-56,188,34,8,'#cf7b63');};
 const desk=(g,x,y)=>{rect(g,x,y-90,190,12,'#8a5a36');rect(g,x+8,y-78,10,78,'#6d4427');rect(g,x+172,y-78,10,78,'#6d4427');rr(g,x+56,y-150,84,52,4,'#2c3532');rr(g,x+61,y-145,74,42,2,'#7fb6d8');rect(g,x+93,y-98,10,8,'#2c3532');};
 const table=(g,x,y)=>{rr(g,x,y-86,230,12,4,'#8a5a36');rect(g,x+16,y-74,10,74,'#6d4427');rect(g,x+204,y-74,10,74,'#6d4427');for(const d of[56,174]){g.beginPath();g.ellipse(x+d,y-89,24,4,0,0,TAU);g.fillStyle='#fff';g.fill();}rr(g,x+96,y-118,30,32,5,'#7fb6a0');};
+const fridge=(g,x,y)=>{rr(g,x,y-190,92,190,6,'#dfe6e8','#8b979b',2);ln(g,'#8b979b',2,x,y-120,x+92,y-120);rr(g,x+10,y-172,6,40,3,'#8b979b');rr(g,x+10,y-106,6,56,3,'#8b979b');};
+const counter=(g,x,y,w=230)=>{rect(g,x,y-94,w,12,'#6d7b80');rect(g,x+4,y-82,w-8,82,'#c99b68');for(let i=1;i<3;i++)ln(g,'#8a5a36',2,x+w*i/3,y-82,x+w*i/3,y);rr(g,x+24,y-112,70,18,4,'#2c3532');rr(g,x+36,y-136,46,24,5,'#b8654f');};
+const board2=(g,x,y,w=300)=>{rect(g,x-8,y-8,w+16,126,'#8a5a36');rect(g,x,y,w,110,'#2b5a45');tx(g,'電與生活',x+w/2,y+50,26,'#e9f2ec');rect(g,x+30,y+114,60,6,'#fff');};
+const seats=(g,x,y,n=3)=>{for(let i=0;i<n;i++){const a=x+i*130;rect(g,a,y-64,92,10,'#c99b68');rect(g,a+8,y-54,7,54,'#7d8984');rect(g,a+78,y-54,7,54,'#7d8984');}};
+const bath=(g,x,y)=>{rr(g,x,y-80,250,66,26,'#ffffff','#aeb9bd',2);rect(g,x+30,y-16,14,16,'#aeb9bd');rect(g,x+206,y-16,14,16,'#aeb9bd');rr(g,x+214,y-120,8,44,3,'#aeb9bd');rr(g,x+192,y-122,30,8,3,'#aeb9bd');};
+const tiles=(g,c)=>{room(g,c);for(let x=-480;x<=480;x+=60)ln(g,'#ffffff66',1.5,x,-20,x,240);for(let y=-20;y<240;y+=52)ln(g,'#ffffff66',1.5,-480,y,480,y);};
 const room=(g,wall)=>{rect(g,-480,-280,960,540,wall);rect(g,-480,-280,960,12,'#fff8');rect(g,-480,232,960,10,'#fff9');rect(g,-480,242,960,38,'#8a5a36');for(let x=-480;x<480;x+=120)ln(g,'#6d4427',1.5,x,242,x-22,280);};
 const stair3=g=>{const F=[[240,'#e9dcc0','一樓'],[40,'#e3ddcb','二樓'],[-160,'#dfe0d2','三樓']];for(const [y,k,t] of F){rect(g,-480,y-200,960,200,k);rect(g,-480,y,960,14,'#8a5a36');tx(g,t,-444,y-176,22,'#6d5a36');}
   for(const [x,y] of[[-60,240],[140,40]])for(let i=0;i<8;i++)rect(g,x+i*25,y-(i+1)*25,200-i*25+(i?0:0),25,i%2?'#c9b48a':'#d4c19a');
   door(g,-300,240);door(g,-140,40);door(g,60,-160);};
 
-/* ---- 關卡：c=[種類,x,y,名稱]；w=預先接好的線；sol=參考接法；want=每個電器怎麼被控制 ---- */
-const P0=['mains',-400,-180,'電源線'];
-const LV=[
- {n:'臥室的一盞燈',t:'一個開關、一盞燈',m:'天花板的燈和牆上的開關都裝好了，電源線也拉到房間裡了。把電線接好，讓開關控制這盞燈。',s:g=>{room(g,'#e8dcc3');wind(g,-150,-90);bed(g,-80,242);door(g,360,242);},
-  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0]],
-  h:['電要能流動，必須有一條完整的路：從火線出發，經過燈，再回到中性線。','開關裝在火線這一邊：火線 → 開關 → 燈 → 中性線。'],ok:'從開關接到燈的這條線，師傅叫它「控制線」：開關按下去，它才有電。'},
- {n:'餐廳的兩盞燈',t:'一個開關、兩盞燈',m:'一個開關要同時控制兩盞燈，而且兩盞都要和平常一樣亮。',s:g=>{room(g,'#e6dfd0');wind(g,-330,-60,110,100);table(g,-110,242);door(g,360,242);},
-  c:[P0,['hl',-60,-220,'左邊的燈'],['hl',180,-220,'右邊的燈'],['h1',260,20,'開關']],want:[[1,3],[2,3]],sol:[[0,1,3,0],[3,1,2,1],[2,1,1,1],[1,0,0,0],[2,0,0,0]],
-  h:['如果兩盞燈都變暗，想一想：它們是不是串聯了，把 110 V 分掉了？','兩盞燈要並聯：控制線分別接到每一盞燈，每一盞燈也都要接回中性線。'],ok:'家裡的電器都是並聯的，每一個都得到 110 V，也不會因為其中一個壞掉就全部不能用。'},
- {n:'客廳的燈和電風扇',t:'兩個開關、兩個電器',m:'左邊的開關管電燈，右邊的開關管電風扇，兩個互不影響。',s:g=>{room(g,'#e2ddd0');door(g,-400,242);wind(g,-240,-70);sofa(g,-230,242);},
-  c:[P0,['hl',-80,-220,'燈'],['hf',200,-200,'電風扇'],['h1',100,60,'左開關'],['h1',320,60,'右開關']],want:[[1,3],[2,4]],sol:[[0,1,3,0],[3,0,4,0],[3,1,1,1],[4,1,2,1],[1,0,0,0],[2,0,0,0]],
-  h:['先只接好電燈和左開關，再用同樣的方法接電風扇和右開關。','火線要分給兩個開關，中性線要分給兩個電器。同一個接點可以接好幾條線。'],ok:'每一個開關加電器是一條支路，全部並聯在火線和中性線之間。'},
- {n:'書房的插座',t:'插座一直有電，燈由開關控制',m:'插座不管開關有沒有按，都要有電；燈則由開關控制。',s:g=>{room(g,'#dfe0d3');wind(g,-60,-90);desk(g,-70,242);door(g,360,242);},
-  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關'],['ho',-260,120,'插座']],want:[[1,2],[3,'on']],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0],[0,1,3,1],[0,0,3,0]],
-  h:['插座不受開關控制，所以它的線不能從開關後面拉。','插座的兩端，一端直接接火線，一端直接接中性線。'],ok:'所以關掉電燈之後，插座仍然有電。清潔或修理插座時，要關的是電源箱裡的開關。'},
- {n:'搶修：一開燈就跳電',t:'找出接錯的線',m:'屋主說：「開關一按就跳電。」請找出哪一條線接錯了，把它拆掉，讓燈恢復正常。',s:g=>{room(g,'#e8dcc3');wind(g,-150,-90);bed(g,-80,242);door(g,360,242);},fix:1,
-  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關']],w:[[0,1,2,0,'black'],[2,1,1,1,'red'],[1,0,0,0,'white'],[2,1,0,0,'blue']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0]],
-  h:['跳電是因為電流太大。有沒有哪條路，可以從火線直接走到中性線，完全不經過電燈？','點一下導線就能選取，再按刪除。看看藍色那條線接到哪裡。'],ok:'火線沒有經過電器就接到中性線，叫做短路。無熔絲開關會自動跳開，避免電線過熱起火。'},
- {n:'搶修：換燈泡會觸電',t:'開關能用，但不安全',m:'燈可以正常開關，可是關了燈去換燈泡，還是有觸電的危險。問題出在哪裡？請把它改安全。',s:g=>{room(g,'#e6dfd0');wind(g,-330,-60,110,100);table(g,-110,242);door(g,360,242);},fix:1,
-  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關']],w:[[0,1,1,0,'black'],[1,1,2,1,'red'],[2,0,0,0,'white']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0]],
-  h:['把開關關掉，再從火線沿著電線走走看：燈的接線柱還和火線連在一起嗎？','開關要切斷的是火線，不是中性線。火線應該先接到開關，再接到燈。'],ok:'開關裝在中性線上，燈雖然會熄，燈座卻還連著火線。所以開關一定要裝在火線這一邊。'},
- {n:'門口和床頭',t:'兩個開關控制同一盞燈',m:'進房間時在門口開燈，躺上床後在床頭關燈。兩個開關都能隨時改變燈的狀態。',s:g=>{room(g,'#dfe0d3');door(g,-420,242);wind(g,40,-90);bed(g,230,242);},
-  c:[P0,['hl',-60,-220,'燈'],['h3',-180,40,'門口開關'],['h3m',160,40,'床頭開關']],want:[[1,'any']],sol:[[0,1,2,0],[2,1,3,1],[2,2,3,2],[3,0,1,1],[1,0,0,0]],
-  h:['這種開關有三個接點，COM 不是接到上面，就是接到下面。按一按開關，看看裡面怎麼切換。','兩個開關之間要拉兩條線，上接上、下接下。','火線接一個開關的 COM，另一個開關的 COM 接到燈。'],ok:'這種開關叫雙切開關，也叫三路開關，其實就是單刀雙擲開關。兩個開關選到同一條線時，燈就會亮。'},
- {n:'三層樓的樓梯間',t:'三個開關控制同一盞燈',m:'一樓、二樓、三樓的住戶，都要能在自己那一層開關樓梯間的燈。二樓用的是有四個接點的四路開關。',s:stair3,big:1,
-  c:[['mains',-400,160,'電源線'],['hl',-120,-280,'樓梯燈'],['h3',-140,140,'一樓開關'],['h4',60,-60,'二樓開關'],['h3m',260,-260,'三樓開關']],want:[[1,'any']],sol:[[0,1,2,0],[2,1,3,0],[2,2,3,1],[3,2,4,1],[3,3,4,2],[4,0,1,1],[1,0,0,0]],
-  h:['先想「門口和床頭」那一關：兩個雙切開關之間有兩條線。二樓的開關要插在這兩條線中間。','四路開關按一下，會在「直直通過」和「交叉通過」之間切換。','一樓開關的兩條線接到二樓開關左邊，二樓開關右邊的兩條線接到三樓開關。'],ok:'四路開關每按一次就把兩條線對調，燈的狀態就改變一次。想要四個、五個開關，只要在中間多加幾個四路開關就行了。'}];
+/* ---- 填空評量：{正確答案|誘答|誘答}，選項順序固定打散 ---- */
+const cz=t=>t.split(/\{([^}]+)\}/);
+const hash=s=>{let h=2166136261;for(const c of s){h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>13;}return Math.imul(h^h>>>16,2246822507)>>>8;};
+const PAT=[0,1,1,0,2,1,0,2],spin=(o,p)=>{const L=o.slice(1);L.splice(p,0,o[0]);return L;}; // 正確答案放在第 p 個
+/* A={v:[作答],r:[true/false/undefined]}；回傳 HTML */
+function clozeHTML(t,A){let q=0;return'<p class="cz">'+cz(t).map((s,i)=>{if(i%2===0)return esc(s);const o=s.split('|'),n=q++,L=spin(o,(PAT[(n+hash(t))%8]+hash(t))%o.length),v=A.v[n]||'',r=A.r[n];return`<select data-q="${n}" id="cz${n}" aria-label="第 ${n+1} 格" class="${r===true?'ok':r===false?'no':''}"${r===true?' disabled':''}><option value="">（${n+1}）請選擇</option>${L.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;}).join('')+'</p>';}
+function clozeMark(t,A){const a=cz(t).filter((_,i)=>i%2).map(s=>s.split('|')[0]);A.r=a.map((x,i)=>A.v[i]?A.v[i]===x:undefined);A.n=(A.n||0)+1;return A.r.every(r=>r===true);}
+const clozeText=t=>cz(t).map((s,i)=>i%2?s.split('|')[0]:s).join('');
+const clozeMsg=A=>!A.n?'':A.r.some(r=>r===undefined)?'還有空格沒有選。':A.r.includes(false)?`有 ${A.r.filter(r=>r===false).length} 格要再想想。可以回去操作電路，看看實際的情形。`:'';
 
-let HM=null,HP={done:{},w:{}},stash=null;           // HM：目前關卡；HP：完成紀錄與每關拉好的線
+/* ---- 關卡 ----
+   c=[種類,x,y,名稱]；w=預先接好的線；sol=參考接法；cz=完成後的填空評量
+   want=[電器, 開關] 表示由哪個開關控制；'on' 一直有電；'any' 每個開關都能改變它 */
+const P0=['mains',-400,-180,'電源線'],P1=['mains',-400,100,'電源線'];
+const bedroom=g=>{room(g,'#e8dcc3');wind(g,-150,-90);bed(g,-80,242);door(g,360,242);},dining=g=>{room(g,'#e6dfd0');wind(g,-330,-60,110,100);table(g,-110,242);door(g,360,242);};
+const LV=[
+ {id:'1a',g:'1-1',n:'臥室的一盞燈',t:'一個開關、一個電器',m:'天花板的燈和牆上的開關都裝好了，電源線也拉到房間裡了。把電線接好，讓開關控制這盞燈。',s:bedroom,
+  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0]],
+  h:['電要能流動，必須有一條完整的路：從火線出發，經過燈，再回到中性線。','開關裝在火線這一邊：火線 → 開關 → 燈 → 中性線。'],
+  cz:'電要流動，必須有一條{完整|越短越好|只去不回}的路：從火線出發，經過開關和燈，再回到{中性線|火線|開關}。開關接通時是{通路|斷路|短路}，燈會亮；開關斷開時是{斷路|通路|短路}，燈就不亮。'},
+ {id:'1b',g:'1-2',n:'廚房的抽風扇',t:'一個開關、一個電器',m:'廚房牆上裝了抽風扇和開關，電源線在左下方。把電線接好，讓開關控制抽風扇。',s:g=>{tiles(g,'#dbe3d6');counter(g,140,242,300);wind(g,-190,-150,120,90);},
+  c:[P1,['hf',240,-180,'抽風扇'],['h1',0,40,'開關']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,0],[1,1,0,0]],
+  h:['和臥室那一關比一比：哪些地方相同？只是把燈換成了什麼？','火線 → 開關 → 抽風扇 → 中性線。'],
+  cz:'抽風扇和開關是{串聯|並聯}的，所以開關斷開時，抽風扇{沒有|仍然有}電流通過。把燈換成抽風扇，接線的方法{相同|完全不同}，因為它們都是電路裡的{用電器|電源|開關}。'},
+ {id:'2a',g:'2-1',n:'餐廳的兩盞燈',t:'一個開關、兩個電器',m:'一個開關要同時控制兩盞燈，而且兩盞都要和平常一樣亮，不能昏暗。',s:dining,
+  c:[P0,['hl',-60,-220,'左邊的燈'],['hl',180,-220,'右邊的燈'],['h1',260,20,'開關']],want:[[1,3],[2,3]],sol:[[0,1,3,0],[3,1,2,1],[2,1,1,1],[1,0,0,0],[2,0,0,0]],
+  h:['如果兩盞燈都變暗，想一想：110 V 是不是被兩盞燈分掉了？','控制線分別接到每一盞燈，每一盞燈也都要接回中性線。'],
+  cz:'兩盞燈{並聯|串聯}的時候，每盞燈兩端的電壓都是 {110|55|220} V，所以都和平常一樣亮。如果改成{串聯|並聯}，兩盞燈要一起分 110 V，就會{變暗|更亮|一樣亮}。'},
+ {id:'2b',g:'2-2',n:'教室的兩排燈',t:'一個開關、兩個電器',m:'門邊的一個開關，要同時點亮教室前後兩盞燈。學校還要求：其中一盞壞掉時，另一盞仍然要能亮。',s:g=>{room(g,'#dfe4dc');board2(g,-170,-80);seats(g,-210,242,4);door(g,370,242);},
+  c:[P0,['hl',-160,-220,'前面的燈'],['hl',120,-220,'後面的燈'],['h1',300,20,'開關']],want:[[1,3],[2,3]],sol:[[0,1,3,0],[3,1,2,1],[2,1,1,1],[1,0,0,0],[2,0,0,0]],
+  h:['一盞壞掉、另一盞還要亮，表示電流要有兩條路可以走。','把火線接到開關，從開關出來後再分給兩盞燈。'],
+  cz:'教室的兩盞燈{並聯|串聯}在一起。其中一盞壞掉時，另一盞{還會亮|也會熄滅}，因為電流有{兩條|一條}路可以走。開關要裝在兩條支路{共同|其中一條}的路上，才能同時控制兩盞燈。'},
+ {id:'3a',g:'3-1',n:'客廳的燈和電風扇',t:'兩個開關、兩個電器',m:'左邊的開關管電燈，右邊的開關管電風扇，兩個互不影響。',s:g=>{room(g,'#e2ddd0');door(g,-400,242);wind(g,-240,-70);sofa(g,-230,242);},
+  c:[P0,['hl',-80,-220,'燈'],['hf',200,-200,'電風扇'],['h1',100,60,'左開關'],['h1',320,60,'右開關']],want:[[1,3],[2,4]],sol:[[0,1,3,0],[3,0,4,0],[3,1,1,1],[4,1,2,1],[1,0,0,0],[2,0,0,0]],
+  h:['先只接好電燈和左開關，再用同樣的方法接電風扇和右開關。','火線要分給兩個開關，中性線要分給兩個電器。同一個接點可以接好幾條線。'],
+  cz:'每個開關只和自己的電器{串聯|並聯}，成為一條支路；兩條支路再{並聯|串聯}在火線和中性線之間。所以關掉電燈時，電風扇{不受影響|也會停止}。'},
+ {id:'3b',g:'3-2',n:'浴室的燈和抽風扇',t:'兩個開關、兩個電器',m:'這次左邊的開關管抽風扇，右邊的開關管電燈。洗完澡要能只開抽風扇，不開燈。',s:g=>{tiles(g,'#cfdfe4');bath(g,170,242);door(g,-300,242);},
+  c:[P0,['hl',-60,-220,'燈'],['hf',220,-200,'抽風扇'],['h1',-120,40,'左開關'],['h1',100,40,'右開關']],want:[[1,4],[2,3]],sol:[[0,1,3,0],[3,0,4,0],[3,1,2,1],[4,1,1,1],[1,0,0,0],[2,0,0,0]],
+  h:['先看清楚哪一個開關管哪一個電器，再開始拉線。','左開關出來的線要接到抽風扇，右開關出來的線要接到燈。'],
+  cz:'燈和抽風扇同時使用時，從火線流出來的總電流是兩條支路電流的{和|差|平均}。所以同一條線路上並聯的電器越多，總電流就越{大|小}，用太多時可能會{跳電|變亮|停止計費}。'},
+ {id:'4a',g:'4-1',n:'書房的插座',t:'插座一直有電，燈由開關控制',m:'插座不管開關有沒有按，都要有電；燈則由開關控制。',s:g=>{room(g,'#dfe0d3');wind(g,-60,-90);desk(g,-70,242);door(g,360,242);},
+  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關'],['ho',-260,120,'插座']],want:[[1,2],[3,'on']],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0],[0,1,3,1],[0,0,3,0]],
+  h:['插座不受開關控制，所以它的線不能從開關後面拉。','插座的兩端，一端直接接火線，一端直接接中性線。'],
+  cz:'插座的火線要從開關{之前|之後}接出來，才會一直有電。關掉電燈以後，插座{仍然有電|也沒有電}，所以清潔或修理插座時，要關的是{電源箱的開關|電燈的開關|電器的開關}。'},
+ {id:'4b',g:'4-2',n:'廚房的冰箱',t:'插座一直有電，燈由開關控制',m:'冰箱整天都不能斷電，廚房的燈則由開關控制。冰箱插座在右邊，請把電線接好。',s:g=>{tiles(g,'#e6e2cf');fridge(g,330,242);counter(g,-290,242,280);},
+  c:[P0,['hl',-40,-220,'燈'],['h1',40,40,'開關'],['ho',220,120,'冰箱插座']],want:[[1,2],[3,'on']],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0],[0,1,3,1],[0,0,3,0]],
+  h:['關掉廚房的燈，冰箱裡的東西不能壞掉。冰箱插座的電要從哪裡來？','冰箱插座直接接在火線和中性線之間，燈和開關是另一條支路。'],
+  cz:'冰箱插座和「開關加電燈」這條支路是{並聯|串聯}的。如果把冰箱插座接在開關後面，關燈的時候冰箱會{斷電|繼續運轉|更省電}。插座兩端的電壓應該是 {110|55|0} V。'},
+ {id:'5a',g:'5-1',n:'搶修：一開燈就跳電',t:'找出短路的線',m:'屋主說：「開關一按就跳電。」請找出哪一條線接錯了，把它拆掉，讓燈恢復正常。',s:bedroom,fix:1,
+  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關']],w:[[0,1,2,0,'black'],[2,1,1,1,'red'],[1,0,0,0,'white'],[2,1,0,0,'blue']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0]],
+  h:['跳電是因為電流太大。有沒有哪條路，可以從火線直接走到中性線，完全不經過電燈？','點一下導線就能選取，再按刪除。看看藍色那條線接到哪裡。'],
+  cz:'火線沒有經過電器就接到中性線，叫做{短路|斷路|通路}。這時電路的電阻非常{小|大}，電流會非常{大|小}，無熔絲開關就會自動{跳開|接通}，避免電線過熱起火。'},
+ {id:'5b',g:'5-2',n:'搶修：客廳又跳電了',t:'找出短路的線',m:'一個開關同時控制燈和電風扇，可是一按下去就跳電。請找出問題並修好，兩個電器都要能用。',s:g=>{room(g,'#e2ddd0');door(g,370,242);wind(g,-330,-40,120,100);sofa(g,-140,242);},fix:1,
+  c:[P0,['hl',-100,-220,'燈'],['hf',160,-200,'電風扇'],['h1',280,40,'開關']],w:[[0,1,3,0,'black'],[3,1,2,1,'red'],[2,1,1,1,'red'],[1,0,0,0,'white'],[2,0,0,0,'white'],[2,0,2,1,'yellow']],want:[[1,3],[2,3]],sol:[[0,1,3,0],[3,1,2,1],[2,1,1,1],[1,0,0,0],[2,0,0,0]],
+  h:['沿著每條線走一遍：有沒有哪個電器的兩端，被一條導線直接連起來？','看看電風扇兩端的黃色線。'],
+  cz:'用一條導線把電風扇的兩端直接連起來，電流幾乎都會走{導線|電風扇}，因為導線的電阻{很小|很大}。這樣不只電風扇不會轉，並聯的燈也{不會亮|照樣亮}，還會造成{短路|斷路}。'},
+ {id:'6a',g:'6-1',n:'搶修：換燈泡會觸電',t:'開關能用，但不安全',m:'屋主說：「燈可以正常開關，可是我關了燈去換燈泡，還是被電到。」請先試試看開關，再找出問題。',s:dining,fix:1,
+  c:[P0,['hl',60,-220,'燈'],['h1',260,20,'開關']],w:[[0,1,1,0,'black'],[1,1,2,1,'red'],[2,0,0,0,'white']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,1],[1,0,0,0]],
+  h:['把開關關掉，再從火線沿著電線走走看：燈的接線柱還和火線連在一起嗎？','開關要切斷的是火線，不是中性線。火線應該先接到開關，再接到燈。'],
+  cz:'開關裝在{中性線|火線}上時，關掉開關，燈雖然會熄，燈座卻還連著{火線|中性線}，換燈泡時手碰到就可能{觸電|跳電|更安全}。所以開關一定要裝在{火線|中性線}上。'},
+ {id:'6b',g:'6-2',n:'搶修：清潔抽風扇被電到',t:'開關能用，但不安全',m:'浴室的抽風扇開關都正常，可是關掉後去清潔扇葉，還是被電到。請找出問題並改正。',s:g=>{tiles(g,'#cfdfe4');bath(g,170,242);door(g,-300,242);},fix:1,
+  c:[P0,['hf',200,-200,'抽風扇'],['h1',-60,40,'開關']],w:[[0,1,1,0,'black'],[0,0,2,0,'white'],[2,1,1,1,'white']],want:[[1,2]],sol:[[0,1,2,0],[2,1,1,0],[1,1,0,0]],
+  h:['開關關掉以後，抽風扇還和哪一條電源線連著？','讓火線先經過開關，再到抽風扇；抽風扇另一端直接回中性線。'],
+  cz:'「會不會動」和「安不安全」是{兩件|同一件}事。抽風扇不轉，只表示沒有{電流|電壓|電線}通過；如果還連著火線，人碰到時電流可能經過{人體|開關|中性線}流到地面。所以清潔前最保險的做法，是關掉{電源箱的開關|抽風扇的開關}。'},
+ {id:'7',g:'7',n:'門口和床頭',t:'延伸：兩個開關控制同一盞燈',ext:1,m:'進房間時在門口開燈，躺上床後在床頭關燈。不管什麼時候，按任何一個開關，燈的狀態都要改變。',s:g=>{room(g,'#dfe0d3');door(g,-420,242);wind(g,40,-90);bed(g,230,242);},
+  c:[P0,['hl',-60,-220,'燈'],['h3',-180,40,'門口開關'],['h3m',160,40,'床頭開關']],want:[[1,'any']],sol:[[0,1,2,0],[2,1,3,1],[2,2,3,2],[3,0,1,1],[1,0,0,0]],
+  h:['這種開關有三個接點，COM 不是接到上面，就是接到下面。按一按開關，看看裡面怎麼切換。','兩個開關之間要拉兩條線，上接上、下接下。','火線接一個開關的 COM，另一個開關的 COM 接到燈。'],
+  cz:'這種開關叫雙切開關，它的 COM 一次只會接到{一個|兩個}接點，也就是單刀{雙|單}擲開關。兩個開關選到{同一條|不同的}線時，才會成為通路，燈就亮。這時只要按任何一個開關，電路就會變成{斷路|短路|並聯}。'},
+ {id:'8',g:'8',n:'三層樓的樓梯間',t:'延伸：三個開關控制同一盞燈',ext:1,m:'一樓、二樓、三樓的住戶，都要能在自己那一層開關樓梯間的燈。二樓用的是有四個接點的四路開關。',s:stair3,big:1,
+  c:[['mains',-400,160,'電源線'],['hl',-120,-280,'樓梯燈'],['h3',-140,140,'一樓開關'],['h4',60,-60,'二樓開關'],['h3m',260,-260,'三樓開關']],want:[[1,'any']],sol:[[0,1,2,0],[2,1,3,0],[2,2,3,1],[3,2,4,1],[3,3,4,2],[4,0,1,1],[1,0,0,0]],
+  h:['先想「門口和床頭」那一關：兩個雙切開關之間有兩條線。二樓的開關要插在這兩條線中間。','四路開關按一下，會在「直直通過」和「交叉通過」之間切換。','一樓開關的兩條線接到二樓開關左邊，二樓開關右邊的兩條線接到三樓開關。'],
+  cz:'四路開關每按一次，就把中間的兩條線{對調|剪斷|合併}一次，所以燈的狀態會改變。如果是四層樓，最上層和最下層用{雙切|四路}開關，中間兩層都用{四路|雙切}開關，就能用四個開關控制同一盞燈。'}];
+
+/* ---- 進入／離開關卡：先把自由接電路的桌面收好 ---- */
+let HM=null,RM=null,HP={done:{},w:{}},stash=null;
+const inMode=()=>HM||RM;
+const vR=()=>RM?!!RM.L.showR:OPT.showR;                 // 研究關卡依題目決定要不要顯示電阻數值
 const hname=c=>HM&&LV[HM.i].c[c.id-1]?.[3];
 const acs=()=>HM?Math.cos(2*Math.PI*.4*time):1;     // 交流電：動畫中的電流方向來回改變
 const lvComps=L=>L.c.map(([t,x,y],k)=>({id:k+1,t,x,y,r:0,p:{}}));
@@ -1216,57 +1286,241 @@ const lvPack=(i,w)=>{const L=LV[i];return w||JSON.stringify({c:lvComps(L),w:lvWi
 let wcol='auto';
 function hWireCol(a,b){if(wcol!=='auto')return wcol;for(const [i,n] of[a,b])if(byId(i)?.t==='mains')return n?'black':'white';
   const live=S.w.find(w=>same(w.a,a)||same(w.b,a)||same(w.a,b)||same(w.b,b));if(live&&(live.col==='black'||live.col==='white'))return live.col;return['red','blue','yellow'][S.w.length%3];}
-function openLv(i){if(!HM)stash={s:pack(),h:hist,hi,ask:askNow,no:NB.open};else saveLv();if(NB.open)toggleNB(false);
-  HM={i,hint:0,res:null};document.body.classList.add('home');$('task').hidden=false;setAsk('');probe=null;hist=[];hi=-1;
-  let w=HP.w[i];try{unpack(lvPack(i,w));if(!lvOk(i))throw 0;}catch{unpack(lvPack(i));}
+function keepDesk(){if(HM)saveLv();else if(RM)saveR();else stash={s:pack(),h:hist,hi,ask:askNow,no:NB.open,nb:nbDesign(),nr:NB.rows};}
+function backDesk(){if(!inMode())return;if(HM)saveLv();else saveR();HM=RM=null;document.body.classList.remove('home','rsm','ropen');$('task').hidden=true;$('rs').hidden=true;probe=null;
+  NB.cols=[];NB.rows=[];nbLoad(stash.nb||{cols:[]},stash.nr);unpack(stash.s);hist=stash.h;hi=stash.hi;setAsk(stash.ask);btns();const no=stash.no;stash=null;store();userView=false;layout();toggleNB(!!no);fit();hint();}
+const lvOpen=i=>OPT.unlock||i===0||!!HP.done[LV[i-1].id]||!!HP.done[LV[i].id];
+function openLv(i){if(!lvOpen(i))return;keepDesk();if(RM){RM=null;document.body.classList.remove('rsm','ropen');$('rs').hidden=true;}HM=null;if(NB.open)toggleNB(false);
+  HM={i,ph:'wire',hint:0,msg:'',A:{v:[],r:[]}};document.body.classList.add('home');$('task').hidden=false;setAsk('');probe=null;hist=[];hi=-1;
+  const w=HP.w[LV[i].id];try{unpack(lvPack(i,w));if(!lvOk(i))throw 0;}catch{unpack(lvPack(i));}
   S.c.forEach(c=>{if(c.t==='mains')c.p.trip=false;});commit();userView=false;layout();fit();task();$('dLv').close();hint();}
 /* 存檔裡的裝置必須和關卡設計一致，只有電線和接點可以不同 */
 const lvOk=i=>LV[i].c.every(([t,x,y],k)=>{const c=byId(k+1);return c&&c.t===t&&c.x===x&&c.y===y;})&&S.c.every(c=>c.id<=LV[i].c.length||c.t==='node');
-const saveLv=()=>{if(HM)HP.w[HM.i]=pack();};
-function closeLv(){if(!HM)return;saveLv();HM=null;document.body.classList.remove('home');$('task').hidden=true;probe=null;unpack(stash.s);hist=stash.h;hi=stash.hi;setAsk(stash.ask);btns();store();userView=false;layout();fit();if(stash.no)toggleNB(true);stash=null;}
+const saveLv=()=>{if(HM)HP.w[LV[HM.i].id]=pack();};
 
-/* ---- 檢查：把所有開關的按法都試一遍 ---- */
-function checkLv(){const L=LV[HM.i],sw=L.c.map((c,k)=>[c,k]).filter(([c])=>HSW.includes(c[0])).map(([,k])=>byId(k+1)),loads=L.want.map(([k])=>byId(k+1)),M=byId(1),keep=[sw.map(c=>({...c.p})),M.p.trip];M.p.trip=false;
-  const st=[];for(let m=0;m<1<<sw.length;m++){const b=sw.map((c,k)=>m>>k&1);sw.forEach((c,k)=>{if(c.t==='h1')c.p.on=!!b[k];else c.p.pos=b[k];});solve(1/60);
-    // 從火線出發，只經過導線和接通的開關，能走到哪些接線柱
-    const live=new Set([M._n+1]);for(let g=1;g;){g=0;const go=(a,z)=>{if(live.has(a)!==live.has(z)){live.add(a);live.add(z);g=1;}};for(const w of S.w)go(w._b.a,w._b.b);for(const c of sw)for(const q of c._b)go(q.na,q.nb);}
-    st.push({b,short:live.has(M._n),V:loads.map(c=>Math.abs(c.V)),hot:loads.map(c=>live.has(c._n)||live.has(c._n+1))});}
-  sw.forEach((c,k)=>Object.assign(c.p,keep[0][k]));M.p.trip=keep[1];solve(1/60);
-  const nm=k=>L.c[k][3],on=v=>v>100,say=(s,k)=>sw.map((c,j)=>nm(c.id-1)+(c.t==='h1'?(s.b[j]?'開':'關'):(s.b[j]?'按下面':'按上面'))).join('、'),R=[];
-  const sh=st.find(s=>s.short);R.push([!sh,sh?'短路了：'+say(sh)+'時，火線沒有經過電器就接到中性線。':'不會短路']);
-  if(!sh)L.want.forEach(([k,how],q)=>{const V=st.map(s=>s.V[q]),name=nm(k),any=V.some(on),dim=V.some(v=>v>5&&v<=100);let ok,msg;
-      if(!any){ok=false;msg=dim?`「${name}」只分到 ${Math.round(Math.max(...V))} V，太暗了。是不是和別的電器串聯了？`:`「${name}」怎麼按都沒有電，火線到中性線的路還沒有接通。`;}
-      else if(how==='on'){ok=V.every(on);msg=ok?`「${name}」一直有電`:`「${name}」會跟著開關斷電，它應該一直有電。`;}
-      else if(how==='any'){const bad=sw.find((c,j)=>st.some((s,m)=>on(V[m])===on(V[m^(1<<j)])));ok=!bad;msg=ok?'每一個開關都能隨時改變燈的狀態':`有些情況下，按「${nm(bad.id-1)}」燈不會改變。`;}
-      else{const j=sw.findIndex(c=>c.id===how+1);const w=st.find((s,m)=>on(V[m])!==!!s.b[j]);ok=!w;msg=ok?`「${nm(how)}」能控制「${name}」`:`${say(w)}時，「${name}」${on(w.V[q])?'還有電，不應該有電':dim&&w.V[q]>5?'太暗，可能串聯了':'沒有電，應該要有電'}。`;}
-      R.push([ok,msg]);});
-  if(R.every(r=>r[0])){const q=L.want.findIndex(([,h],q)=>h!=='on'&&st.some(s=>!on(s.V[q])&&s.hot[q]));R.push([q<0,q<0?'關掉後，電器和火線是分開的，很安全':`關掉後，「${nm(L.want[q][0])}」還連著火線，換燈泡時可能觸電。開關要裝在火線這一邊。`]);}
-  const ok=R.every(r=>r[0]);HM.res={R,ok,tab:{h:[...sw.map(c=>nm(c.id-1)),...L.want.map(([k])=>nm(k))],r:st.map(s=>[...sw.map((c,j)=>c.t==='h1'?(s.b[j]?'開':'關'):(s.b[j]?'下':'上')),...s.V.map((v,q)=>s.short?'跳電':v>100?(loads[q].t==='hl'?'亮':loads[q].t==='hf'?'轉動':'有電'):v>5?'太弱':(loads[q].t==='hl'?'不亮':loads[q].t==='hf'?'不轉':'沒電'))])}};
-  HM.sig=JSON.stringify(S.w.map(w=>[w.a,w.b]));if(ok)HP.done[HM.i]=true;saveLv();store();task();need=true;return HM.res;}
+/* ---- 系統在背後把所有按法試一遍（真值表），用來核對學生的檢查和找出危險接法 ---- */
+const lvSw=()=>LV[HM.i].c.map((c,k)=>k+1).map(byId).filter(c=>HSW.includes(c.t));
+const swBits=()=>lvSw().reduce((m,c,k)=>m|((c.t==='h1'?c.p.on:c.p.pos)?1<<k:0),0);
+const setBits=m=>lvSw().forEach((c,k)=>{const b=m>>k&1;if(c.t==='h1')c.p.on=!!b;else c.p.pos=b;});
+function truth(){const L=LV[HM.i],sw=lvSw(),loads=L.want.map(([k])=>byId(k+1)),M=byId(1),b0=swBits(),t0=M.p.trip,st=[];M.p.trip=false;
+  for(let m=0;m<1<<sw.length;m++){setBits(m);solve(1/60);const live=new Set([M._n+1]);        // 從火線只經過導線和接通的開關能走到哪裡
+    for(let g=1;g;){g=0;const go=(a,z)=>{if(live.has(a)!==live.has(z)){live.add(a);live.add(z);g=1;}};for(const w of S.w)go(w._b.a,w._b.b);for(const c of sw)for(const q of c._b)go(q.na,q.nb);}
+    st.push({m,short:live.has(M._n),V:loads.map(c=>Math.abs(c.V)),hot:loads.map(c=>live.has(c._n)||live.has(c._n+1)),lw:S.w.map((w,i)=>live.has(w._b.a)?i:-1).filter(i=>i>=0)});}
+  setBits(b0);M.p.trip=t0;solve(1/60);return st;}
+const isOn=v=>v>100,wantOn=(how,m)=>how==='on'||!!(m>>lvSw().findIndex(c=>c.id===how+1)&1);
+const act=(t,on)=>t==='hl'?(on?'很亮':'不亮'):t==='hf'?(on?'轉動':'不轉'):(on?'有電':'沒電');
+/* 檢查清單：一般關卡列出每一種開關組合；「任何開關都能改變」的關卡，則一次按一個開關走完一圈 */
+function makeRows(){const L=LV[HM.i],sw=lvSw(),n=sw.length,tt=truth();HM.tt=tt;
+  if(L.want[0][1]==='any'){let m=swBits();const R=[];for(let k=0;k<1<<n;k++){let f=0;const q=k+1;while(!(q>>f&1))f++;f=Math.min(f,n-1);const to=m^1<<f;R.push({m:to,from:m,t:`按一下「${hname(sw[f])}」`,e:'燈的狀態有改變嗎？',real:isOn(tt[to].V[0])!==isOn(tt[m].V[0])&&!tt[to].short,seq:1});m=to;}HM.rows=R;HM.start=swBits();return;}
+  HM.rows=[...Array(1<<n).keys()].map(m=>({m,t:sw.map((c,k)=>`${n>1?hname(c):'開關'}「${m>>k&1?'開':'關'}」`).join('、'),e:L.want.map(([k,how])=>`${L.c[k][3]}${act(L.c[k][0],wantOn(how,m))}`).join('，'),real:!tt[m].short&&L.want.every(([,how],q)=>isOn(tt[m].V[q])===wantOn(how,m)&&(wantOn(how,m)||tt[m].V[q]<5))}));}
+const rowReady=i=>{const r=HM.rows[i],b=swBits();return b===r.m&&(!r.seq||i===0||HM.rows[i-1].a!==undefined);};
+function submitRows(){const R=HM.rows,bad=R.map((r,i)=>(r.a===true)!==r.real?i:-1).filter(i=>i>=0);
+  if(bad.length){for(const i of bad)if(!R[i].seq)R[i].a=undefined;if(R[0].seq){makeRows();HM.msg='你的紀錄和實際情形不完全一樣。請從第 1 項開始，再仔細看一次燈有沒有改變。';}else HM.msg=`第 ${bad.map(i=>i+1).join('、')} 項和實際情形不一樣，再按一次開關，仔細看清楚。`;return;}
+  if(R.some(r=>!r.real)){HM.ph='wire';HM.msg='!你檢查出問題了：'+(R[0].seq?'有些時候按了開關，燈卻沒有改變。':'第 '+R.map((r,i)=>r.real?0:i+1).filter(Boolean).join('、')+' 項不符合要求。')+(HM.tt.some(s=>s.V.some(v=>v>5&&v<=100))?'而且有電器沒有得到足夠的電壓。':'')+'回去看看電線要怎麼改。';return;}
+  const L=LV[HM.i],h=HM.tt.find(s=>L.want.some(([,how],q)=>how!=='on'&&!isOn(s.V[q])&&s.hot[q]));
+  if(h){const q=L.want.findIndex(([,how],q)=>how!=='on'&&!isOn(h.V[q])&&h.hot[q]);setBits(h.m);touch();HM.hot=h.lw;HM.ph='wire';HM.msg=`!!功能都對了，可是有一個眼睛看不出來的危險：現在「${L.c[L.want[q][0]][3]}」${L.c[L.want[q][0]][0]==='hf'?'沒有在轉':'沒有亮'}，卻還連著火線（圖上發紅光的電線）。這時候去碰它，就可能觸電！想想看，開關應該裝在哪一條線上？`;return;}
+  HM.ph='cloze';HM.msg='';HM.A={v:[],r:[]};}
+/* 電線一有變動，檢查就要重來 */
+function lvChanged(){if(!HM)return;const k=JSON.stringify(S.w.map(w=>[w.a,w.b]));if(HM.sig===undefined){HM.sig=k;return;}if(HM.sig===k)return;HM.sig=k;HM.hot=null;if(HM.ph!=='wire'||HM.msg){HM.msg=HM.ph==='check'||HM.ph==='cloze'?'電線改過了，接好後要重新檢查。':'';HM.ph='wire';task();}}
 
 /* ---- 任務面板 ---- */
-function task(){const L=LV[HM.i],r=HM.res,e=$('tkBody');$('tkT').textContent=`第 ${HM.i+1} 關　${L.n}`;
-  let h=`<p class="ms">${esc(L.m)}</p>`;
-  h+=`<div class="row2"><button id="tkGo">檢查配線</button>${r?.ok&&HM.i<LV.length-1?'<button id="tkNx">下一關</button>':''}</div>`;
-  if(r)h+=`<ul class="rs" style="margin-top:10px">${r.R.map(([ok,t])=>`<li class="${ok?'y':'x'}"><b>${ok?'✓':'✗'}</b><span>${esc(t)}</span></li>`).join('')}</ul>`+(r.ok?`<div class="win"><b>配線完成！</b>${esc(L.ok)}</div>`:'')+`<details${r.ok?' open':''}><summary>每一種按法的結果</summary><div class="scroll"><table><tr>${r.tab.h.map(t=>`<th>${esc(t)}</th>`).join('')}</tr>${r.tab.r.map(a=>`<tr>${a.map(t=>`<td class="${/^(亮|轉動|有電)$/.test(t)?'on':/跳電|太弱/.test(t)?'bad':''}">${t}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
-  if(HM.hint)h+='<ol class="hs">'+L.h.slice(0,HM.hint).map(t=>`<li>${esc(t)}</li>`).join('')+'</ol>';
-  h+=`<div class="row2 sm">${HM.hint<L.h.length?`<button id="tkH">${HM.hint?'再給一個提示':'給我提示'}</button>`:`<button id="tkS">看參考接法</button>`}<button id="tkR">${L.fix?'恢復原狀':'電線全部拆掉'}</button></div>`;
-  h+=`<div class="lab" style="margin-top:10px">電線顏色</div><div class="chips cw2">${[['auto','自動'],['black','黑'],['red','紅'],['white','白'],['blue','藍'],['yellow','黃']].map(([k,n])=>`<button data-w="${k}" aria-pressed="${wcol===k}">${n}</button>`).join('')}</div><p class="fine">台灣常見的習慣：黑色或紅色是火線，白色是中性線。</p>
-  <p class="fine warn2">真的電線不能自己拉。家庭配線要先關閉電源，並請合格的電匠施工，這裡只在電腦上練習。</p>`;e.innerHTML=h;}
-$('task').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!HM)return;const L=LV[HM.i];
-  if(b.dataset.w){wcol=b.dataset.w;task();}
-  else if(b.id==='tkGo'){const r=checkLv();if(r.ok)chime();$('tkBody').scrollTop=0;}
-  else if(b.id==='tkNx')openLv(HM.i+1);else if(b.id==='tkH'){HM.hint++;task();}
-  else if(b.id==='tkR'||b.id==='tkS'){const o={c:lvComps(L),w:b.id==='tkS'?lvWires(L.sol).map(w=>({...w,col:null})):lvWires(L.w||[])};unpack(JSON.stringify({c:o.c,w:[]}));S.w=[];for(const w of o.w){const z={a:w.a,b:w.b};if(w.col)z.col=w.col;else{const k=wcol;wcol='auto';z.col=hWireCol(w.a,w.b);wcol=k;}S.w.push(z);rewire(S,z);}HM.res=null;resetPh();touch();commit();task();userView=false;fit();}
-  else if(b.id==='tkX')closeLv();else if(b.id==='tkL')lvMenu();});
+const phases=[['wire','拉電線'],['check','自己檢查'],['cloze','想一想']];
+const msgBox=m=>m?`<div class="note2 ${m.startsWith('!!')?'dang':m[0]==='!'?'warn3':''}">${esc(m.replace(/^!+/,''))}</div>`:'';
+function task(){const L=LV[HM.i],e=$('tkBody'),dn=HP.done[L.id],p=HM.ph;$('tkT').textContent=`${L.g}　${L.n}`;
+  let h=`<ol class="ph">${phases.map(([k,n],i)=>`<li class="${p===k?'now':phases.findIndex(x=>x[0]===p)>i||p==='done'?'past':''}">${n}</li>`).join('')}</ol><p class="ms">${esc(L.m)}</p>`+msgBox(HM.msg);
+  if(p==='wire'){h+=`<div class="row2"><button id="tkGo">接好了，開始檢查</button>${dn&&HM.i<LV.length-1?'<button id="tkNx">下一關</button>':''}</div>`;
+    if(HM.hint)h+='<ol class="hs">'+L.h.slice(0,HM.hint).map(t=>`<li>${esc(t)}</li>`).join('')+'</ol>';
+    h+=`<div class="row2 sm">${HM.hint<L.h.length?`<button id="tkH">${HM.hint?'再給一個提示':'給我提示'}</button>`:`<button id="tkS">看參考接法</button>`}<button id="tkR">${L.fix?'恢復原狀':'電線全部拆掉'}</button></div>
+    <div class="lab" style="margin-top:10px">電線顏色</div><div class="chips cw2">${[['auto','自動'],['black','黑'],['red','紅'],['white','白'],['blue','藍'],['yellow','黃']].map(([k,n])=>`<button data-w="${k}" aria-pressed="${wcol===k}">${n}</button>`).join('')}</div><p class="fine">台灣常見的習慣：黑色或紅色是火線，白色是中性線。</p>`;}
+  if(p==='check'){const R=HM.rows,all=R.every(r=>r.a!==undefined),nx=R.findIndex(r=>r.a===undefined);
+    h+=`<p class="ms">${R[0].seq?'照順序按開關，每按一次就看看燈。':'把牆上的開關按成每一項寫的樣子，看看是不是真的這樣。'}</p><ol class="ck2">${R.map((r,i)=>{const rd=rowReady(i);return`<li class="${rd?'rd':''}${r.a!==undefined?' dn2':''}"><div><b>${esc(r.t)}</b><span>${r.seq?'':'應該：'}${esc(r.e)}</span></div><div class="yn"><button data-y="${i}" aria-pressed="${r.a===true}" ${rd?'':'disabled'}>${r.seq?'有改變':'符合'}</button><button data-n="${i}" aria-pressed="${r.a===false}" ${rd?'':'disabled'}>${r.seq?'沒改變':'不符合'}</button></div></li>`;}).join('')}</ol>
+    <p class="fine">${all?'每一項都檢查過了。':rowReady(nx)?`現在可以判斷第 ${nx+1} 項。`:R[0].seq&&swBits()!==(nx?R[nx-1].m:HM.start)?`開關的位置跑掉了，請先按回來${nx?`（第 ${nx} 項做完時的樣子）`:''}，或重新開始。`:R[0].seq?`請做第 ${nx+1} 項。`:'點牆上的開關，把它按成還沒檢查的那一項。'}</p>
+    <div class="row2"><button id="tkSub" ${all?'':'disabled'}>檢查完了</button><button id="tkBk">回去改電線</button>${R[0].seq?'<button id="tkRe">重新開始</button>':''}</div>`;}
+  if(p==='cloze'||p==='done'){h+=`<h3>${p==='done'?'這一關學到的':'把剛才的發現填完整'}</h3>`+(p==='done'?`<div class="win"><b>配線完成！</b>${esc(clozeText(L.cz))}</div>`:clozeHTML(L.cz,HM.A)+msgBox(clozeMsg(HM.A)));
+    h+=`<div class="row2">${p==='cloze'?'<button id="tkCz">對答案</button>':HM.i<LV.length-1?'<button id="tkNx">下一關</button>':'<button id="tkL2">回到關卡列表</button>'}</div>`;}
+  h+='<p class="fine warn2">真的電線不能自己拉。家庭配線要先關閉電源，並請合格的電匠施工，這裡只在電腦上練習。</p>';e.innerHTML=h;}
+$('task').addEventListener('change',e=>{const q=e.target.dataset.q;if(q!==undefined&&HM){HM.A.v[q]=e.target.value;HM.A.r[q]=undefined;e.target.className='';}});
+$('task').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!HM)return;const L=LV[HM.i],{w,y,n}=b.dataset;
+  if(w)wcol=w;
+  else if(y!==undefined||n!==undefined){const r=HM.rows[+(y??n)];r.a=y!==undefined;HM.msg='';}
+  else if(b.id==='tkGo'){if(!S.w.length){HM.msg='還沒有拉電線喔。';}else{byId(1).p.trip=false;touch();HM.sig=JSON.stringify(S.w.map(w=>[w.a,w.b]));HM.hot=null;HM.msg='';HM.ph='check';makeRows();}}
+  else if(b.id==='tkSub')submitRows();else if(b.id==='tkBk'){HM.ph='wire';HM.msg='';}else if(b.id==='tkRe'){makeRows();HM.msg='';}
+  else if(b.id==='tkCz'){if(clozeMark(L.cz,HM.A)){HM.ph='done';HP.done[L.id]=true;chime();}store();}
+  else if(b.id==='tkNx')return openLv(HM.i+1);else if(b.id==='tkH')HM.hint++;
+  else if(b.id==='tkR'||b.id==='tkS'){const o=b.id==='tkS'?lvWires(L.sol).map(w=>({...w,col:null})):lvWires(L.w||[]);unpack(JSON.stringify({c:lvComps(L),w:[]}));S.w=[];for(const w of o){const z={a:w.a,b:w.b};if(w.col)z.col=w.col;else{const k=wcol;wcol='auto';z.col=hWireCol(w.a,w.b);wcol=k;}S.w.push(z);rewire(S,z);}resetPh();touch();HM.msg='';commit();userView=false;fit();}
+  else if(b.id==='tkX')return backDesk();else if(b.id==='tkL'||b.id==='tkL2')return lvMenu('h');
+  task();if(!w&&!['tkH'].includes(b.id)&&y===undefined&&n===undefined)$('task').scrollTop=0;});
+/* 主迴圈會呼叫：檢查中跳電就中止；開關位置改變時更新可判斷的項目 */
+function lvTick(){if(!HM||HM.ph!=='check')return;if(byId(1).p.trip){HM.ph='wire';HM.msg='!跳電了！你的接法讓火線沒有經過電器就碰到中性線。找出是哪一條線，改好之後點電源箱恢復供電。';task();return;}const b=swBits();if(b!==HM.lb){HM.lb=b;task();}}
 const chime=()=>{if(!ac||!OPT.sound)return;[523,659,784].forEach((f,i)=>{const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.07,t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+.4);});};
+/* 危險示範：還連著火線的電線發紅光 */
+function drawHot(g){if(!HM?.hot)return;const a=.35+.3*Math.sin(performance.now()/220);g.lineCap='round';g.lineJoin='round';for(const i of HM.hot)if(S.w[i]?.path){tracePath(g,S.w[i].path);g.strokeStyle=`rgba(255,40,20,${a})`;g.lineWidth=24;g.stroke();}}
 function drawHouse(g){if(!HM)return;g.save();LV[HM.i].s(g);const b=LV[HM.i].big?[-480,-360,960,614]:[-480,-280,960,560];g.strokeStyle='#5d3a20';g.lineWidth=10;g.lineJoin='miter';g.strokeRect(...b);g.restore();}
 const houseBox=()=>LV[HM.i].big?{x:-490,y:-370,w:980,h:634}:{x:-490,y:-290,w:980,h:580};
 function hTerms(g){for(const c of S.c)if(c.t==='mains'){for(const [y,t] of[[-20,'火線'],[20,'中性線']]){const x=c.x+74,yy=c.y+y+(y<0?-17:17);g.font=`700 14px ${FONT}`;g.textAlign='left';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='#fffc';g.strokeText(t,x-22,yy);tx(g,t,x-22,yy,14,'#10231c','left');}}}
-function lvMenu(){const box=$('lvL');box.innerHTML='';const keepH=HM,keepS=S;LV.forEach((L,i)=>{const b=document.createElement('button');b.innerHTML='<canvas width="480" height="270"></canvas><span></span><small></small>';b.children[1].textContent=(HP.done[i]?'✓ ':'')+`${i+1}. ${L.n}`;b.children[2].textContent=L.t;if(HP.done[i])b.className='dn';b.onclick=()=>openLv(i);box.append(b);
-    const k=b.firstChild.getContext('2d');HM={i};S={c:lvComps(L).map(c=>({...c,no:1,p:Object.assign({},D[c.t].p,c.p)})),w:[]};const q=houseBox(),s=Math.min(480/q.w,270/q.h);k.fillStyle='#1d5b49';k.fillRect(0,0,480,270);k.setTransform(s,0,0,s,240-(q.x+q.w/2)*s,135-(q.y+q.h/2)*s);drawHouse(k);S.w=[];drawScene(k,S,{sym:false});});HM=keepH;S=keepS;touch();if(!$('dLv').open)$('dLv').showModal();}
-$('bHome').onclick=lvMenu;
-function hLoad(o){if(!o||typeof o!=='object')return;for(const i in o.done||{})if(LV[i]&&o.done[i]===true)HP.done[i]=true;for(const i in o.w||{})if(LV[i]&&typeof o.w[i]==='string'&&o.w[i].length<60000)HP.w[i]=o.w[i];}
+
+/* ---- 關卡選單 ---- */
+let tab='h';const LOCK='<svg viewBox="0 0 24 24" class="lk"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function card(o){const b=document.createElement('button');b.disabled=o.lock;b.className=(o.done?'dn ':'')+(o.lock?'lo':'');b.innerHTML='<canvas width="480" height="270"></canvas><span></span><small></small>';b.children[1].innerHTML=(o.lock?LOCK:'')+esc((o.done?'✓ ':'')+o.name);b.children[2].textContent=o.lock?o.why:o.sub;b.onclick=o.go;return b;}
+function thumb(cv,S0,box,pre,sym){const k=cv.getContext('2d'),keepS=S;S=S0;const q=box,s=Math.min(464/q.w,254/q.h);k.fillStyle='#1d5b49';k.fillRect(0,0,480,270);k.setTransform(s,0,0,s,240-(q.x+q.w/2)*s,135-(q.y+q.h/2)*s);pre?.(k);drawScene(k,S0,{sym:!!sym});S=keepS;}
+function lvMenu(t=tab){tab=t;const box=$('lvL');box.innerHTML='';press('tabH',t==='h');press('tabR',t==='r');$('lvIntro').textContent=t==='h'?'像水電師傅一樣工作：先拉好電線，再自己動手檢查，最後說明為什麼。過了一關，才會打開下一關。':'像科學家一樣工作：提出問題、設計實驗、測量、找出規律。先完成基礎關卡，就會打開對應的開放挑戰。';
+  const sec=(n,p)=>{const h=document.createElement('h3');h.textContent=n;const d=document.createElement('div');d.className='cards';box.append(h);if(p){const q=document.createElement('p');q.className='fine';q.textContent=p;box.append(q);}box.append(d);return d;};
+  if(t==='h'){const A=sec('基礎關卡'),keep=HM;let B=null;LV.forEach((L,i)=>{if(L.ext&&!B)B=sec('延伸挑戰');const lock=!lvOpen(i),b=card({name:`${L.g}　${L.n}`,sub:L.t,done:HP.done[L.id],lock,why:i?`先完成 ${LV[i-1].g}`:'',go:()=>openLv(i)});(B||A).append(b);HM={i};thumb(b.firstChild,{c:lvComps(L).map(c=>({...c,no:1,p:Object.assign({},D[c.t].p,c.p)})),w:[]},houseBox(),drawHouse);HM=keep;});}
+  else rMenu(sec);
+  touch();if(!$('dLv').open)$('dLv').showModal();}
+$('bHome').onclick=()=>lvMenu();$('tabH').onclick=()=>lvMenu('h');$('tabR').onclick=()=>lvMenu('r');
+let sure2=0;$('lvReset').onclick=()=>{const b=$('lvReset');if(!sure2){b.textContent='確定清除？所有關卡會重新開始';sure2=setTimeout(()=>{sure2=0;b.textContent='清除闖關紀錄';},3000);return;}clearTimeout(sure2);sure2=0;b.textContent='清除闖關紀錄';if(inMode())backDesk();HP={done:{},w:{}};RP={done:{},st:{}};store();lvMenu();};
+/* 讀回進度；舊版的關卡編號（0–7）換成新的 */
+const OLDID=['1a','2a','3a','4a','5a','6a','7','8'];
+function hLoad(o){if(!o||typeof o!=='object')return;const id=k=>LV.some(L=>L.id===k)&&!OLDID.includes(k)?k:o.v===2?k:OLDID[k];for(const i in o.done||{})if(o.done[i]===true&&LV.some(L=>L.id===id(i)))HP.done[id(i)]=true;for(const i in o.w||{})if(typeof o.w[i]==='string'&&o.w[i].length<60000&&LV.some(L=>L.id===id(i)))HP.w[id(i)]=o.w[i];}
+/* ========== 19. 科學研究關卡 ==========
+   基礎：電路先接好一部分，學生依步驟接電表、記錄、計算、看圖、下結論。
+   開放：只給問題，學生自己接電路、設計表格，再用證據回答。 */
+let RP={done:{},st:{}};
+/* ---- 判斷電路接法的小工具 ---- */
+const T1=(t,no=1)=>S.c.find(c=>c.t===t&&c.no===no);
+/* 用導線和安培計（電阻幾乎是零）連在一起的接線柱視為同一點 */
+function nets(){const m=new Map(),key=(c,i)=>c.id+'.'+i,f=k=>{while(m.has(k)&&m.get(k)!==k)k=m.get(k);return k;},u=(a,b)=>{a=f(a);b=f(b);if(a!==b)m.set(a,b);};for(const w of S.w)u(w.a.join('.'),w.b.join('.'));for(const c of S.c)if(c.t==='am'||c.t==='sw'&&c.p.on)u(key(c,0),key(c,1));return(c,i)=>f(key(c,i));}
+const across=(vm,a,i,b,j)=>{if(!vm||!a||!b)return false;const n=nets(),x=n(vm,0),y=n(vm,1),p=n(a,i),q=n(b,j);return x!==y&&(x===p&&y===q||x===q&&y===p);};
+const near2=(a,b,t=.03)=>Math.abs(Math.abs(a)-Math.abs(b))<=t*Math.max(Math.abs(b),1e-6);
+/* 先假設開關都接通，再檢查電流和電壓 */
+function live(fn){const k=S.c.filter(c=>c.t==='sw').map(c=>[c,c.p.on]);k.forEach(([c])=>c.p.on=true);solve(1/60);const r=fn();k.forEach(([c,v])=>c.p.on=v);solve(1/60);return r;}
+/* 步驟檢查：回傳 '' 表示通過，否則是給學生的提示 */
+const inSeries=(am,x)=>()=>live(()=>{const a=T1(...am),b=T1(...x);if(!wired(a,0)||!wired(a,1))return'安培計的兩端都要接上電線。';if(Math.abs(a.I)>20)return'短路了！安培計的電阻很小，不能直接接在電源兩端，要和用電器串聯。';if(Math.abs(b.I)<1e-4)return'還沒有電流通過'+cname(b)+'，檢查看看有沒有完整的路。';return near2(a.I,b.I)?'':'安培計量到的不是通過'+cname(b)+'的電流，再看看它是不是和'+cname(b)+'串聯。';});
+const parV=(vm,x,y=x)=>()=>live(()=>{const v=T1(...vm),a=T1(...x),b=T1(...y);if(!wired(v,0)||!wired(v,1))return cname(v)+'的兩端都要接上電線。';if(Math.abs(a.I)<1e-4)return'電流幾乎是零。伏特計的電阻很大，不能串聯在電路裡。';return across(v,a,0,b,1)?'':cname(v)+'的兩端，要分別接到'+(x===y||a===b?cname(a)+'的兩端。':cname(a)+'的一端和'+cname(b)+'的另一端。');});
+const colOf=k=>NB.cols.find(c=>c.key===k),val=(r,k)=>{const c=colOf(k);return c?cell(r,c):null;};
+/* 至少 n 筆有效資料，而且 k 欄的數值都不同 */
+const rowsN=(n,k,need)=>()=>{const good=NB.rows.filter(r=>need.every(q=>Math.abs(num(val(r,q)))>1e-6)),d=new Set(good.map(r=>String(val(r,k)))).size;return d>=n?'':good.length<NB.rows.length&&NB.rows.length?`有些紀錄的讀數是零，開關是不是沒有接通？目前有 ${d} 筆可以用，需要 ${n} 筆。`:NB.rows.length>d?`有些紀錄重複了，每次都要先改變${head(colOf(k)).replace(/（.*/,'')}。目前有 ${d} 筆不同的資料，需要 ${n} 筆。`:`目前有 ${d} 筆資料，還需要 ${n-d} 筆。`;};
+/* 學生自己算的電阻：和 V÷I 比對，容許 5% 的四捨五入誤差 */
+const calcR=(n,v='V',i='I')=>()=>{let ok=0,bad=[];NB.rows.forEach((r,k)=>{const V=Math.abs(num(val(r,v))),I=Math.abs(num(val(r,i))),R=num(val(r,'R'));if(!(I>1e-6))return;if(!Number.isFinite(R))return;Math.abs(R-V/I)<=.05*V/I?ok++:bad.push(k+1);});return bad.length?`第 ${bad.join('、')} 次的電阻算得不對。電阻 ＝ 電壓 ÷ 電流，電流的單位要用安培（A）。`:ok>=n?'':`還有 ${n-ok} 筆的電阻沒有算。算好後填進「電阻」那一欄。`;};
+const axes=(x,y)=>()=>{const a=colOf(x),b=colOf(y);return NB.x===a.id&&NB.y===b.id?'':NB.x===b.id&&NB.y===a.id?'橫軸和縱軸相反了。橫軸通常放操縱變因。':`在下面的關係圖，把橫軸選成「${a.name}」，縱軸選成「${b.name}」。`;};
+/* 欄位縮寫 */
+const fP=(key,role,name,unit,t,p,no=1)=>({key,role,name,unit,src:{k:'p',t,no,p}}),fI=(key,name='電流',no=1,role='y')=>({key,role,name,unit:'A',src:{k:'I',t:'am',no}}),fV=(key,name='電壓',no=1,role='y')=>({key,role,name,unit:'V',src:{k:'V',t:'vm',no}}),fR={key:'R',role:'n',name:'電阻',unit:'Ω',src:{k:'m'}};
+const LOOP=(x,p={},r='rw')=>[['supply',20,240,2,{V:3}],['am',-100,0],[r,120,0,0,p],['vm',120,-140]]; // 共用：電源＋安培計＋待測物＋還沒接的伏特計
+const LW=[[0,1,1,0],[1,1,2,0],[2,1,0,0]],RODL=[['battery',20,240,2],['am',-100,0],['rw',120,0],['vm',120,-140]];
+const BL=[
+ {id:'b1',n:'燈泡的電阻有多大？',t:'安培計、伏特計的接法',q:'一顆電池、一顆燈泡，怎麼知道燈泡的電阻有多大？',adj:{},
+  c:[['battery',20,240,2],['sw',-180,0],['am',0,0],['bulb',200,0],['vm',200,-140]],w:[[0,1,1,0],[3,1,0,0]],cols:[fV('V'),fI('I'),fR],
+  st:[['電池、開關和燈泡已經擺好，但是中間斷開了。用電線把安培計**串聯**進電路，讓電流先經過安培計，再經過燈泡。',inSeries(['am'],['bulb'])],
+   ['把伏特計**並聯**在燈泡兩端，測量燈泡兩端的電壓（也叫電位差）。',parV(['vm'],['bulb'])],
+   ['按下開關讓燈泡發亮，再按「紀錄」，把讀數記進表格。',rowsN(1,'V',['V','I'])],
+   ['算算看：電阻 ＝ 電壓 ÷ 電流。把答案填進表格的「電阻」欄。',calcR(1)]],
+  cz:'安培計要和燈泡{串聯|並聯}，因為它的電阻{很小|很大}，不會影響原來的電流；伏特計要和燈泡{並聯|串聯}，因為它的電阻{很大|很小}，幾乎沒有電流通過。這顆燈泡的電阻是 {10|1.5|0.15} Ω。'},
+ {id:'b2',n:'電壓變大，電流會怎麼變？',t:'歐姆定律',q:'同一個電阻器，兩端的電壓變成 2 倍時，電流和電阻會怎麼變？',adj:{supply:['V']},chart:1,
+  c:[['supply',20,240,2,{V:1}],['am',-100,0],['res',120,0,0,{R:20,hide:true}],['vm',120,-140]],w:LW,cols:[fV('V','電壓',1,'x'),fI('I'),fR],
+  st:[['伏特計還沒接上。把它並聯在電阻器兩端。',parV(['vm'],['res'])],
+   ['點一下電源供應器，改變它的電壓。每改變一次就按「紀錄」，至少記錄 **4 種**不同的電壓。',rowsN(4,'V',['V','I'])],
+   ['算出每一次的電阻，至少算 3 筆，比比看有什麼發現。',calcR(3)],
+   ['看關係圖：橫軸選「電壓」，縱軸選「電流」。這些點排成什麼形狀？',axes('V','I')]],
+  cz:'電壓變成 2 倍時，電流變成{2 倍|一半|4 倍}，關係圖是一條通過原點的{直線|曲線}，表示電流和電壓成{正比|反比}。電阻則{不隨電壓改變|隨電壓變大|隨電壓變小}，這樣的電阻叫做歐姆電阻。'},
+ {id:'b3',n:'電池接兩顆，電壓會加倍嗎？',t:'電池的串聯與並聯',q:'兩顆電池有串聯和並聯兩種接法，燈泡得到的電壓一樣嗎？',adj:{},
+  c:[['battery',20,240,2],['am',-100,0],['bulb',120,0],['vm',120,-140]],w:[[0,1,1,0],[1,1,2,0],[2,1,0,0],[3,0,2,0],[3,1,2,1]],cols:[{key:'K',role:'x',name:'電池的接法',unit:'',src:{k:'m'},auto:1},fV('V'),fI('I')],
+  st:[['先看**一顆電池**：電路已經接好了，直接按「紀錄」。',()=>rowTag('一顆',1.5),'一顆'],
+   ['換成**兩顆電池串聯**。中間少了一條線：把一顆的正極接到另一顆的負極，再按「紀錄」。',()=>rowTag('串聯',3)||'','串聯',{c:[['battery',-80,240,2],['battery',140,240,2],['am',-100,0],['bulb',120,0],['vm',120,-140]],w:[[0,1,2,0],[2,1,3,0],[3,1,1,0],[4,0,3,0],[4,1,3,1]]}],
+   ['換成**兩顆電池並聯**。把下面那顆電池也接上去：正極接正極，負極接負極，再按「紀錄」。',()=>{const e=live(()=>{const a=T1('battery',1),b=T1('battery',2);return wired(b,0)&&wired(b,1)&&a.I>1e-3&&b.I>1e-3?'':'兩顆電池都要供電：正極接正極，負極接負極。';});return e||rowTag('並聯',1.5);},'並聯',{c:[['battery',20,200,2],['battery',20,320,2],['am',-100,0],['bulb',120,0],['vm',120,-140]],w:[[0,1,2,0],[2,1,3,0],[3,1,0,0],[4,0,3,0],[4,1,3,1]]}]],
+  cz:'電池串聯時，總電壓是各電池電壓的{總和|平均|差}，所以燈泡{比較亮|比較暗|一樣亮}。電池並聯時，總電壓和一顆電池{相同|相加}，但是每顆電池分擔的電流{比較少|比較多}，所以可以用得比較久。'},
+ {id:'b4',n:'串聯時，電壓怎麼分？',t:'串聯電路',q:'10 Ω 和 20 Ω 的電阻器串聯，誰分到的電壓比較大？電流又是如何？',adj:{supply:['V']},showR:1,
+  c:[['supply',40,240,2,{V:3}],['am',-180,0],['res',20,0,0,{R:10}],['res',220,0,0,{R:20}],['vm',20,-140],['vm',220,-140],['vm',120,-280]],w:[[0,1,1,0],[1,1,2,0],[2,1,3,0],[3,1,0,0],[4,0,2,0],[4,1,2,1]],
+  cols:[fP('S','x','電源電壓','V','supply','V'),fV('V1','10 Ω 的電壓',1),fV('V2','20 Ω 的電壓',2),fV('V','總電壓',3),fI('I')],
+  st:[['伏特計 1 已經量好 10 Ω。請把**伏特計 2** 並聯在 20 Ω 的電阻器兩端。',parV(['vm',2],['res',2])],
+   ['把**伏特計 3** 接在兩個電阻器的最外側兩端，測量總電壓。',parV(['vm',3],['res',1],['res',2])],
+   ['改變電源電壓，至少記錄 **3 次**。注意看三個電壓之間的關係。',rowsN(3,'S',['V1','V2','V','I'])]],
+  cz:'串聯時，通過兩個電阻器的電流{相同|不同}。兩個電阻器的電壓加起來{等於|大於|小於}總電壓。20 Ω 分到的電壓總是 10 Ω 的{2 倍|一半|1 倍}，所以串聯時，電壓（電位差）和電阻成{正比|反比}。'},
+ {id:'b5',n:'並聯時，電流怎麼分？',t:'並聯電路',q:'10 Ω 和 20 Ω 的電阻器並聯，誰通過的電流比較大？',adj:{supply:['V']},showR:1,
+  c:[['supply',60,280,2,{V:3}],['am',0,0],['res',200,0,0,{R:10}],['am',0,130],['res',200,130,0,{R:20}],['am',-200,180,3],['vm',200,-130]],w:[[0,1,5,0],[5,1,1,0],[1,1,2,0],[2,1,0,0],[6,0,2,0],[6,1,2,1]],
+  cols:[fP('S','x','電源電壓','V','supply','V'),fV('V'),fI('I1','10 Ω 的電流',1),fI('I2','20 Ω 的電流',2),fI('I','總電流',3)],
+  st:[['10 Ω 這條支路已經接好了。請接上 20 Ω 的支路：安培計 2 和 20 Ω 串聯，整條支路再和 10 Ω 並聯。',()=>live(()=>{const a=T1('am',2),r=T1('res',2),r1=T1('res',1);if(S.c.some(c=>c.t==='am'&&Math.abs(c.I)>20))return'短路了！有一條路沒有經過電阻器。';if(Math.abs(r.I)<1e-4)return'20 Ω 還沒有電流，支路的兩端都要接回主要的電路。';if(!near2(a.I,r.I))return'安培計 2 要和 20 Ω 串聯。';return near2(r.V,r1.V,.01)?'':'20 Ω 兩端的電壓應該和 10 Ω 相同，看看是不是接成串聯了。';})],
+   ['改變電源電壓，至少記錄 **3 次**。注意看三個電流之間的關係。',rowsN(3,'S',['V','I1','I2','I'])]],
+  cz:'並聯時，兩個電阻器兩端的電壓{相同|不同}。兩條支路的電流加起來{等於|大於|小於}總電流。10 Ω 的電流總是 20 Ω 的{2 倍|一半|1 倍}，所以並聯時，電流和電阻成{反比|正比}。'},
+ {id:'b6',n:'越長的導體，電阻越大嗎？',t:'電阻與長度',q:'用同一種鎳鉻絲，只改變長度，電阻會怎麼變？',adj:{rw:['L']},chart:1,
+  c:RODL.map(a=>a.slice()),w:LW,cols:[fP('L','x','長度','cm','rw','L'),fV('V'),fI('I'),fR],
+  st:[['把伏特計並聯在鎳鉻絲兩端。',parV(['vm'],['rw'])],
+   ['點一下導體棒改變長度，至少記錄 **4 種**長度。材料、截面積、溫度都保持不變。',rowsN(4,'L',['V','I'])],
+   ['算出每一次的電阻，至少算 4 筆。',calcR(4)],
+   ['看關係圖：橫軸選「長度」，縱軸選「電阻」。',axes('L','R')]],
+  cz:'這個實驗的操縱變因是{長度|電阻|截面積}，要保持不變的是{材料、截面積和溫度|電壓和電流|長度和電阻}。長度變成 2 倍時，電阻變成{2 倍|一半|4 倍}，關係圖是通過原點的{直線|曲線}，所以電阻和長度成{正比|反比}。'},
+ {id:'b7',n:'越粗的導體，電阻越大嗎？',t:'電阻與截面積',q:'長度不變，把鎳鉻絲換成比較粗的，電阻會怎麼變？',adj:{rw:['A']},chart:1,
+  c:RODL.map(a=>a.slice()),w:LW,cols:[fP('A','x','截面積','mm²','rw','A'),fV('V'),fI('I'),fR,{key:'X',role:'n',name:'截面積 × 電阻',unit:'',src:{k:'calc',op:'*',a:'A',b:'R'}}],
+  st:[['把伏特計並聯在鎳鉻絲兩端。',parV(['vm'],['rw'])],
+   ['點一下導體棒改變截面積，至少記錄 **4 種**粗細。',rowsN(4,'A',['V','I'])],
+   ['算出每一次的電阻，至少算 4 筆。最後一欄會自動算出「截面積 × 電阻」，看看它有什麼特別。',calcR(4)],
+   ['看關係圖：橫軸選「截面積」，縱軸選「電阻」。和上一關的圖比一比。',axes('A','R')]],
+  cz:'截面積變成 2 倍時，電阻變成{一半|2 倍|不變}。「截面積 × 電阻」的結果{幾乎不變|越來越大|越來越小}，關係圖是一條{曲線|通過原點的直線}，所以電阻和截面積成{反比|正比}。就像馬路變寬，同時通過的{電子|離子|電池}變多了。'},
+ {id:'b8',n:'換一種材料，電阻一樣嗎？',t:'電阻與材料',q:'長度和粗細都相同，不同的材料，電阻會一樣嗎？',adj:{rw:['m']},chart:1,
+  c:[['battery',20,240,2],['am',-100,0],['rw',120,0,0,{L:1,A:.05}],['vm',120,-140]],w:LW,cols:[fP('M','x','材料','','rw','m'),fV('V'),fI('I'),fR],
+  st:[['把伏特計並聯在導體棒兩端。',parV(['vm'],['rw'])],
+   ['點一下導體棒換材料，至少記錄 **4 種**會導電的材料。也試試看玻璃棒，會發生什麼事？',rowsN(4,'M',['V','I'])],
+   ['算出電阻，至少算 4 種材料。',calcR(4)],
+   ['看關係圖：橫軸選「材料」，縱軸選「電阻」。',axes('M','R')]],
+  cz:'長度和粗細都相同時，不同材料的電阻{不同|相同}。電線用銅來做，因為它的電阻{小|大}，比較不會浪費電能。電熱器需要發熱，常用電阻較大的{鎳鉻絲|銅線|玻璃棒}。玻璃幾乎沒有電流通過，是{絕緣體|導體|歐姆電阻}。'}];
+
+/* 開放挑戰：pre=先完成哪一關；ans=選項（第一個正確）或數值；ev=證據檢查 */
+const hasV=()=>NB.cols.some(c=>c.src.k==='V'),hasI=()=>NB.cols.some(c=>c.src.k==='I'),xs=()=>NB.cols.filter(c=>c.role==='x'),ys=()=>NB.cols.filter(c=>c.role==='y');
+const E={vi:['量了電壓，也量了電流',()=>hasV()&&hasI()&&NB.rows.length>0],xy:['表格裡有操縱變因和應變變因',()=>xs().length>0&&ys().length>0],n:k=>[`至少記錄 ${k} 筆資料`,()=>NB.rows.length>=k],
+  vary:k=>[`操縱變因至少試過 ${k} 種`,()=>xs().some(c=>new Set(NB.rows.map(r=>String(cell(r,c)))).size>=k)],fair:['一次只改變一個變因',()=>NB.rows.length>1&&!changed().length&&xs().filter(c=>new Set(NB.rows.map(r=>String(cell(r,c)))).size>1).length<2]};
+const OL2=[
+ {id:'o1',pre:'b1',n:'神祕的電阻',t:'測量與計算',q:'桌上這個電阻器沒有標示。它的電阻是多少歐姆？',goal:'桌上只有這個神祕的電阻器，其他器材自己從元件盤拿。',num:['電阻是',' Ω',.05],c:()=>[['res',60,0,0,{R:[12,15,18,24,30,36,45][Math.random()*7|0],hide:true}]],ev:[E.vi],
+  h:['需要知道哪兩個量，才能算出電阻？','接一個電源，再加上安培計和伏特計。哪一個要串聯、哪一個要並聯？'],ok:'只要量出電壓和電流，就能算出任何一個電阻器的電阻。科學家和工程師就是這樣檢查元件的。'},
+ {id:'o2',pre:'b4',n:'串聯後的總電阻',t:'總電阻',q:'把兩個電阻器串聯起來，看成一個大電阻，總電阻和原來兩個電阻有什麼關係？',goal:'自己選兩個電阻器，設計電路測量總電阻。換不同的電阻器再試一次，看看規律是不是一樣。',showR:1,ans:['等於兩個電阻相加','等於兩個電阻相減','介於兩個電阻之間','比兩個電阻都小'],ev:[E.vi,E.n(2)],
+  h:['總電阻 ＝ 總電壓 ÷ 總電流。伏特計要接在哪兩端，才是總電壓？','試試 10 Ω 和 20 Ω，再試試別的組合。用「其他欄位」的計算功能，可以直接算出電壓 ÷ 電流。'],ok:'串聯就像把導體接得更長，電子要通過的路變長了，所以總電阻等於各電阻相加。'},
+ {id:'o3',pre:'b5',n:'並聯後的總電阻',t:'總電阻',q:'電阻器並聯得越多，總電阻會變大還是變小？和原來的電阻比起來呢？',goal:'自己接出並聯電路，測量總電阻。可以試試再多並聯一個。',showR:1,ans:['變小，比其中最小的電阻還小','變大，等於全部相加','不變，和其中最大的一樣','變小，但是介於兩個電阻之間'],ev:[E.vi,E.n(2)],
+  h:['總電流要在哪裡量？安培計要放在分岔之前。','先量只有一個電阻器的情形，再並聯第二個、第三個，比較總電流怎麼變。'],ok:'並聯就像把導體變粗，電子多了幾條路可以走，所以總電阻變小，而且比其中最小的還小。家裡同時用的電器越多，總電阻越小、總電流越大，就是這個道理。'},
+ {id:'o4',pre:'b7',n:'訂做 4.4 Ω 的鎳鉻絲',t:'應用設計',q:'小型電熱器需要一條電阻剛好 4.4 Ω 的鎳鉻絲。你會用多長、多粗的？',goal:'用導體棒做出來，並用電表證明它真的是 4.4 Ω（誤差 5% 以內）。',ev:[['桌上有一條符合的鎳鉻絲',()=>S.c.some(c=>c.t==='rw'&&c.p.m==='nc'&&Math.abs(wireR('nc',c.p.L,c.p.A,c.p.Tc)-4.4)<=.22)],['有電壓和電流的紀錄可以證明',()=>{const v=NB.cols.find(c=>c.src.k==='V'),i=NB.cols.find(c=>c.src.k==='I');return!!v&&!!i&&NB.rows.some(r=>{const I=Math.abs(num(cell(r,i)))*(i.unit==='mA'?.001:1);return I>0&&Math.abs(Math.abs(num(cell(r,v)))/I-4.4)<=.25;});}]],
+  h:['先量預設的那一條是幾歐姆，再決定要變長還是變短、變粗還是變細。','長度和電阻成正比，截面積和電阻成反比。先固定一個，只調另一個。'],ok:'答案不只一種：細的就用短一點，粗的就用長一點。工程師會再考慮材料的價錢和能不能承受這麼大的電流。'},
+ {id:'o5',pre:'b5',ext:1,n:'一亮兩暗',t:'延伸：串並聯混合',q:'三個完全相同的燈泡，要怎麼接，才會有一個最亮，另外兩個比較暗、而且一樣暗？',goal:'自己接出來，三個燈泡都要亮。',c:()=>[['battery',-60,240,2],['battery',120,240,2],['bulb',-160,0],['bulb',60,0],['bulb',60,-160]],ev:[['三個燈泡都有亮',()=>live(()=>{const b=S.c.filter(c=>c.t==='bulb');return b.length===3&&b.every(c=>!c.p.burn&&Math.abs(c.I)>.01);})],['一個最亮，另外兩個一樣暗',()=>live(()=>{const b=S.c.filter(c=>c.t==='bulb').map(c=>Math.abs(c.I)*Math.sqrt(c.p.R)).sort((a,b)=>b-a);return b.length===3&&near2(b[1],b[2],.02)&&b[0]>b[1]*1.3;})],['三個燈泡的規格相同',()=>new Set(S.c.filter(c=>c.t==='bulb').map(c=>c.p.R)).size===1]],
+  h:['比較亮的那一個，通過的電流要比較大。哪裡的電流會是另外兩個的總和？','把兩個燈泡並聯，再和第三個串聯。或者，兩個串聯後再和第三個並聯，也可以喔。'],ok:'有兩種接法都做得到。電流分成兩條路的地方，燈泡就會比較暗。你能說出另一種接法嗎？'},
+ {id:'o6',pre:'b8',ext:1,n:'溫度會改變電阻嗎？',t:'延伸：電阻與溫度',q:'把鐵絲和鎳鉻絲加熱，誰的電阻變化比較大？',goal:'自己設計實驗，比較兩種材料在不同溫度下的電阻。',ans:['鐵絲的變化比較大','鎳鉻絲的變化比較大','兩種一樣大','兩種都不會改變'],ev:[E.vi,['兩種材料都測過，而且每種至少試了 2 個溫度',()=>{const g={};for(const r of NB.rows)for(const k in r.s||{}){const m=k.match(/^rw\|(\d+)\|m$/);if(m)(g[r.s[k]]=g[r.s[k]]||new Set()).add(r.s[`rw|${m[1]}|Tc`]);}return['鐵絲','鎳鉻絲'].every(n=>g[n]?.size>1);}]],
+  h:['導體棒可以調整材料和溫度。比較時，長度和粗細要怎麼樣才公平？','鐵絲的電阻很小，可以選長一點、細一點的，電流才不會太大。'],ok:'溫度升高時，金屬離子振動得更厲害，電子更容易被撞偏，所以鐵絲的電阻明顯變大。鎳鉻合金本來排列就不整齊，影響很小，所以適合做電熱器。'},
+ {id:'o7',pre:'b2',ext:1,n:'LED 是歐姆電阻嗎？',t:'延伸：非歐姆元件',q:'慢慢增加電壓，通過 LED 的電流會和電壓成正比嗎？',goal:'記得串聯一個電阻器保護 LED。測量 LED 兩端的電壓和通過的電流，畫出關係圖。',ans:['不成正比，所以不是歐姆電阻','成正比，所以是歐姆電阻','成反比，所以是歐姆電阻','電流一直都是零'],ev:[E.vi,E.n(5),['電源電壓試過低的，也試過高的（有不亮，也有亮）',()=>{const i=NB.cols.find(c=>c.src.k==='I');if(!i)return false;const v=NB.rows.map(r=>Math.abs(num(cell(r,i))));return v.some(x=>x<1e-3)&&v.some(x=>x>(i.unit==='mA'?1:.001));}],['LED 沒有燒壞',()=>S.c.some(c=>c.t==='led')&&!S.c.some(c=>c.t==='led'&&c.p.burn)]],
+  h:['用電源供應器，從 0.5 V 開始，每次增加 0.5 V。電阻器可以選 100 Ω 左右。','LED 有方向性。如果一直不亮，試著把它旋轉半圈。'],ok:'LED 要超過一定的電壓才會導通，之後電流很快變大。電壓和電流不成正比，所以不是歐姆電阻。'}];
+
+/* ---- 進入關卡 ---- */
+const rAll=()=>[...BL,...OL2],rById=id=>rAll().find(L=>L.id===id),isB=L=>L.id[0]==='b';
+const rOpen=L=>OPT.unlock||!!RP.done[L.id]||(isB(L)?L===BL[0]||!!RP.done[BL[BL.indexOf(L)-1].id]:!!RP.done[L.pre]);
+const mkPack=(c,w=[])=>{const n={};return JSON.stringify({c:c.map(([t,x,y,r=0,p={}],k)=>({id:k+1,no:n[t]=(n[t]||0)+1,t,x,y,r,p})),w:w.map(([a,b,c1,d],k)=>{const f=(i,j)=>{const t=c[i][0];return t==='battery'||t==='supply'?(j?'red':'black'):0;},p=[f(a,b),f(c1,d)].filter(Boolean);return{a:[a+1,b],b:[c1+1,d],col:p.length===1?p[0]:['yellow','blue','white','orange'][k%4]};})});};
+function rowTag(tag,V){const r=NB.rows.filter(r=>val(r,'K')===tag);if(!r.length)return'接好以後，記得按「紀錄」。';return r.some(q=>near2(num(val(q,'V')),V,.05))?'':tag==='串聯'?'電壓沒有變大。是不是兩顆電池的方向相反，互相抵消了？改好後再紀錄一次。':'這一筆的電壓不太對，檢查電路後再紀錄一次。';}
+function openR(id){const L=rById(id);if(!L||!rOpen(L))return;keepDesk();if(HM){HM=null;document.body.classList.remove('home');$('task').hidden=true;}RM=null;probe=null;
+  const s=RP.st[id]||{};RM={L,id,step:s.step||0,A:s.A||{v:[],r:[]},msg:'',hint:s.hint||0,an:s.an||'',why:s.why||'',dn:!!RP.done[id],ph:s.ph||''};document.body.classList.add('rsm');document.body.classList.toggle('ropen',!isB(L));
+  setAsk('');hist=[];hi=-1;NB.cols=[];NB.rows=[];NB.x=NB.y=NB.g='';NB.fit=false;
+  try{if(!s.p)throw 0;unpack(s.p);}catch{rStart();}
+  if(isB(L)){NB.cols=L.cols.map((c,i)=>({...c,id:i+1,src:{...c.src}}));for(const c of NB.cols)if(c.src.k==='calc'){c.src.a=colOf(c.src.a).id;c.src.b=colOf(c.src.b).id;}ncid=NB.cols.length+1;if(s.nr)nbRows(s.nr);if(s.ax){NB.x=s.ax[0];NB.y=s.ax[1];NB.fit=s.ax[2];}else{NB.x=NB.cols[1].id;NB.y=NB.cols[0].id;}}
+  else if(s.nb)nbLoad(s.nb,s.nr);
+  commit();$('rs').hidden=false;layout();toggleNB(true);renderRS();$('nb').scrollTop=0;$('dLv').close();userView=false;fit();hint();}
+const nbRows=r=>{const c=NB.cols;nbLoad({cols:c,x:NB.x,y:NB.y,g:'',fit:NB.fit},r);NB.cols=c;renderNB();};
+/* 載入這一步需要的電路：有些步驟會換成另一個接了一半的電路 */
+function rStart(){const L=RM.L;let d={c:typeof L.c==='function'?L.c():L.c||[],w:L.w||[]};if(isB(L))for(let i=0;i<=RM.step&&i<L.st.length;i++)if(L.st[i][3])d=L.st[i][3];unpack(mkPack(d.c,d.w));}
+function saveR(){if(!RM)return;RP.st[RM.id]={p:pack(),step:RM.step,A:RM.A,hint:RM.hint,an:RM.an,why:RM.why,ph:RM.ph,nr:NB.rows,nb:isB(RM.L)?undefined:nbDesign(),ax:[NB.x,NB.y,NB.fit]};}
+
+/* ---- 研究面板（放在記錄簿最上面） ---- */
+const bold=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function renderRS(){if(!RM)return;const L=RM.L,B=isB(L);$('rsT').textContent=(B?`基礎 ${BL.indexOf(L)+1}　`:L.ext?'延伸挑戰　':'開放挑戰　')+L.n;let h=`<p class="rq">${esc(L.q)}</p>`;
+  if(B){const n=L.st.length,fin=RM.step>=n;h+='<ol class="stp">'+L.st.map(([t],i)=>`<li class="${i<RM.step?'past':i===RM.step?'now':''}">${bold(t)}${i===RM.step?msgBox(RM.msg)+`<div class="row2">${t.includes('「紀錄」')||t.includes('至少記錄')?`<button data-r="rec">紀錄（已有 ${NB.rows.length} 筆）</button>`:''}<button data-r="ok" class="go">完成這一步</button></div><button data-r="re" class="lnk">重新擺放電路</button>`:''}</li>`).join('')+`<li class="${fin?RM.dn&&RM.ph==='done'?'past':'now':''}">下結論</li></ol>`;
+    if(fin)h+=RM.ph==='done'?`<div class="win"><b>完成！</b>${esc(clozeText(L.cz))}</div>`+rNext()+'<div class="row2 sm"><button data-r="re">再做一次</button></div>':clozeHTML(L.cz,RM.A)+msgBox(clozeMsg(RM.A))+'<div class="row2"><button data-r="cz" class="go">對答案</button></div>';}
+  else{h+=`<p class="ms">${esc(L.goal)}</p>`;if(RM.hint)h+='<ol class="hs">'+L.h.slice(0,RM.hint).map(t=>`<li>${esc(t)}</li>`).join('')+'</ol>';
+    h+=`<div class="row2 sm">${RM.hint<L.h.length?`<button data-r="h">${RM.hint?'再給一個提示':'給我提示'}</button>`:''}<button data-r="re">清空重來</button></div>`;
+    h+='<h3>我的結論</h3>';if(L.num)h+=`<label class="numb">${esc(L.num[0])}<input id="rsN" inputmode="decimal" value="${esc(RM.an)}">${esc(L.num[1])}</label>`;
+    if(L.ans){const k=hash(L.id)%L.ans.length;h+='<div class="opts2">'+[...L.ans.slice(k),...L.ans.slice(0,k)].map(a=>`<label class="sw"><input type="radio" name="rsA" value="${esc(a)}"${RM.an===a?' checked':''}>${esc(a)}</label>`).join('')+'</div>';}
+    h+=`<label class="lab" for="rsW">我的證據和理由</label><textarea id="rsW" rows="3" placeholder="用你記錄的數據說明，例如：當……時，……">${esc(RM.why)}</textarea>`;
+    if(RM.res)h+=`<ul class="rs2">${RM.res.map(([t,o])=>`<li class="${o?'y':'x'}"><b>${o?'✓':'✗'}</b><span>${esc(t)}</span></li>`).join('')}</ul>`;
+    h+=RM.ph==='done'?`<div class="win"><b>完成！</b>${esc(L.ok)}</div><div class="row2"><button data-r="copy">複製我的研究報告</button></div>`+rNext():'<div class="row2"><button data-r="sub" class="go">提出結論</button></div>';}
+  $('rsB').innerHTML=h;}
+const rNext=()=>{const L=RM.L,i=BL.indexOf(L),o=OL2.filter(z=>z.pre===L.id);let h='<div class="row2">';if(i>=0&&i<BL.length-1)h+=`<button data-go="${BL[i+1].id}" class="go">下一個基礎關卡</button>`;h+='</div>';if(o.length)h+='<p class="fine">解鎖了開放挑戰：</p><div class="chips">'+o.map(z=>`<button data-go="${z.id}">${esc(z.n)}</button>`).join('')+'</div>';if(i<0)h='<div class="row2"><button data-r="menu">回到關卡列表</button></div>';return h;};
+$('rs').addEventListener('change',e=>{if(!RM)return;const q=e.target.dataset.q;if(q!==undefined){RM.A.v[q]=e.target.value;RM.A.r[q]=undefined;e.target.className='';}if(e.target.name==='rsA'){RM.an=e.target.value;RM.res=null;}store();});
+$('rs').addEventListener('input',e=>{if(!RM)return;if(e.target.id==='rsN')RM.an=e.target.value;if(e.target.id==='rsW')RM.why=e.target.value;});
+$('rs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!RM)return;const L=RM.L,r=b.dataset.r;if(b.dataset.go)return openR(b.dataset.go);
+  if(b.id==='rsX')return backDesk();if(b.id==='rsL'||r==='menu')return lvMenu('r');
+  if(r==='ok'){solve(1/60);const m=L.st[RM.step][1]();touch();if(m)RM.msg='!'+m;else{RM.msg='';RM.step++;clack();if(L.st[RM.step]?.[3]){rStart();commit();userView=false;fit();}}}
+  else if(r==='re'){if(!isB(L)){NB.cols=[];NB.rows=[];RM.res=null;RM.ph='';RM.an=RM.why='';}else if(RM.ph==='done'){RM.step=0;RM.ph='';RM.A={v:[],r:[]};NB.rows=[];}const keep=L.num&&S.c.find(c=>c.p.hide)?.p.R;rStart();if(keep){const c=S.c.find(c=>c.p.hide);if(c)c.p.R=keep;}RM.msg='';commit();renderNB();userView=false;fit();}
+  else if(r==='rec'){$('nbRec').click();return;}
+  else if(r==='h')RM.hint++;
+  else if(r==='cz'){if(clozeMark(L.cz,RM.A)){RM.ph='done';RM.dn=RP.done[L.id]=true;chime();}}
+  else if(r==='sub'){solve(1/60);const R=L.ev.map(([t,f])=>[t,!!f()]);if(L.num){const t=S.c.find(c=>c.p.hide),v=parseFloat(RM.an);R.push([Number.isFinite(v)?'結論和實際的電阻相符':'填上你算出來的電阻',!!t&&Math.abs(v-t.p.R)<=L.num[2]*t.p.R]);}if(L.ans)R.push([RM.an?RM.an===L.ans[0]?'結論和證據相符':'結論和實際情形不符，再看看你的數據':'選出你的結論',RM.an===L.ans[0]]);R.push(['寫下證據和理由（至少 10 個字）',RM.why.trim().length>=10]);RM.res=R;if(R.every(x=>x[1])){RM.ph='done';RM.dn=RP.done[L.id]=true;chime();}touch();}
+  else if(r==='copy'){const T=[['次',...NB.cols.map(head)],...NB.rows.map((r,i)=>[i+1,...NB.cols.map(c=>{const v=cell(r,c);return v===null?'':show1(c,v);})])].map(r=>r.join('\t')).join('\n'),t=`研究問題：${L.q}\n\n數據：\n${NB.cols.length?T:'（這一關不需要表格）'}\n\n我的結論：${L.num?L.num[0]+RM.an+L.num[1]:RM.an||'已經接出符合的電路'}\n\n證據和理由：${RM.why}`;try{await navigator.clipboard.writeText(t);b.textContent='已複製，可以貼到作業裡';}catch{b.textContent='無法複製';}return;}
+  renderRS();store();if(r==='ok'||r==='cz')$('rs').querySelector('.stp .now,.win')?.scrollIntoView({block:'nearest'});});
+function rMenu(sec){const A=sec('基礎關卡','電路已經接好一部分，跟著步驟做，學會測量和找規律。'),B=sec('開放挑戰','只有問題。電路、表格和結論都由你決定。'),C=sec('延伸挑戰','比課本再多想一步。');
+  for(const L of rAll()){const lock=!rOpen(L),b=card({name:(isB(L)?`${BL.indexOf(L)+1}　`:'')+L.n,sub:L.t,done:RP.done[L.id],lock,why:isB(L)?`先完成基礎 ${BL.indexOf(L)}`:`先完成基礎 ${BL.findIndex(z=>z.id===L.pre)+1}`,go:()=>openR(L.id)});(isB(L)?A:L.ext?C:B).append(b);
+    const keepS=S,c=typeof L.c==='function'?L.c():L.c;const k=b.firstChild;if(c){const o=JSON.parse(mkPack(c,L.w||[]));for(const x of o.c)x.p=Object.assign({},D[x.t].p,x.p);S=o;solve();for(const w of o.w)rewire(o,w);const q=bounds(o);S=keepS;thumb(k,o,q,null);}else{const g=k.getContext('2d');g.fillStyle='#1d5b49';g.fillRect(0,0,480,270);tx(g,'？',240,140,120,'#ffffff66');}}}
+function rLoad(o){if(!o||typeof o!=='object')return;for(const L of rAll()){if(o.done?.[L.id]===true)RP.done[L.id]=true;const s=o.st?.[L.id];if(s&&typeof s==='object'&&typeof s.p==='string'&&s.p.length<80000){const st=(v,n)=>typeof v==='string'?v.slice(0,n):'';RP.st[L.id]={p:s.p,step:Number.isInteger(s.step)?clamp(s.step,0,20):0,A:{v:Array.isArray(s.A?.v)?s.A.v.map(x=>st(x,40)):[],r:Array.isArray(s.A?.r)?s.A.r.map(x=>x===true?true:x===false?false:undefined):[],n:s.A?.n|0},hint:s.hint|0,an:st(s.an,60),why:st(s.why,2000),ph:s.ph==='done'&&RP.done[L.id]?'done':'',nr:s.nr,nb:s.nb,ax:Array.isArray(s.ax)?s.ax:null};}}}
 /* ========== 16. 範例電路 ========== */
 const BU='bulb',BA='battery';
 const PRE=[
@@ -1288,12 +1542,12 @@ const PRE=[
  ['交流電','切到「微觀」，電子的移動和接電池時有什麼不同？',[['ac',100,200,2,{V:4,f:.25}],['am',0,0],[BU,200,0]],[[0,1,1,0],[1,1,2,0],[2,1,0,0]]]];
 const buildPre=i=>{const [,,cs,ws]=PRE[i],o={c:cs.map(([t,x,y,r=0,p={}],k)=>({id:k+1,t,x,y,r,p})),w:[]};
   const cols=['yellow','blue','white','orange'];let n=0;o.w=ws.map(([a,b,c,d])=>{const f=k=>{const t=cs[k[0]][0];return t===BA||t==='supply'?(k[1]?'red':'black'):0;},p=[f([a,b]),f([c,d])].filter(Boolean);return{a:[a+1,b],b:[c+1,d],col:p.length===1?p[0]:p.length?'white':cols[n++%4]};});return JSON.stringify(o);};
-function loadPre(i){if(HM)closeLv();unpack(buildPre(i));setAsk(PRE[i][1]);probe=null;did.wire=1;userView=false;hint();fit();if(micro)setMicro(true);commit();}
+function loadPre(i){if(inMode())backDesk();unpack(buildPre(i));setAsk(PRE[i][1]);probe=null;did.wire=1;userView=false;hint();fit();if(micro)setMicro(true);commit();}
 let thumbs=false;$('bPreset').onclick=()=>{$('dPre').showModal();if(!thumbs){thumbs=true;const keep=S;PRE.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML='<canvas width="400" height="232"></canvas><span></span>';b.lastChild.textContent=p[0];b.onclick=()=>{$('dPre').close();loadPre(i);};$('pres').append(b);
     const o=JSON.parse(buildPre(i));for(const c of o.c)c.p=Object.assign({},D[c.t].p,c.p);S=o;solve();for(const w of o.w)rewire(o,w);const k=b.firstChild.getContext('2d'),q=bounds(o),s=Math.min(376/q.w,212/q.h);k.setTransform(s,0,0,s,200-(q.x+q.w/2)*s,116-(q.y+q.h/2)*s);drawScene(k,o,{sym:false});});S=keep;touch();}};
 
 /* ========== 17. 設定、分享、分頁、啟動 ========== */
-const OL=[['big','大屏模式：按鈕放大，元件盤移到下方'],['label','顯示元件規格（電壓、電容等）'],['showR','顯示電阻數值'],['vals','顯示每個元件的電壓、電流'],['burn','電流太大時元件會燒壞'],['real','電表使用真實的內電阻'],['sound','聲音'],['lock','鎖定電路：只能操作開關和觀察']];
+const OL=[['big','大屏模式：按鈕放大，元件盤移到下方'],['label','顯示元件規格（電壓、電容等）'],['showR','顯示電阻數值'],['vals','顯示每個元件的電壓、電流'],['burn','電流太大時元件會燒壞'],['real','電表使用真實的內電阻'],['sound','聲音'],['lock','鎖定電路：只能操作開關和觀察'],['unlock','老師用：打開所有挑戰關卡']];
 $('opts').innerHTML=OL.map(([k,n])=>`<label class="sw"><input type="checkbox" id="opt_${k}">${n}</label>`).join('');
 function layout(){const r=document.body.clientWidth/Math.max(document.documentElement.clientHeight,1);document.body.classList.toggle('big',OPT.big);document.body.classList.toggle('low',OPT.big||r<1||document.body.clientWidth<760);size();}
 const applyOpt=()=>{for(const [k] of OL)$('opt_'+k).checked=OPT[k];press('bOhm',OPT.showR);layout();inspect();touch();};
@@ -1301,8 +1555,8 @@ for(const [k] of OL)$('opt_'+k).onchange=e=>{OPT[k]=e.target.checked;applyOpt();
 const setR=v=>{OPT.showR=v;applyOpt();store();};
 const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 const own=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname); // 放在自己的網站上時，直接產生網址
-$('cMake').onclick=async()=>{if(HM){$('cMsg').textContent='配線挑戰是內建關卡，不需要代碼。';return;}const c=enc(JSON.stringify({...JSON.parse(pack()),q:askNow,nb:nbDesign()}));$('code').value=own?location.href.split('#')[0]+'#c='+c:c;let ok=true;try{await navigator.clipboard.writeText($('code').value);}catch{ok=false;$('code').select();}$('cMsg').textContent=ok?'已複製':'請自行複製上面的文字';};
-function loadCode(t){if(HM)closeLv();const s=t.trim().replace(/^.*#c=/s,'');const j=dec(s),o=JSON.parse(j);if(!Array.isArray(o.c))throw 0;unpack(j);setAsk(typeof o.q==='string'?o.q.slice(0,200):'');did.wire=1;if(o.nb){nbLoad(o.nb,[]);if(!NB.open)toggleNB(true);}userView=false;fit();commit();}
+$('cMake').onclick=async()=>{if(inMode()){$('cMsg').textContent='挑戰關卡是內建的，不需要代碼。請先離開關卡，再分享自己的電路。';return;}const c=enc(JSON.stringify({...JSON.parse(pack()),q:askNow,nb:nbDesign()}));$('code').value=own?location.href.split('#')[0]+'#c='+c:c;let ok=true;try{await navigator.clipboard.writeText($('code').value);}catch{ok=false;$('code').select();}$('cMsg').textContent=ok?'已複製':'請自行複製上面的文字';};
+function loadCode(t){if(inMode())backDesk();const s=t.trim().replace(/^.*#c=/s,'');const j=dec(s),o=JSON.parse(j);if(!Array.isArray(o.c))throw 0;unpack(j);setAsk(typeof o.q==='string'?o.q.slice(0,200):'');did.wire=1;if(o.nb){nbLoad(o.nb,[]);if(!NB.open)toggleNB(true);}userView=false;fit();commit();}
 $('cLoad').onclick=()=>{try{loadCode($('code').value);$('cMsg').textContent='';$('dSet').close();}catch{$('cMsg').textContent='這段代碼讀不出來，請確認有完整貼上。';}};
 $('bSet').onclick=()=>{$('cMsg').textContent='';$('dSet').showModal();};$('bHelp').onclick=()=>$('dHelp').showModal();
 for(const d of document.querySelectorAll('dialog')){d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});}
@@ -1310,9 +1564,9 @@ $('bFull').onclick=async()=>{try{document.fullscreenElement?await document.exitF
 $('bModel2').onclick=()=>$('dModel').showModal();
 drawTiles();showPause();
 const roB=new ResizeObserver(()=>size());roB.observe(board);const roD=new ResizeObserver(()=>layout());roD.observe(document.body);
-let boot=false,hv=null;
+let boot=false,hv=null,rv=null;
 try{const h=location.hash.match(/#c=(.+)/);if(h){loadCode(h[1]);boot=true;}}catch{}
-if(!boot)try{const o=JSON.parse(localStorage.getItem('circuit-lab-v1'));if(o){for(const [k] of OL)if(typeof o.o?.[k]==='boolean')OPT[k]=o.o[k];nbLoad(o.nb,o.nr);if(o.no)toggleNB(true);const j=JSON.parse(o.s);if(j.c?.length){unpack(o.s);setAsk(typeof o.ask==='string'?o.ask:'');did.wire=1;commit();boot=true;}hLoad(o.hp);hv=o.hv;}}catch{}
-if(!boot)loadPre(0);if(LV[hv])openLv(hv);
+if(!boot)try{const o=JSON.parse(localStorage.getItem('circuit-lab-v1'));if(o){for(const [k] of OL)if(typeof o.o?.[k]==='boolean')OPT[k]=o.o[k];nbLoad(o.nb,o.nr);if(o.no)toggleNB(true);const j=JSON.parse(o.s);if(j.c?.length){unpack(o.s);setAsk(typeof o.ask==='string'?o.ask:'');did.wire=1;commit();boot=true;}hLoad(o.hp);rLoad(o.rp);hv=o.hv;rv=o.rv;}}catch{}
+if(!boot)loadPre(0);const h0=LV.findIndex(L=>L.id===hv);if(h0>=0)openLv(h0);else if(typeof rv==='string'&&rById(rv))openR(rv);
 applyOpt();hint();userView=false;fit();btns();requestAnimationFrame(frame);
 </script></body></html>
