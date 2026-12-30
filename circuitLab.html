@@ -34,13 +34,13 @@ header button{background:transparent;color:var(--chalk);white-space:nowrap}
 header button:hover{background:#ffffff1c}
 header button[aria-pressed=true]{background:var(--sun);color:#2b2200;font-weight:700}
 header .sp{flex:1}
-#bVid{display:inline-flex;align-items:center;gap:6px}
+#bVid{display:inline-flex;align-items:center;gap:6px}#bTop{display:inline-flex;align-items:center;gap:7px;font:inherit;padding:0 10px}header h1{margin:0 4px 0 -4px}
 @media(max-width:820px){#bVid span{display:none}}
-@media(max-width:480px){header h1{display:none!important}}
+@media(max-width:480px){header h1{margin:0!important}#bTop span,#bVid{display:none!important}}
 @media(max-width:640px){header{gap:2px;padding:4px 6px}header h1{font-size:17px}header button{padding:0 10px}}
 </style>
 <header>
-  <h1>電路實驗台</h1>
+  <h1><button id="bTop" title="回到首頁" aria-label="電路實驗台，回到首頁"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6.5 9.5V20h11V9.5M10 20v-5.5h4V20"/></svg><span>電路實驗台</span></button></h1>
   <span class="sp"></span>
   <button id="bVid" title="影片介紹" aria-label="影片介紹"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.3 5.6 3.7-5.6 3.7z" fill="currentColor"/></svg><span>影片介紹</span></button>
   <button id="bPreset">範例電路</button>
@@ -211,7 +211,7 @@ body.rsm #bOhm,body.rsm #bNote,body.rsm #nbX,#nb.guided .adds,#nb.nochart h3.ch,
 .warn2{border-top:1px solid var(--line);padding-top:8px}
 body.home #top{bottom:0}body.home #alarm{margin:auto auto 14px;pointer-events:none}body.home #bOhm,body.home #pal,body.home #bNote,body.home #nb{display:none}body.low #task{grid-area:p;width:auto;max-height:42vh}
 @media(min-width:1000px) and (min-aspect-ratio:6/5){body.low.home #lab{grid-template:'p b' minmax(0,1fr)/auto minmax(0,1fr)}body.low #task{width:calc(330px*var(--u));max-height:none}}
-@media(max-width:480px){#bFull{display:none!important}header{gap:0;justify-content:space-between}header .sp{display:none}header button{padding:0 5px;font-size:14px;flex:none}header button.ic,#bVid{width:36px;padding:0;justify-content:center}}
+@media(max-width:480px){#bFull{display:none!important}header{gap:0;justify-content:space-between}header .sp{display:none}header button{padding:0 5px;font-size:14px;flex:none}header button.ic,#bTop{width:36px;padding:0;justify-content:center}}
 #lvL .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(210px*var(--u)),1fr));gap:12px}#lvL button{padding:0 0 10px;text-align:left;overflow:hidden;display:block;font-weight:700}#lvL canvas{width:100%;aspect-ratio:16/9;display:block;margin-bottom:8px}#lvL span,#lvL small{display:block;padding:0 12px}#lvL small{font-weight:400;font-size:calc(14px*var(--u));color:var(--mute)}#lvL .dn{outline:3px solid light-dark(#1d7a5f,#5fd0a8);outline-offset:-3px}
 </style>
 <dialog id="dLv"><div class="hd"><h2>挑戰關卡</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><div class="seg2" role="group" aria-label="關卡類型"><button id="tabH" aria-pressed="true"><b>家庭配線</b><small>解決生活問題</small></button><button id="tabR" aria-pressed="false"><b>科學研究</b><small>找出電學規律</small></button></div><p id="lvIntro"></p><div id="lvL"></div><p style="margin:22px 0 0"><button id="lvReset">清除闖關紀錄</button></p></div></dialog>
@@ -281,6 +281,7 @@ dialog .bd{padding:0 20px 20px}
 @media(max-width:600px){#dVid .bd{padding:0 12px 14px}}
 </style>
 <dialog id="dHelp"><div class="hd"><h2>操作說明</h2><button class="ic x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="bd"><dl>
+<dt>回到首頁</dt><dd>點左上角的房子，就會離開關卡，回到剛打開網頁的畫面。闖關進度和學習歷程都會保留；同一台裝置要換人，請到「設定 → 下載學習歷程 PDF」按「換下一位同學」。</dd>
 <dt>放元件</dt><dd>從元件盤拖到桌面，或點一下就放上去。</dd>
 <dt>接線</dt><dd>按住還沒接線的金屬接線柱，拖到另一個接線柱放開。也可以先點一個接線柱，再點另一個。</dd>
 <dt>接出分支</dt><dd>把線拉到另一條導線上放開，會自動長出接點。</dd>
@@ -2254,6 +2255,8 @@ const PRE=[
 const buildPre=i=>{const [,,cs,ws]=PRE[i],o={c:cs.map(([t,x,y,r=0,p={}],k)=>({id:k+1,t,x,y,r,p})),w:[]};
   const cols=['yellow','blue','white','orange'];let n=0;o.w=ws.map(([a,b,c,d])=>{const f=k=>{const t=cs[k[0]][0];return t===BA||t==='supply'?(k[1]?'red':'black'):0;},p=[f([a,b]),f([c,d])].filter(Boolean);return{a:[a+1,b],b:[c+1,d],col:p.length===1?p[0]:p.length?'white':cols[n++%4]};});return JSON.stringify(o);};
 function loadPre(i){resume();if(inMode())backDesk();unpack(buildPre(i));setAsk(PRE[i][1]);probe=null;did.wire=1;userView=false;hint();fit();if(micro)setMicro(true);commit();clearTimeout(cirT);cirS=cirSig();log('pre',{n:PRE[i][0]});}
+/* 回到首頁：剛打開網頁的畫面。進度、歷程和記錄簿的資料都留著，桌面上的電路可以按復原找回來 */
+$('bTop').onclick=()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();if(inMode())backDesk();commit();const mine=S.c.length&&JSON.stringify(S.c.map(c=>[c.t,c.x,c.y]))!==JSON.stringify(PRE[0][2].map(c=>c.slice(0,3)));if(NB.open)toggleNB(false);setMicro(false);if(sym)setSym(false);const k=logOn;logOn=false;loadPre(0);logOn=k;select(null);if(mine)tip('回到首頁了。要找回剛才桌面上的電路，按「復原」。',4500);};
 let thumbs=false;$('bPreset').onclick=()=>{$('dPre').showModal();if(!thumbs){thumbs=true;const keep=S;PRE.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML='<canvas width="400" height="232"></canvas><span></span>';b.lastChild.textContent=p[0];b.onclick=()=>{$('dPre').close();loadPre(i);};$('pres').append(b);
     const o=JSON.parse(buildPre(i));for(const c of o.c)c.p=Object.assign({},D[c.t].p,c.p);S=o;solve();for(const w of o.w)rewire(o,w);const k=b.firstChild.getContext('2d'),q=bounds(o),s=Math.min(376/q.w,212/q.h);k.setTransform(s,0,0,s,200-(q.x+q.w/2)*s,116-(q.y+q.h/2)*s);drawScene(k,o,{sym:false});});S=keep;touch();}};
 
