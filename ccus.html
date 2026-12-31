@@ -3508,7 +3508,7 @@ body {
       $('loginError').classList.add('hidden');
 
       // 相同姓名＋相同場次沿用同一個固定 uid，重整或重登可無縫接續原本學習單
-      const safeHash = btoa(unescape(encodeURIComponent(roomCode + ':' + name))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 18);
+      const safeHash = btoa(unescape(encodeURIComponent(roomCode + ':' + name))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const uid = 'stu_' + safeHash;
       isTeacherUnlocked = false;
       enterClassroom({ uid, name, school, roomCode, role: 'student' });
